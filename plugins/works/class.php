@@ -17,11 +17,11 @@ class tad_web_works
 
     public function __construct($WebID)
     {
-        $this->WebID = $WebID;
+        $this->WebID   = $WebID;
         $this->WebCate = new WebCate($WebID, 'works', 'tad_web_works');
-        $this->Power = new Power($WebID);
-        $this->setup = get_plugin_setup_values($WebID, 'works');
-        $this->tags = new Tags($WebID);
+        $this->Power   = new Power($WebID);
+        $this->setup   = get_plugin_setup_values($WebID, 'works');
+        $this->tags    = new Tags($WebID);
     }
 
     //作品分享
@@ -58,7 +58,7 @@ class tad_web_works
             }
         }
 
-        $now = date('Y-m-d H:i:s');
+        $now  = date('Y-m-d H:i:s');
         $time = time();
         //列出學生可上傳的
         if ('list_mem_need_upload' === $kind) {
@@ -76,11 +76,11 @@ class tad_web_works
         if (_IS_EZCLASS and !empty($_GET['county'])) {
             //https://class.tn.edu.tw/modules/tad_web/index.php?county=臺南市&city=永康區&SchoolName=XX國小
 
-            $county = Request::getString('county');
-            $city = Request::getString('city');
-            $SchoolName = Request::getString('SchoolName');
-            $andCounty = !empty($county) ? "and c.county='{$county}'" : '';
-            $andCity = !empty($city) ? "and c.city='{$city}'" : '';
+            $county        = Request::getString('county');
+            $city          = Request::getString('city');
+            $SchoolName    = Request::getString('SchoolName');
+            $andCounty     = !empty($county) ? "and c.county='{$county}'" : '';
+            $andCity       = !empty($city) ? "and c.city='{$city}'" : '';
             $andSchoolName = !empty($SchoolName) ? "and c.SchoolName='{$SchoolName}'" : '';
 
             $sql = 'select a.* from ' . $xoopsDB->prefix('tad_web_works') . ' as a
@@ -111,9 +111,9 @@ class tad_web_works
 
         //getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
         $PageBar = Utility::getPageBar($sql, $to_limit, 10);
-        $bar = $PageBar['bar'];
-        $sql = $PageBar['sql'];
-        $total = $PageBar['total'];
+        $bar     = $PageBar['bar'];
+        $sql     = $PageBar['sql'];
+        $total   = $PageBar['total'];
 
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -136,10 +136,10 @@ class tad_web_works
                 continue;
             }
 
-            $main_data[$i] = $all;
-            $main_data[$i]['id'] = $WorksID;
+            $main_data[$i]            = $all;
+            $main_data[$i]['id']      = $WorksID;
             $main_data[$i]['id_name'] = 'WorksID';
-            $main_data[$i]['title'] = $WorkName;
+            $main_data[$i]['title']   = $WorkName;
             // $main_data[$i]['isAssistant'] = is_assistant($this->WebID, 'works', $CateID, 'WorksID', $WorksID);
             $main_data[$i]['isCanEdit'] = isCanEdit($this->WebID, 'works', $CateID, 'WorksID', $WorksID);
             if (_IS_EZCLASS) {
@@ -161,10 +161,10 @@ class tad_web_works
                 $main_data[$i]['pics'] = '';
             }
 
-            $main_data[$i]['cate'] = isset($cate[$CateID]) ? $cate[$CateID] : '';
+            $main_data[$i]['cate']     = isset($cate[$CateID]) ? $cate[$CateID] : '';
             $main_data[$i]['WebTitle'] = "<a href='index.php?WebID=$WebID'>{$Webs[$WebID]}</a>";
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
-            $main_data[$i]['isMyWeb'] = $isMyWeb;
+            $main_data[$i]['isMyWeb']   = $isMyWeb;
             $main_data[$i]['WorksDate'] = $WorksDate;
             if (strtotime($WorksDate) > $time and 'mem_after_end' === $WorksKind) {
                 $main_data[$i]['hide'] = sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate);
@@ -179,7 +179,7 @@ class tad_web_works
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
-            $data['total'] = $total;
+            $data['total']     = $total;
             $data['isCanEdit'] = isCanEdit($this->WebID, 'works', $CateID, 'WorksID', $WorksID);
             return $data;
         } else {
@@ -202,7 +202,7 @@ class tad_web_works
 
         $WorksID = (int) $WorksID;
 
-        $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=?';
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=?';
         $result = Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $all = $xoopsDB->fetchArray($result);
@@ -223,10 +223,10 @@ class tad_web_works
             $this->add_counter($WorksID);
         }
 
-        $deadline = strtotime($WorksDate);
-        $time = time();
-        $show_score_form = ($isMyWeb and '' != $WorksKind) ? true : false;
-        $is_mem_upload = (isset($_SESSION['LoginWebID']) and $_SESSION['LoginWebID'] == $WebID and !empty($_SESSION['LoginWebID']) and '' != $WorksKind) ? true : false;
+        $deadline             = strtotime($WorksDate);
+        $time                 = time();
+        $show_score_form      = ($isMyWeb and '' != $WorksKind) ? true : false;
+        $is_mem_upload        = (isset($_SESSION['LoginWebID']) and $_SESSION['LoginWebID'] == $WebID and !empty($_SESSION['LoginWebID']) and '' != $WorksKind) ? true : false;
         $show_mem_upload_form = ($is_mem_upload and $deadline >= $time) ? true : false;
 
         if ('mem_after_end' === $WorksKind and $deadline >= $time and !$isMyWeb and ($_SESSION['LoginWebID'] != $WebID or empty($_SESSION['LoginWebID']))) {
@@ -246,9 +246,9 @@ class tad_web_works
             $uid_name = \XoopsUser::getUnameFromId($uid, 0);
         }
 
-        $assistant = is_assistant($this->WebID, 'works', $CateID, 'WorksID', $WorksID);
+        $assistant   = is_assistant($this->WebID, 'works', $CateID, 'WorksID', $WorksID);
         $isAssistant = !empty($assistant) ? true : false;
-        $uid_name = $isAssistant ? "{$uid_name} <a href='#' title='由{$assistant['MemName']}代理發布'><i class='fa fa-male'></i></a>" : $uid_name;
+        $uid_name    = $isAssistant ? "{$uid_name} <a href='#' title='由{$assistant['MemName']}代理發布'><i class='fa fa-male'></i></a>" : $uid_name;
         $xoopsTpl->assign('isAssistant', $isAssistant);
         $xoopsTpl->assign('isCanEdit', isCanEdit($this->WebID, 'works', $CateID, 'WorksID', $WorksID));
 
@@ -334,7 +334,7 @@ class tad_web_works
 
         //設定「uid」欄位預設值
         $user_uid = ($xoopsUser) ? $xoopsUser->uid() : '';
-        $uid = (!isset($DBV['uid'])) ? $user_uid : $DBV['uid'];
+        $uid      = (!isset($DBV['uid'])) ? $user_uid : $DBV['uid'];
 
         //設定「WebID」欄位預設值
         $WebID = (!isset($DBV['WebID'])) ? $this->WebID : $DBV['WebID'];
@@ -354,7 +354,7 @@ class tad_web_works
 
         //設定「CateID」欄位預設值
         $DefCateID = isset($_SESSION['isAssistant']['works']) ? $_SESSION['isAssistant']['works'] : '';
-        $CateID = (!isset($DBV['CateID'])) ? $DefCateID : $DBV['CateID'];
+        $CateID    = (!isset($DBV['CateID'])) ? $DefCateID : $DBV['CateID'];
         $this->WebCate->set_button_value($plugin_menu_var['works']['short'] . _MD_TCW_CATE_TOOLS);
         $this->WebCate->set_default_option_text(sprintf(_MD_TCW_SELECT_PLUGIN_CATE, $plugin_menu_var['works']['short']));
         $cate_menu = isset($_SESSION['isAssistant']['works']) ? $this->WebCate->hidden_cate_menu($CateID) : $this->WebCate->cate_menu($CateID);
@@ -389,14 +389,14 @@ class tad_web_works
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $WorkName = (string) $_POST['WorkName'];
-        $WorkDesc = (string) $_POST['WorkDesc'];
-        $WorksKind = (string) $_POST['WorksKind'];
-        $WorksDate = (string) $_POST['WorksDate'];
+        $WorkName    = (string) $_POST['WorkName'];
+        $WorkDesc    = (string) $_POST['WorkDesc'];
+        $WorksKind   = (string) $_POST['WorksKind'];
+        $WorksDate   = (string) $_POST['WorksDate'];
         $newCateName = (string) $_POST['newCateName'];
-        $tag_name = (string) $_POST['tag_name'];
-        $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $tag_name    = (string) $_POST['tag_name'];
+        $CateID      = (int) $_POST['CateID'];
+        $WebID       = (int) $_POST['WebID'];
         $WorksEnable = (int) $_POST['WorksEnable'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -426,14 +426,14 @@ class tad_web_works
     {
         global $xoopsDB, $TadUpFiles;
 
-        $WorkName = (string) $_POST['WorkName'];
-        $WorkDesc = (string) $_POST['WorkDesc'];
-        $WorksKind = (string) $_POST['WorksKind'];
-        $WorksDate = (string) $_POST['WorksDate'];
+        $WorkName    = (string) $_POST['WorkName'];
+        $WorkDesc    = (string) $_POST['WorkDesc'];
+        $WorksKind   = (string) $_POST['WorksKind'];
+        $WorksDate   = (string) $_POST['WorksDate'];
         $newCateName = (string) $_POST['newCateName'];
-        $tag_name = (string) $_POST['tag_name'];
-        $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $tag_name    = (string) $_POST['tag_name'];
+        $CateID      = (int) $_POST['CateID'];
+        $WebID       = (int) $_POST['WebID'];
         $WorksEnable = (int) $_POST['WorksEnable'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -464,8 +464,8 @@ class tad_web_works
         $WorkDesc = (string) $_POST['WorkDesc'];
 
         //讀出原有分數及評語
-        $sql = 'SELECT `WorkScore`, `WorkJudgment` FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID` =? AND `MemID` =? AND `WebID` =?';
-        $result = Utility::query($sql, 'iii', [$WorksID, $_SESSION['LoginMemID'], $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql                            = 'SELECT `WorkScore`, `WorkJudgment` FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID` =? AND `MemID` =? AND `WebID` =?';
+        $result                         = Utility::query($sql, 'iii', [$WorksID, $_SESSION['LoginMemID'], $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         list($WorkScore, $WorkJudgment) = $xoopsDB->fetchRow($result);
 
         //若已有上傳圖片
@@ -485,10 +485,10 @@ class tad_web_works
         }
 
         $all_files_arr = implode(',', $all_files_sn);
-        $UploadDate = date('Y-m-d H:i:s');
+        $UploadDate    = date('Y-m-d H:i:s');
 
         $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_web_works_content') . '` (`WorksID`, `MemID`, `MemName`, `WebID`, `WorkDesc`, `UploadDate`, `WorkScore`, `WorkJudgment`, `all_files_sn`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
-        Utility::query($sql, 'iisisssss', [$WorksID, $_SESSION['LoginMemID'], $_SESSION['LoginMemName'], $this->WebID, $WorkDesc, $UploadDate, $WorkScore, $WorkJudgment, $all_files_arr]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 'iisisssss', [$WorksID, $_SESSION['LoginMemID'], $_SESSION['LoginMemName'], $this->WebID, $WorkDesc, $UploadDate, (int) $WorkScore, (String) $WorkJudgment, $all_files_arr]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         check_quota($this->WebID);
         return $WorksID;
@@ -498,10 +498,10 @@ class tad_web_works
     public function delete($WorksID = '')
     {
         global $xoopsDB, $TadUpFiles;
-        $sql = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID` =?';
-        $result = Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql          = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID` =?';
+        $result       = Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
         list($CateID) = $xoopsDB->fetchRow($result);
-        $and_uid = '';
+        $and_uid      = '';
         if (!is_assistant($this->WebID, 'works', $CateID, 'WorksID', $WorksID)) {
             $and_uid = onlyMine();
         }
@@ -523,8 +523,8 @@ class tad_web_works
     {
         global $xoopsDB;
         $allCateID = [];
-        $sql = 'SELECT `WorksID`,`CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WebID` =?';
-        $result = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql       = 'SELECT `WorksID`,`CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WebID` =?';
+        $result    = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($WorksID, $CateID) = $xoopsDB->fetchRow($result)) {
             $this->delete($WorksID);
             $allCateID[$CateID] = $CateID;
@@ -539,8 +539,8 @@ class tad_web_works
     public function get_total()
     {
         global $xoopsDB;
-        $sql = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WebID`=?';
-        $result = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql         = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WebID`=?';
+        $result      = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         list($count) = $xoopsDB->fetchRow($result);
         return $count;
     }
@@ -553,7 +553,7 @@ class tad_web_works
         if (_IS_EZCLASS) {
             $WorksCount = redis_do($this->WebID, 'get', 'works', "WorksCount:$WorksID");
             if (empty($WorksCount)) {
-                $sql = 'SELECT `WorksCount` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID` =?';
+                $sql    = 'SELECT `WorksCount` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID` =?';
                 $result = Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
                 list($WorksCount) = $xoopsDB->fetchRow($result);
@@ -574,7 +574,7 @@ class tad_web_works
             return;
         }
 
-        $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=?';
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=?';
         $result = Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $data = $xoopsDB->fetchArray($result);
@@ -598,20 +598,20 @@ class tad_web_works
 
         $andMemID = empty($MemID) ? '' : "AND `MemID`='$MemID'";
 
-        $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WebID`=? AND `WorksID`=? ' . $andMemID;
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WebID`=? AND `WorksID`=? ' . $andMemID;
         $result = Utility::query($sql, 'ii', [$this->WebID, $WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         if (empty($MemID)) {
-            $i = 0;
+            $i    = 0;
             $data = [];
             while (false !== ($all = $xoopsDB->fetchArray($result))) {
                 $TadUpFiles->set_files_sn(explode(',', $all['all_files_sn']));
                 $all['list_del_file'] = $TadUpFiles->show_files('upfile', true, null, true);
-                $data[$i] = $all;
+                $data[$i]             = $all;
                 $i++;
             }
         } else {
-            $data = $xoopsDB->fetchArray($result);
+            $data                  = $xoopsDB->fetchArray($result);
             $data['list_del_file'] = $TadUpFiles->list_del_file(true, true, explode(',', $data['all_files_sn']), false, false);
         }
 
@@ -626,10 +626,10 @@ class tad_web_works
             $$k = $v;
             $xoopsTpl->assign($k, $v);
         }
-        $deadline = strtotime($WorksDate);
-        $time = time();
+        $deadline        = strtotime($WorksDate);
+        $time            = time();
         $show_score_form = ($isMyWeb and '' != $WorksKind) ? true : false;
-        $uid_name = \XoopsUser::getUnameFromId($uid, 1);
+        $uid_name        = \XoopsUser::getUnameFromId($uid, 1);
 
         if (strtotime($WorksDate) > $time and 'mem_after_end' === $WorksKind) {
             $hide = sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate);
@@ -657,7 +657,7 @@ class tad_web_works
         global $xoopsDB;
         foreach ($WorkScoreArr as $MemID => $WorkScore) {
             $WorkJudgment = $WorkJudgmentArr[$MemID];
-            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_works_content') . '` SET `WorkScore` = ?, `WorkJudgment` = ? WHERE `WorksID` = ? AND `MemID` = ?';
+            $sql          = 'UPDATE `' . $xoopsDB->prefix('tad_web_works_content') . '` SET `WorkScore` = ?, `WorkJudgment` = ? WHERE `WorksID` = ? AND `MemID` = ?';
             Utility::query($sql, 'ssii', [$WorkScore, $WorkJudgment, $WorksID, $MemID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
     }
@@ -667,19 +667,19 @@ class tad_web_works
     {
         global $xoopsDB;
         $andCateID = empty($CateID) ? '' : "AND `CateID`='$CateID'";
-        $andStart = empty($start_date) ? '' : "AND `WorksDate` >= '{$start_date}'";
-        $andEnd = empty($end_date) ? '' : "AND `WorksDate` <= '{$end_date}'";
+        $andStart  = empty($start_date) ? '' : "AND `WorksDate` >= '{$start_date}'";
+        $andEnd    = empty($end_date) ? '' : "AND `WorksDate` <= '{$end_date}'";
 
-        $sql = 'SELECT `WorksID`, `WorkName`, `WorksDate`, `CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WebID`=? ' . $andStart . ' ' . $andEnd . ' ' . $andCateID . ' ORDER BY `WorksDate`';
+        $sql    = 'SELECT `WorksID`, `WorkName`, `WorksDate`, `CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WebID`=? ' . $andStart . ' ' . $andEnd . ' ' . $andCateID . ' ORDER BY `WorksDate`';
         $result = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $i = 0;
+        $i         = 0;
         $main_data = [];
         while (list($ID, $title, $date, $CateID) = $xoopsDB->fetchRow($result)) {
-            $main_data[$i]['ID'] = $ID;
+            $main_data[$i]['ID']     = $ID;
             $main_data[$i]['CateID'] = $CateID;
-            $main_data[$i]['title'] = $title;
-            $main_data[$i]['date'] = $date;
+            $main_data[$i]['title']  = $title;
+            $main_data[$i]['date']   = $date;
 
             $i++;
         }

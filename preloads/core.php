@@ -1,5 +1,4 @@
 <?php
-
 use XoopsModules\Tad_web\Tools as TadWebTools;
 
 defined('XOOPS_ROOT_PATH') || die('Restricted access');
@@ -20,10 +19,12 @@ class Tad_WebCorePreload extends XoopsPreloadItem
                 $defalut_theme = 'for_tad_web_theme';
             }
             $GLOBALS['xoopsConfig']['theme_set_allowed'][] = $defalut_theme;
-            $_REQUEST['xoops_theme_select'] = $defalut_theme;
+            $_GET['xoops_theme_select']                    = $defalut_theme;
         } else {
-            $_REQUEST['xoops_theme_select'] = $GLOBALS['xoopsConfig']['theme_set'];
+            $_GET['xoops_theme_select'] = $GLOBALS['xoopsConfig']['theme_set'];
         }
+
+        // Utility::dd($_REQUEST['xoops_theme_select']);
     }
 
     // to add PSR-4 autoloader

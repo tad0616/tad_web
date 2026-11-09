@@ -20,7 +20,7 @@ CREATE TABLE `tad_web` (
   `used_size` int unsigned NOT NULL DEFAULT '0' COMMENT '已使用空間',
   `last_accessed` datetime NOT NULL,
   PRIMARY KEY (`WebID`),
-  UNIQUE KEY `WebOwnerUid` (`WebOwnerUid`),
+  KEY `WebOwnerUid` (`WebOwnerUid`),
   KEY `WebEnable` (`WebEnable`),
   KEY `CreatDate` (`CreatDate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;

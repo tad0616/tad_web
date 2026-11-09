@@ -51,7 +51,7 @@ class Update
         $sql           = "SHOW INDEX FROM {$table} WHERE Key_name = 'WebOwnerUid'";
         $result        = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $ownerIndex    = $xoopsDB->fetchArray($result);
-        $hasOwnerIndex = is_array($ownerIndex) && 0 == $ownerIndex['Non_unique'];
+        $hasOwnerIndex = is_array($ownerIndex);
 
         if ('InnoDB' === $status['Engine'] && 'mediumint' === strtolower($cate['Type']) && $hasOwnerIndex) {
             return;
@@ -110,7 +110,7 @@ class Update
         $alter('tad_web_works_content', "MODIFY `WorksID` MEDIUMINT UNSIGNED NOT NULL, MODIFY `MemID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `UploadDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
 
         $indexes = [
-            ['tad_web', 'WebOwnerUid', '`WebOwnerUid`', true],
+            ['tad_web', 'WebOwnerUid', '`WebOwnerUid`'],
             ['tad_web', 'WebEnable', '`WebEnable`'], ['tad_web', 'CreatDate', '`CreatDate`'],
             ['tad_web_account', 'CateID', '`CateID`'], ['tad_web_account', 'WebID', '`WebID`'],
             ['tad_web_action', 'CateID', '`CateID`'], ['tad_web_action', 'WebID', '`WebID`'], ['tad_web_action', 'WebID_ActionDate', '`WebID`,`ActionDate`'],

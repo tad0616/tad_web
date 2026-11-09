@@ -3,28 +3,28 @@
  * Show countdown timer or realtime clock
  *
  * @author Alexey Teterin <altmoc@gmail.com>
- * @version 1.1.2
+ * @version 1.1.2 (jQuery 4 compatible patch)
  * @license MIT http://opensource.org/licenses/MIT
  * @date 2015-11-26
  */
-'use strict';
-
 (function(factory) {
-    if(typeof exports === 'object') {
+    if(typeof module === 'object' && typeof module.exports === 'object') {
         // CommonJS (Node)
-        var jQuery = require('jquery');
-        module.exports = factory(jQuery || $);
+        module.exports = factory(require('jquery'));
     } else if(typeof define === 'function' && define.amd) {
         // AMD (RequireJS)
         define(['jquery'], factory);
     } else {
         // globals
-        factory(jQuery || $);
+        factory(window.jQuery);
     }
 }(function($) {
+    'use strict';
 
     var SECONDS_PER_DAY = 86400,
         SECONDS_PER_HOUR = 3600;
+
+    var now = Date.now || function() { return new Date().getTime(); };
 
     var defaults = {
         callback: null,          // callback function for exec when timer out
@@ -62,7 +62,7 @@
                 intervalId = setTimeout(function() { tick.call(me); }, 1000);
 
                 // save start time
-                this.data('ttStartTime', $.now());
+                this.data('ttStartTime', now());
                 this.data('intervalId', intervalId);
             }
         },
@@ -95,21 +95,26 @@
         zh:{days:'天',    hours:'時',   min:'分',   sec:'秒'}
     };
 
-    if(typeof $.support.transition === 'undefined') {
-        $.support.transition = (function() {
-            var thisBody = document.body || document.documentElement,
-                thisStyle = thisBody.style,
-                support = thisStyle.transition !== undefined || thisStyle.WebkitTransition !== undefined || thisStyle.MozTransition !== undefined || thisStyle.MsTransition !== undefined || thisStyle.OTransition !== undefined;
+    // CSS transition support detection (does not rely on $.support, removed in jQuery 4)
+    var transitionSupported = (function() {
+        var thisBody = document.body || document.documentElement,
+            thisStyle = thisBody.style;
 
-            return support;
-        })();
+        return thisStyle.transition !== undefined ||
+            thisStyle.WebkitTransition !== undefined ||
+            thisStyle.MozTransition !== undefined ||
+            thisStyle.MsTransition !== undefined ||
+            thisStyle.OTransition !== undefined;
+    })();
+
+    if($.support && typeof $.support.transition === 'undefined') {
+        $.support.transition = transitionSupported;
     }
-
 
     $.fn.timeTo = function() {
         var method, options = {};
         var i, arg, num;
-        var time, days, now = $.now();
+        var time, days, nowTime = now();
         var tt, sec, m, t;
 
         for(i = 0; arg = arguments[i]; ++i) {
@@ -150,8 +155,8 @@
             else if(typeof options.timeTo === 'number') {  // set time as integer in millisec
                 time = options.timeTo;
             }
-            if(time > now) {
-                options.seconds = Math.floor((time - now) / 1000);
+            if(time > nowTime) {
+                options.seconds = Math.floor((time - nowTime) / 1000);
             }
             else {
                 options.seconds = 0;
@@ -198,12 +203,12 @@
                 opt, defs = {}, i, css;
 
             if(data.intervalId) {
-                clearInterval(data.intervalId);
+                clearTimeout(data.intervalId);
                 data.intervalId = null;
             }
 
             if(!data.vals) { // new clock
-                if(data.opt) {
+                if(data.options) {
                     opt = data.options;
                 }
                 else {
@@ -212,7 +217,7 @@
 
                 // clone the defaults object
                 for(i in defaults) {
-                    if($.isArray(defaults[i])) {
+                    if(Array.isArray(defaults[i])) {
                         defs[i] = defaults[i].slice(0);
                     }
                     else {
@@ -270,7 +275,7 @@
                             + '<figcaption style="'+ fsStyleVal +'padding-right:'+ Math.round(marginRight) +'px">'
                             + dictionary[data.lang].days +'</figcaption></figure>'
                         : '$1').replace(
-                            /\$1/, dhtml
+                            /\$1/, function() { return dhtml; }
                         ) + thtml;
                 }
                 $this.html(thtml);
@@ -342,13 +347,13 @@
             str = (days < 100 ? '0' + (days < 10 ? '0' : '') : '') + days + (h < 10 ? '0' : '') + h + (m < 10 ? '0' : '') + m + (s < 10 ? '0' : '') + s;
 
         for(var i = data.vals.length - 1, j = str.length - 1, v; i >= 0; i--, j--) {
-            v = parseInt(str.substr(j, 1));
+            v = parseInt(str.charAt(j), 10);
             data.vals[i] = v;
             $digits.eq(i).children().html(v);
         }
         if(isInterval || force) {
             var me = this;
-            data.ttStartTime = $.now();
+            data.ttStartTime = now();
             data.intervalId = setTimeout(function() { tick.call(me); }, 1000);
             this.data('intervalId', data.intervalId);
         }
@@ -359,7 +364,8 @@
      * @param {number} - digit index
      */
     function tick(digit) {
-        var $digits = this.find('ul'),
+        var me = this,
+            $digits = this.find('ul'),
             data = this.data();
 
         if(!data.vals || $digits.length == 0) {
@@ -387,7 +393,7 @@
 
         if(digit == data.iSec) {
             var tickTimeout = data.tickTimeout,
-                timeDiff = $.now() - data.ttStartTime;
+                timeDiff = now() - data.ttStartTime;
 
             data.sec += step;
 
@@ -412,9 +418,7 @@
         }
         $li.eq(0).html(n);
 
-        var me = this;
-
-        if($.support.transition) {
+        if(transitionSupported) {
             $ul.addClass('transition');
             $ul.css({top:0});
 
@@ -473,6 +477,6 @@
         data.vals[digit] = n;
     }
 
-    return jQuery;
+    return $;
 
 }));

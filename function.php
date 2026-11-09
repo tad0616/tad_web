@@ -13,7 +13,7 @@ $TadUpFiles = new TadUpFiles('tad_web');
 $subdir = isset($WebID) ? "/{$WebID}" : '';
 $TadUpFiles->set_dir('subdir', $subdir);
 
-if (isset($_SESSION['isAssistant']) && $_SESSION['isAssistant'] && isset($_SESSION['LoginWebID']) && $WebID == $_SESSION['LoginWebID']) {
+if ((isset($_SESSION['isAssistant']) && $_SESSION['isAssistant'] && isset($_SESSION['LoginWebID']) && $WebID == $_SESSION['LoginWebID']) || (isset($_SESSION['LoginMemID']) && $_SESSION['LoginMemID'] && $_SESSION['LoginWebID'] == $WebID)) {
     $TadUpFiles->set_var('allow_guest', true);
 }
 
