@@ -7,22 +7,22 @@
     }
 
     $(document).ready(function () {
-        $('#container_bg_color').bind('colorpicked', function () {
+        $('#container_bg_color').on('colorpicked', function () {
             save_color(this);
         });
-        $('#bg_color').bind('colorpicked', function () {
+        $('#bg_color').on('colorpicked', function () {
             save_color(this);
         });
-        $('#navbar_bg_top').bind('colorpicked', function () {
+        $('#navbar_bg_top').on('colorpicked', function () {
             save_color(this);
         });
-        $('#navbar_color').bind('colorpicked', function () {
+        $('#navbar_color').on('colorpicked', function () {
             save_color(this);
         });
-        $('#navbar_hover').bind('colorpicked', function () {
+        $('#navbar_hover').on('colorpicked', function () {
             save_color(this);
         });
-        $('#navbar_color_hover').bind('colorpicked', function () {
+        $('#navbar_color_hover').on('colorpicked', function () {
             save_color(this);
         });
     });

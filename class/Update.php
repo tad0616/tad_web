@@ -53,7 +53,7 @@ class Update
         $ownerIndex    = $xoopsDB->fetchArray($result);
         $hasOwnerIndex = is_array($ownerIndex);
 
-        if ('InnoDB' === $status['Engine'] && 'mediumint' === strtolower($cate['Type']) && $hasOwnerIndex) {
+        if ('InnoDB' === $status['Engine'] && isset($cate['Type']) && 0 === strpos(strtolower($cate['Type']), 'mediumint') && $hasOwnerIndex) {
             return;
         }
 
@@ -262,7 +262,6 @@ class Update
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
             curl_exec($ch);
-            curl_close($ch);
         } elseif (function_exists('file_get_contents')) {
             file_get_contents($add_count_url);
         } else {

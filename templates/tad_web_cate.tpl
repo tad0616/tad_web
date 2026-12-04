@@ -77,14 +77,14 @@
                     <div class="form-group row mb-3" id="CateID_<{$cate.CateID}>">
                         <label class="col-md-4 col-form-label control-label">
                             <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;margin:0px 4px;" alt="<{$smarty.const._TAD_SORTABLE}>" title="<{$smarty.const._TAD_SORTABLE}>">
-                            <span class="fa-stack fa-1x text-default pull-left float-left pull-start">
+                            <span class="fa-stack fa-1x text-default float-start">
                                 <i class="fa fa-circle fa-stack-2x"></i>
                                 <i class="fa fa-inverse fa-stack-1x"><{$cate.CateSort}></i>
                             </span>
                             <{if $cate.CateEnable=='1'}>
-                                <span class="text-success"><i class="fa fa-check-circle" aria-hidden="true" data-toggle="tooltip" title="<{$smarty.const._MD_TCW_CATE_ENABLED}>"></i></span>
+                                <span class="text-success"><i class="fa fa-check-circle" aria-hidden="true" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TCW_CATE_ENABLED}>"></i></span>
                             <{else}>
-                                <span class="text-danger"><i class="fa fa-times-circle" aria-hidden="true" data-toggle="tooltip" title="<{$smarty.const._MD_TCW_CATE_UNABLED}>"></i></span>
+                                <span class="text-danger"><i class="fa fa-times-circle" aria-hidden="true" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TCW_CATE_UNABLED}>"></i></span>
                             <{/if}>
 
                             <{if $cate.assistant.MemName|default:false}>
@@ -210,6 +210,10 @@
 
 <script type="text/javascript">
     $(document).ready(function(){
-        $('[data-toggle="tooltip"]').tooltip();
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            if (window.bootstrap && bootstrap.Tooltip) {
+                new bootstrap.Tooltip(el);
+            }
+        });
     });
 </script>

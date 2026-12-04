@@ -65,9 +65,9 @@ class tad_web_action
         if (_IS_EZCLASS and !empty($_GET['county'])) {
             //https://class.tn.edu.tw/modules/tad_web/index.php?county=臺南市&city=永康區&SchoolName=XX國小
 
-            $county = Request::getString('county');
-            $city = Request::getString('city');
-            $SchoolName = Request::getString('SchoolName');
+            $county = $xoopsDB->escape(Request::getString('county'));
+            $city = $xoopsDB->escape(Request::getString('city'));
+            $SchoolName = $xoopsDB->escape(Request::getString('SchoolName'));
             $andCounty = !empty($county) ? "and c.county='{$county}'" : '';
             $andCity = !empty($city) ? "and c.city='{$city}'" : '';
             $andSchoolName = !empty($SchoolName) ? "and c.SchoolName='{$SchoolName}'" : '';
@@ -79,11 +79,12 @@ class tad_web_action
             where b.`WebEnable`='1' and (d.CateEnable='1' or a.CateID='0') $andCounty $andCity $andSchoolName
             order by a.ActionID desc";
         } elseif (!empty($tag)) {
+            $escapedTag = $xoopsDB->escape($tag);
             $sql = 'select distinct a.* from ' . $xoopsDB->prefix('tad_web_action') . ' as a
             join ' . $xoopsDB->prefix('tad_web') . ' as b on a.WebID=b.WebID
             join ' . $xoopsDB->prefix('tad_web_tags') . " as c on c.col_name='ActionID' and c.col_sn=a.ActionID
             left join " . $xoopsDB->prefix('tad_web_cate') . " as d on a.CateID=d.CateID
-            where b.`WebEnable`='1' and (d.CateEnable='1' or a.CateID='0') and c.`tag_name`='{$tag}' $andWebID $andCateID
+            where b.`WebEnable`='1' and (d.CateEnable='1' or a.CateID='0') and c.`tag_name`='{$escapedTag}' $andWebID $andCateID
             order by a.ActionID desc";
         } else {
             if (empty($this->WebID)) {
@@ -628,7 +629,7 @@ class tad_web_action
         imagefilter($gdImageResource, IMG_FILTER_GAUSSIAN_BLUR);
 
         // clean up
-        imagedestroy($prevImage);
+        unset($prevImage);
 
         // return result
         return $gdImageResource;
@@ -667,7 +668,6 @@ class tad_web_action
         $this->ImageFillAlpha($im, $color);
 
         imagejpeg($im, $new_name);
-        imagedestroy($im);
         return $im;
     }
 

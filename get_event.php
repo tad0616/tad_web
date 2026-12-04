@@ -60,12 +60,9 @@ if ('homework' === $_REQUEST['CalKind']) {
 }
 //die(var_export($myEvents));
 
-// echo json_encode($myEvents, 256);
-if ($myEvents) {
-    Utility::dd($myEvents);
-} else {
-    die('[]');
-}
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode(!empty($myEvents) ? $myEvents : [], JSON_UNESCAPED_UNICODE);
+exit;
 
 //抓取聯絡簿
 function get_homework_event($start, $end, $WebID)
@@ -77,13 +74,21 @@ function get_homework_event($start, $end, $WebID)
     $sql = 'SELECT `HomeworkID`, `HomeworkTitle`, `toCal`, `WebID` FROM `' . $xoopsDB->prefix('tad_web_homework') . '` WHERE `toCal` >= ? AND `toCal` <= ? AND `HomeworkPostDate` <= ? ' . $andWebID . ' ORDER BY `toCal`';
     $result = Utility::query($sql, 'sss', [$start, $end, $now]) or Utility::web_error($sql, __FILE__, __LINE__);
 
+    $myEvents = [];
+    $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $WebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+        if (!isset($powerCache[$EventWebID])) {
+            $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
+        }
+        if (!$powerCache[$EventWebID]->check_power('read', 'HomeworkID', $ID, 'homework')) {
+            continue;
+        }
         $toCal = userTimeToServerTime(strtotime($toCal));
 
         $myEvents[$i]['id'] = $ID;
         $myEvents[$i]['title'] = $Title;
-        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/homework.php?WebID=$WebID&HomeworkID={$ID}";
+        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/homework.php?WebID=$EventWebID&HomeworkID={$ID}";
         $myEvents[$i]['start'] = date('Y-m-d', $toCal);
         $myEvents[$i]['allDay'] = true;
         $myEvents[$i]['className'] = 'fc-event';
@@ -101,15 +106,23 @@ function get_news_event($start, $end, $WebID)
 
     $andWebID = empty($WebID) ? '' : "AND `WebID`='{$WebID}'";
 
-    $sql = 'SELECT `NewsID`, `NewsTitle`, `toCal`, `WebID` FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `toCal` >= ? AND `toCal` <= ? ' . $andWebID . ' ORDER BY `toCal`';
-    $result = Utility::query($sql, 'ss', [$start, $end]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'SELECT `NewsID`, `NewsTitle`, `toCal`, `WebID` FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `NewsEnable`=? AND `toCal` >= ? AND `toCal` <= ? ' . $andWebID . ' ORDER BY `toCal`';
+    $result = Utility::query($sql, 'sss', ['1', $start, $end]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $myEvents = [];
+    $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $WebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+        if (!isset($powerCache[$EventWebID])) {
+            $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
+        }
+        if (!$powerCache[$EventWebID]->check_power('read', 'NewsID', $ID, 'news')) {
+            continue;
+        }
         $toCal = userTimeToServerTime(strtotime($toCal));
 
         $myEvents[$i]['id'] = $ID;
         $myEvents[$i]['title'] = $Title;
-        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/news.php?WebID=$WebID&NewsID={$ID}";
+        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/news.php?WebID=$EventWebID&NewsID={$ID}";
         $myEvents[$i]['start'] = date('Y-m-d', $toCal);
         $myEvents[$i]['allDay'] = true;
         $myEvents[$i]['className'] = 'fc-event';
@@ -137,13 +150,21 @@ function get_all_event($start, $end, $WebID)
 
     $sql = 'SELECT `CalendarID`,`CalendarName`,`CalendarDate`,`WebID` FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarDate` >= ? AND `CalendarDate` <= ? AND `CalendarType`=? ' . $andWebID . ' ORDER BY `CalendarDate`';
     $result = Utility::query($sql, 'sss', [$start, $end, 'all']) or Utility::web_error($sql, __FILE__, __LINE__);
+    $myEvents = [];
+    $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $WebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+        if (!isset($powerCache[$EventWebID])) {
+            $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
+        }
+        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar')) {
+            continue;
+        }
         $toCal = userTimeToServerTime(strtotime($toCal));
 
         $myEvents[$i]['id'] = $ID;
         $myEvents[$i]['title'] = $Title;
-        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/calendar.php?WebID=$WebID&CalendarID={$ID}";
+        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/calendar.php?WebID=$EventWebID&CalendarID={$ID}";
         $myEvents[$i]['start'] = date('Y-m-d', $toCal);
         $myEvents[$i]['allDay'] = true;
         $myEvents[$i]['className'] = 'fc-event';
@@ -164,13 +185,21 @@ function get_web_event($start, $end, $WebID)
     $sql = 'SELECT `CalendarID`,`CalendarName`,`CalendarDate`,`WebID` FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarDate` >= ? AND `CalendarDate` <= ? ' . $andWebID . ' AND `CalendarType`!=? ORDER BY `CalendarDate`';
     $result = Utility::query($sql, 'sss', [$start, $end, 'all']) or Utility::web_error($sql, __FILE__, __LINE__);
 
+    $myEvents = [];
+    $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $WebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+        if (!isset($powerCache[$EventWebID])) {
+            $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
+        }
+        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar')) {
+            continue;
+        }
         $toCal = userTimeToServerTime(strtotime($toCal));
 
         $myEvents[$i]['id'] = $ID;
         $myEvents[$i]['title'] = $Title;
-        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/calendar.php?WebID=$WebID&CalendarID={$ID}";
+        $myEvents[$i]['url'] = XOOPS_URL . "/modules/tad_web/calendar.php?WebID=$EventWebID&CalendarID={$ID}";
         $myEvents[$i]['start'] = date('Y-m-d', $toCal);
         $myEvents[$i]['allDay'] = true;
         $myEvents[$i]['className'] = 'fc-event';

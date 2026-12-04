@@ -13,7 +13,7 @@ $display_plugins = [];
 if ('plugin' === $op) {
     foreach ($_POST['tr'] as $dirname) {
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_plugins') . '` SET `PluginSort`=? WHERE `PluginDirname`=? AND `WebID`=?';
-        Utility::query($sql, 'isi', [$sort, $dirname, $WebID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')' . $sql);
+        Utility::query($sql, 'isi', [$sort, $dirname, $WebID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
 
         $display_plugins[] = $dirname;
         $sort++;
@@ -23,7 +23,7 @@ if ('plugin' === $op) {
 } else {
     foreach ($_POST['tr'] as $WebID) {
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web') . '` SET `WebSort`=? WHERE `WebID`=?';
-        Utility::query($sql, 'ii', [$sort, $WebID]) or die(_MA_TCW_UPDATE_FAIL . ' (' . date('Y-m-d H:i:s') . ')' . $sql);
+        Utility::query($sql, 'ii', [$sort, $WebID]) or die(_MA_TCW_UPDATE_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
         $sort++;
     }
 }

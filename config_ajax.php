@@ -32,7 +32,8 @@ switch ($op) {
         save_web_config('web_head', $filename, $WebID);
         output_head_file($WebID);
         output_head_file_480($WebID);
-        die($filename);
+        header('Content-Type: text/plain; charset=utf-8');
+        die(htmlspecialchars((string) $filename, ENT_QUOTES, 'UTF-8'));
 
     case 'save_head_bg':
         save_web_config('head_top', $head_top, $WebID);
@@ -63,7 +64,15 @@ switch ($op) {
 
     //儲存設定值
     case 'save_color':
-        save_web_config($col_name, $col_val, $WebID);
+        $allowedColorCols = [
+            'navbar_bg_top', 'navbar_color', 'navbar_hover', 'navbar_color_hover',
+            'bg_color', 'container_bg_color',
+            'center_text_color', 'center_link_color', 'center_hover_color', 'center_header_color', 'center_border_color',
+            'side_bg_color', 'side_text_color', 'side_link_color', 'side_hover_color', 'side_header_color', 'side_border_color',
+        ];
+        if (in_array($col_name, $allowedColorCols, true)) {
+            save_web_config($col_name, $col_val, $WebID);
+        }
         exit;
 
     //篩選使用者

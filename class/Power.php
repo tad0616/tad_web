@@ -53,7 +53,7 @@ class Power
     public $label_col_md = '2';
     public $menu_col_md = '4';
 
-    public function __construct($WebID = '0')
+    public function __construct($WebID = '0', $col_name = '')
     {
         if (!empty($WebID)) {
             $this->set_WebID($WebID);
@@ -83,7 +83,7 @@ class Power
 
     public function set_power_name($power_name = '')
     {
-        $this->Power_name = $power_name;
+        $this->power_name = $power_name;
     }
 
     public function set_col_md($label_md, $menu_md)
@@ -95,6 +95,7 @@ class Power
     //權限選單
     public function power_menu($power_name = 'read', $col_name = '', $col_sn = '', $plugin = '')
     {
+        $label = $this->label;
         if ('read' === $power_name) {
             $label = _MD_TCW_POWER_FOR;
         }

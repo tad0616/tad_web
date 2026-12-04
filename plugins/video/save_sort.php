@@ -6,7 +6,7 @@ $xoopsLogger->activated = false;
 $sort = 1;
 foreach ($_POST['VideoID'] as $VideoID) {
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_video') . '` SET `VideoSort`=? WHERE `VideoID`=?';
-    Utility::query($sql, 'ii', [$sort, $VideoID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')' . $sql);
+    Utility::query($sql, 'ii', [$sort, $VideoID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
     $sort++;
 }
 

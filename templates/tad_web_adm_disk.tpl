@@ -1,8 +1,6 @@
 <form action="disk.php" method="post" id="myForm" enctype="multipart/form-data" class="form-horizontal">
     <div class="input-group">
-        <div class="input-group-prepend input-group-addon">
-            <span class="input-group-text">WebID</span>
-        </div>
+        <span class="input-group-text">WebID</span>
         <input type="text" name="WebID" class="form-control" placeholder="WebID">
         <button type="submit" class="btn btn-primary"><{$smarty.const._TAD_SEARCH}></button>
         <input type="hidden" name="op" value="<{$next_op|default:''}>">

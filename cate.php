@@ -10,7 +10,7 @@ include_once 'header.php';
 $WebID = Request::getInt('WebID');
 
 if (!$isMyWeb) {
-    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
 }
 if (!empty($WebID)) {
     $xoopsOption['template_main'] = 'tad_web_cate.tpl';
@@ -27,6 +27,14 @@ $op = Request::getString('op');
 $ColName = Request::getString('ColName');
 $act = Request::getArray('act');
 $table = Request::getString('table');
+
+$allowedPlugins = get_dir_plugins();
+if ($ColName !== '' && !in_array($ColName, $allowedPlugins, true)) {
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+}
+if ($table !== '' && !WebCate::is_valid_table($table)) {
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+}
 
 common_template($WebID, $web_all_config);
 

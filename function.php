@@ -585,26 +585,28 @@ function mk_menu_var_file($WebID = null)
             $current .= "if(defined('_SHOW_UNABLE') and _SHOW_UNABLE=='1'){\n";
         }
 
-        $plugin['db']['PluginTitle'] = addslashes($plugin['db']['PluginTitle']);
+        $safeDirname = var_export((string) $dirname, true);
+        $safeWebID   = (int) $WebID;
+        $safeEnable  = (int) ($plugin['db']['PluginEnable'] ?? 0);
 
-        $current .= "\$menu_var['{$dirname}']['id']     = $i;\n";
-        $current .= "\$menu_var['{$dirname}']['title']  = '{$plugin['db']['PluginTitle']}';\n";
-        $current .= "\$menu_var['{$dirname}']['url']    = '{$dirname}.php?WebID={$WebID}';\n";
-        $current .= "\$menu_var['{$dirname}']['target'] = '_self';\n";
-        $current .= "\$menu_var['{$dirname}']['WebID']  = '{$WebID}';\n";
-        $current .= "\$menu_var['{$dirname}']['dirname']  = '{$dirname}';\n";
-        $current .= "\$menu_var['{$dirname}']['cate'] = '{$plugin['config']['cate']}';\n";
-        $current .= "\$menu_var['{$dirname}']['cate_table'] = '{$plugin['config']['cate_table']}';\n";
-        $current .= "\$menu_var['{$dirname}']['short']  = '{$plugin['config']['short']}';\n";
-        $current .= "\$menu_var['{$dirname}']['icon']   = '{$plugin['config']['icon']}';\n";
-        $current .= "\$menu_var['{$dirname}']['enable']     = {$plugin['db']['PluginEnable']};\n";
-        $current .= "\$menu_var['{$dirname}']['setup']   = '{$plugin['config']['setup']}';\n";
-        $current .= "\$menu_var['{$dirname}']['add']   = '{$plugin['config']['add']}';\n";
-        $current .= "\$menu_var['{$dirname}']['menu']   = '{$plugin['config']['menu']}';\n";
-        $current .= "\$menu_var['{$dirname}']['export']   = '{$plugin['config']['export']}';\n";
-        $current .= "\$menu_var['{$dirname}']['tag']   = '{$plugin['config']['tag']}';\n";
-        $current .= "\$menu_var['{$dirname}']['top_score']   = '{$plugin['config']['top_score']}';\n";
-        $current .= "\$menu_var['{$dirname}']['assistant']   = '{$plugin['config']['assistant']}';\n";
+        $current .= "\$menu_var[{$safeDirname}]['id']     = " . (int) $i . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['title']  = " . var_export((string) ($plugin['db']['PluginTitle'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['url']    = " . var_export("{$dirname}.php?WebID={$safeWebID}", true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['target'] = '_self';\n";
+        $current .= "\$menu_var[{$safeDirname}]['WebID']  = '{$safeWebID}';\n";
+        $current .= "\$menu_var[{$safeDirname}]['dirname']  = {$safeDirname};\n";
+        $current .= "\$menu_var[{$safeDirname}]['cate'] = " . var_export((string) ($plugin['config']['cate'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['cate_table'] = " . var_export((string) ($plugin['config']['cate_table'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['short']  = " . var_export((string) ($plugin['config']['short'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['icon']   = " . var_export((string) ($plugin['config']['icon'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['enable']     = {$safeEnable};\n";
+        $current .= "\$menu_var[{$safeDirname}]['setup']   = " . var_export((string) ($plugin['config']['setup'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['add']   = " . var_export((string) ($plugin['config']['add'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['menu']   = " . var_export((string) ($plugin['config']['menu'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['export']   = " . var_export((string) ($plugin['config']['export'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['tag']   = " . var_export((string) ($plugin['config']['tag'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['top_score']   = " . var_export((string) ($plugin['config']['top_score'] ?? ''), true) . ";\n";
+        $current .= "\$menu_var[{$safeDirname}]['assistant']   = " . var_export((string) ($plugin['config']['assistant'] ?? ''), true) . ";\n";
 
         if ('1' != $plugin['db']['PluginEnable']) {
             $current .= "}\n\n";
@@ -677,9 +679,13 @@ function get_tad_web_mems($MemID)
 function get_tad_web_parent($ParentID = '', $code = '')
 {
     global $xoopsDB;
-    $andCode = !empty($code) ? "AND `code`='{$code}'" : '';
-    $sql     = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` WHERE `ParentID`=? ' . $andCode;
-    $result  = Utility::query($sql, 'i', [$ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    if (!empty($code)) {
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` WHERE `ParentID`=? AND `code`=?';
+        $result = Utility::query($sql, 'is', [$ParentID, $code]) or Utility::web_error($sql, __FILE__, __LINE__);
+    } else {
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` WHERE `ParentID`=?';
+        $result = Utility::query($sql, 'i', [$ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    }
 
     $all = $xoopsDB->fetchArray($result);
 
@@ -940,7 +946,6 @@ function mklogoPic($WebID = '')
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/auto_logo");
 
         imagepng($im, XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/auto_logo/auto_logo.png");
-        imagedestroy($im);
     }
 }
 
@@ -1002,7 +1007,6 @@ function mkTitleImg($WebID = '', $filename = '', $title = '', $color = '#ABBF6B'
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/image/");
 
     imagepng($im, XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/image/{$filename}.png");
-    imagedestroy($im);
 }
 
 function imagettftextoutline(&$im, $size, $angle, $x, $y, &$col, &$outlinecol, $fontfile, $text, $width)
@@ -1390,17 +1394,12 @@ function output_head_file($WebID)
         //logo圖
         if ($logo_im !== false) {
             imagecopyresampled($im, $logo_im, $logo_left, $logo_top, 0, 0, $logo_width, $logo_height, $logo_width, $logo_height);
-            imagedestroy($logo_im);
         }
     }
 
     // header('Content-type: image/png');
     $save = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/header.png";
     imagepng($im, $save);
-    imagedestroy($im);
-    if ($bg_im !== false) {
-        imagedestroy($bg_im);
-    }
 }
 
 //製作文字圖片
@@ -1469,7 +1468,6 @@ function output_head_file_480($WebID)
         //背景圖
         if ($bg_im !== false) {
             imagecopyresampled($im, $bg_im, 0, 0, 0, 0, $new_bg_width, $new_bg_height, $bg_width, $bg_height);
-            imagedestroy($bg_im);
         }
     }
 
@@ -1515,7 +1513,6 @@ function output_head_file_480($WebID)
 
             //logo圖
             imagecopyresampled($im, $logo_im, $logo_left, $logo_top, 0, 0, $new_logo_width, $new_logo_height, $logo_width, $logo_height);
-            imagedestroy($logo_im);
         }
     }
 
@@ -1523,7 +1520,6 @@ function output_head_file_480($WebID)
     $save = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/header_480.png";
     imagepng($im, $save);
     chmod($save, 0777);
-    imagedestroy($im);
 }
 
 function delete_tad_web_directory($dirname)

@@ -125,7 +125,7 @@ function list_top()
     $i++;
 
     //區塊部份
-    $sql = 'SELECT a.`WebID`, COUNT(*) AS `cc`, a.`ShareFrom`, b.`WebName`, b.`WebTitle` FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` WHERE a.`BlockEnable`=? AND a.`BlockPosition`!=? AND a.`plugin`=? AND b.`WebEnable`=? GROUP BY a.`WebID` ORDER BY `cc` DESC LIMIT 0,10';
+    $sql = 'SELECT a.`WebID`, COUNT(*) AS `cc`, MAX(a.`ShareFrom`) AS `ShareFrom`, MAX(b.`WebName`) AS `WebName`, MAX(b.`WebTitle`) AS `WebTitle` FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` WHERE a.`BlockEnable`=? AND a.`BlockPosition`!=? AND a.`plugin`=? AND b.`WebEnable`=? GROUP BY a.`WebID` ORDER BY `cc` DESC LIMIT 0,10';
     $result = Utility::query($sql, 'ssss', ['1', 'uninstall', 'custom', '1']) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $top = [];

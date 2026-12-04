@@ -244,7 +244,7 @@
 
                         if(position!="uninstall"){
                             $("#"+block_id).css('display','');
-                            $("#"+block_id).append('<span id="blktool_'+block_id+'"><a href="block.php?WebID=<{$WebID|default:''}>&op=config&plugin='+new_block_plugin+'&BlockID='+new_block_id+'" class="pull-right float-right pull-end text-danger"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a></span>');
+                            $("#"+block_id).append('<span id="blktool_'+block_id+'"><a href="block.php?WebID=<{$WebID|default:''}>&op=config&plugin='+new_block_plugin+'&BlockID='+new_block_id+'" class="float-end text-danger"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a></span>');
                             $("#"+block_id+"_icon").attr('src','images/show1.gif');
 
                             if(chang_id){
@@ -303,7 +303,7 @@
             <div class="text-danger text-center" style="font-size: 2em; opacity: 0.4; filter: alpha(opacity=40); margin-top: -10px;"><{$smarty.const._MD_TCW_UNINSTALL_BLOCK}></div>
             <ul id="sort_uninstall" class="connectedSortable">
                 <{foreach from=$uninstall item=block}>
-                    <li id="<{$block.BlockID}>" data-toggle="tooltip" title="<{if $block.BlockShare=="1"}>share<{elseif $block.plugin=="custom"}>custom<{else}><{$block.plugin}><{/if}>" class="ui-state-highlight <{if $block.BlockShare=="1"}>share_block<{elseif $block.plugin=="custom"}>custom_block<{/if}>" style="display: inline-block;">
+                    <li id="<{$block.BlockID}>" data-bs-toggle="tooltip" title="<{if $block.BlockShare=="1"}>share<{elseif $block.plugin=="custom"}>custom<{else}><{$block.plugin}><{/if}>" class="ui-state-highlight <{if $block.BlockShare=="1"}>share_block<{elseif $block.plugin=="custom"}>custom_block<{/if}>" style="display: inline-block;">
                         <{$block.icon}>
                         <{if $block.BlockTitle|default:false}>
                             <a href="block.php?WebID=<{$WebID|default:''}>&op=demo&BlockID=<{$block.BlockID}>" class="edit_block" data-fancybox-type="iframe"><{$block.BlockTitle}></a>
@@ -485,6 +485,10 @@
 
 <script type="text/javascript">
     $(document).ready(function(){
-        $('[data-toggle="tooltip"]').tooltip();
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            if (window.bootstrap && bootstrap.Tooltip) {
+                new bootstrap.Tooltip(el);
+            }
+        });
     });
 </script>

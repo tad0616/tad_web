@@ -16,7 +16,7 @@
                 <div class="row">
                 <{/if}>
                     <div class="col-md-3 d-grid gap-2">
-                        <a href="schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>" class="btn btn-link btn-block"><i class="fa fa-table"></i> <{$act.ScheduleName}>
+                        <a href="schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>" class="btn btn-link w-100"><i class="fa fa-table"></i> <{$act.ScheduleName}>
                         </a>
                     </div>
                 <{assign var="i" value=$i+1}>

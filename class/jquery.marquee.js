@@ -78,7 +78,7 @@
                         // Clear timer
                         clearTimeout($this.timer);
                         // Unbind all events
-                        $this.find("*").andSelf().unbind();
+                        $this.find("*").addBack().off();
                         // Just unwrap the elements that has been added using this plugin
                         $this.html($this.find('.js-marquee:first').html());
                     }
@@ -86,7 +86,7 @@
 
             // Check for methods
             if (typeof options === 'string') {
-                if ($.isFunction(methods[options])) {
+                if (typeof methods[options] === 'function') {
                     // Following two IF statements to support public methods
                     if (!$marqueeWrapper) {
                         $marqueeWrapper = $this.find('.js-marquee-wrapper');
@@ -303,7 +303,7 @@
                         // Adjust the css3 animation as well
                         if (animationCss3Str) {
                             animationName = animationName + '0';
-                            keyframeString = $.trim(keyframeString) + '0 ';
+                            keyframeString = String(keyframeString).trim() + '0 ';
                             animationCss3Str = animationName + ' ' + o.duration / 1000 + 's 0s infinite ' + o.css3easing;
                         }
                         loopCount++;
@@ -338,7 +338,7 @@
                             // Adjust the css3 animation as well
                             if (animationCss3Str) {
                                     animationName = animationName + '0';
-                                    keyframeString = $.trim(keyframeString) + '0 ';
+                                    keyframeString = String(keyframeString).trim() + '0 ';
                                     animationCss3Str = animationName + ' ' + o.duration / 1000 + 's 0s infinite ' + o.css3easing;
                             }
                             _rePositionVertically();
@@ -378,7 +378,7 @@
                             // Adjust the css3 animation as well
                             if (animationCss3Str) {
                                 animationName = animationName + '0';
-                                keyframeString = $.trim(keyframeString) + '0 ';
+                                keyframeString = String(keyframeString).trim() + '0 ';
                                 animationCss3Str = animationName + ' ' + o.duration / 1000 + 's 0s infinite ' + o.css3easing;
                             }
                             _rePositionHorizontally();
@@ -437,11 +437,11 @@
             };
 
             // bind pause and resume events
-            $this.bind('pause', methods.pause);
-            $this.bind('resume', methods.resume);
+            $this.on('pause', methods.pause);
+            $this.on('resume', methods.resume);
 
             if (o.pauseOnHover) {
-                $this.bind('mouseenter mouseleave', methods.toggle);
+                $this.on('mouseenter mouseleave', methods.toggle);
             }
 
             // If css3 animation is supported than call animate method at once

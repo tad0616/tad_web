@@ -10,7 +10,7 @@ require_once __DIR__ . '/header.php';
 $WebID = Request::getInt('WebID');
 
 if (!$isMyWeb) {
-    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
 }
 if (!empty($WebID)) {
     $xoopsOption['template_main'] = 'tad_web_assistant.tpl';
@@ -101,7 +101,7 @@ function del_assistant($CateID = '', $plugin = '')
     global $xoopsDB, $isMyWeb;
 
     if (!$isMyWeb) {
-        redirect_header("{$_SERVER['PHP_SELF']}?WebID=$WebID", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+        redirect_header("{$_SERVER['PHP_SELF']}?WebID=$WebID", 3, _MD_TCW_NOT_OWNER);
     }
 
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_cate_assistant') . '` WHERE `CateID`=? AND `plugin`=?';

@@ -21,7 +21,7 @@ if ('enable_my_web' === $_REQUEST['op']) {
         $WebID = (int) $MyWebs[0];
         redirect_header($_SERVER['PHP_SELF'] . "?WebID={$WebID}", 3, _MD_TCW_AUTO_TO_HOME);
     } else {
-        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
     }
 }
 require_once XOOPS_ROOT_PATH . '/header.php';
@@ -64,7 +64,8 @@ switch ($op) {
         $TadUpFiles->del_files();
         $TadUpFiles->upload_file('upfile', 480, 120, null, null, true);
         //儲存布景
-        save_web_config('other_web_url', $other_web_url, $WebID);
+        $safeOtherWebUrl = ($other_web_url !== '' && preg_match('/^https?:\/\//i', $other_web_url)) ? $other_web_url : '';
+        save_web_config('other_web_url', $safeOtherWebUrl, $WebID);
         save_web_config('menu_font_size', $menu_font_size, $WebID);
         save_web_config('theme_side', $theme_side, $WebID);
         save_web_config('defalut_theme', $defalut_theme, $WebID);
@@ -77,8 +78,16 @@ switch ($op) {
 
     //儲存設定值
     case 'save_all_color':
+        $allowedColorCols = [
+            'navbar_bg_top', 'navbar_color', 'navbar_hover', 'navbar_color_hover',
+            'bg_color', 'container_bg_color',
+            'center_text_color', 'center_link_color', 'center_hover_color', 'center_header_color', 'center_border_color',
+            'side_bg_color', 'side_text_color', 'side_link_color', 'side_hover_color', 'side_header_color', 'side_border_color',
+        ];
         foreach ($color_setup as $col_name => $col_val) {
-            save_web_config($col_name, $col_val, $WebID);
+            if (in_array($col_name, $allowedColorCols, true)) {
+                save_web_config($col_name, $col_val, $WebID);
+            }
         }
         clear_block_cache($WebID);
         header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
@@ -145,6 +154,9 @@ switch ($op) {
         exit;
 
     case 'enabe_plugin':
+        if (!in_array($dirname, get_dir_plugins(), true)) {
+            redirect_header("config.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
         enabe_plugin($dirname, $WebID);
         clear_block_cache($WebID);
         header("location: {$dirname}.php?WebID={$WebID}&op=edit_form");
@@ -163,7 +175,7 @@ switch ($op) {
     //刪除資料
     case 'delete_tad_web_chk':
         if (empty($delWebID) or !$isMyWeb) {
-            redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
         }
         common_template($WebID, $web_all_config);
         delete_tad_web_chk($delWebID);
@@ -171,7 +183,7 @@ switch ($op) {
     //刪除資料
     case 'delete_tad_web':
         if (empty($WebID) or !$isMyWeb) {
-            redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
         }
         delete_tad_web($WebID);
         header('location: index.php');
@@ -474,7 +486,7 @@ function unable_my_web($WebID)
 {
     global $xoopsDB, $isMyWeb;
     if (empty($WebID) or !$isMyWeb) {
-        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
     }
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web') . '` SET `WebEnable` = ? WHERE `WebID` = ?';
@@ -489,7 +501,7 @@ function enable_my_web($WebID)
     $MyWebs  = TadWebTools::MyWebID('0');
     $isMyWeb = ($_SESSION['tad_web_adm']) ? true : in_array($WebID, $MyWebs);
     if (empty($WebID) or !$isMyWeb) {
-        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
     }
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web') . '` SET `WebEnable` = ? WHERE `WebID` = ?';
@@ -503,7 +515,7 @@ function default_color($WebID = '')
 {
     global $xoopsDB, $isMyWeb;
     if (empty($WebID) or !$isMyWeb) {
-        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
     }
     $del_item = [
         'bg_color',

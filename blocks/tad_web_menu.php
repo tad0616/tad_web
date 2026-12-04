@@ -26,10 +26,12 @@ function tad_web_menu($options)
 
     if ($xoopsUser) {
 
-        $AllMyWebID = implode(',', $MyWebID);
+        $MyWebID = array_values(array_filter(array_map('intval', (array) $MyWebID)));
         if ($MyWebID) {
-            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebID` IN (?) ORDER BY `WebSort`';
-            $result = Utility::query($sql, 's', [$AllMyWebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $placeholders = implode(',', array_fill(0, count($MyWebID), '?'));
+            $types        = str_repeat('i', count($MyWebID));
+            $sql          = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . "` WHERE `WebID` IN ({$placeholders}) ORDER BY `WebSort`";
+            $result       = Utility::query($sql, $types, $MyWebID) or Utility::web_error($sql, __FILE__, __LINE__);
 
             //$web_num = $xoopsDB->getRowsNum($result);
             $i = $defalt_used_size = 0;
@@ -97,11 +99,12 @@ function tad_web_menu($options)
         }
 
         //已關閉網站
-        $MyClosedWebID    = TadWebTools::MyWebID('0');
-        $AllMyClosedWebID = implode(',', $MyClosedWebID);
+        $MyClosedWebID = array_values(array_filter(array_map('intval', (array) TadWebTools::MyWebID('0'))));
         if ($MyClosedWebID) {
-            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebID` IN (?) ORDER BY `WebSort`';
-            $result = Utility::query($sql, 's', [$AllMyClosedWebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $placeholders = implode(',', array_fill(0, count($MyClosedWebID), '?'));
+            $types        = str_repeat('i', count($MyClosedWebID));
+            $sql          = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . "` WHERE `WebID` IN ({$placeholders}) ORDER BY `WebSort`";
+            $result       = Utility::query($sql, $types, $MyClosedWebID) or Utility::web_error($sql, __FILE__, __LINE__);
             $i      = 0;
 
             while (false !== ($all = $xoopsDB->fetchArray($result))) {

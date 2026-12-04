@@ -42,9 +42,50 @@ class Crawler
      * @return array
      */
 
+    private function isAllowedGooglePhotosUrl($url): bool
+    {
+        if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+        $parts = parse_url($url);
+        if (!$parts || strtolower($parts['scheme'] ?? '') !== 'https') {
+            return false;
+        }
+        $host = strtolower($parts['host'] ?? '');
+        if (!in_array($host, ['photos.app.goo.gl', 'photos.google.com'], true)) {
+            return false;
+        }
+        $ips = @gethostbynamel($host);
+        if (!is_array($ips) || empty($ips)) {
+            return false;
+        }
+        foreach ($ips as $ip) {
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public function getAlbum($url)
     {
-        $response = $this->client->get($url, ['http_errors' => false]);
+        if (!$this->isAllowedGooglePhotosUrl($url)) {
+            return false;
+        }
+        $response = $this->client->get($url, [
+            'http_errors'     => false,
+            'timeout'         => 10,
+            'allow_redirects' => [
+                'max'         => 5,
+                'strict'      => true,
+                'protocols'   => ['https'],
+                'on_redirect' => function ($request, $resp, $uri) {
+                    if (!$this->isAllowedGooglePhotosUrl((string) $uri)) {
+                        throw new \RuntimeException('Disallowed redirect target.');
+                    }
+                },
+            ],
+        ]);
         if ($response->getStatusCode() !== 200) {
             return false;
         }

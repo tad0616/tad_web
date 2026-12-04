@@ -13,27 +13,31 @@ $MemName = Request::getString('MemName');
 
 if ('get_reationship' === $op) {
     $sql = 'SELECT `Reationship` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` WHERE `MemID`=? AND `ParentEnable`=?';
-    $result = Utility::query($sql, 'is', [$MemID, '1']) or die($sql);
+    $result = Utility::query($sql, 'is', [$MemID, '1']) or die('');
 
     $option = '';
     while (list($Reationship) = $xoopsDB->fetchRow($result)) {
-        $option .= "<option vlaue='{$Reationship}'>{$Reationship}</option>";
+        $safeRel = htmlspecialchars((string) $Reationship, ENT_QUOTES, 'UTF-8');
+        $option .= "<option value='{$safeRel}'>{$safeRel}</option>";
     }
     die($option);
 } elseif ('chk_unable' === $op) {
     $sql = 'SELECT `ParentID`, `Reationship`, `code` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` WHERE `MemID`=? AND `ParentEnable`=?';
-    $result = Utility::query($sql, 'is', [$MemID, '0']) or die($sql);
+    $result = Utility::query($sql, 'is', [$MemID, '0']) or die('');
 
     $option = '';
     list($ParentID, $Reationship, $code) = $xoopsDB->fetchRow($result);
-    die("<a href='" . XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$WebID}&op=send_signup_mail&ParentID={$ParentID}&chk_code={$code}' class='btn btn-success'>" . _MD_TCW_ABOUTUS_RE_SENDMAIL_TO . (string) ($MemName) . _MD_TCW_ABOUTUS_S . "{$Reationship}</a>");
+    $safeMemName = htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8');
+    $safeRel     = htmlspecialchars((string) $Reationship, ENT_QUOTES, 'UTF-8');
+    $safeCode    = urlencode((string) $code);
+    die("<a href='" . XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$WebID}&op=send_signup_mail&ParentID=" . (int) $ParentID . "&chk_code={$safeCode}' class='btn btn-success'>" . _MD_TCW_ABOUTUS_RE_SENDMAIL_TO . $safeMemName . _MD_TCW_ABOUTUS_S . "{$safeRel}</a>");
 } elseif ('get_parents' === $op) {
     if (empty($CateID)) {
         die(_MD_TCW_ABOUTUS_SELECT_CLASS);
     }
 
     $sql = 'SELECT a.`MemID`, a.`Reationship`, b.`MemNum`, c.`MemName`, c.`MemNickName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE b.`WebID`=? AND b.`CateID`=?';
-    $result = Utility::query($sql, 'ii', [$WebID, $CateID]) or die($sql);
+    $result = Utility::query($sql, 'ii', [$WebID, $CateID]) or die('');
 
     $i = 0;
     $stud = "<option value=''>" . _MD_TCW_ABOUTUS_SELECT_MEM . '</option>';
@@ -42,9 +46,9 @@ if ('get_reationship' === $op) {
         $MemName = mb_substr($MemName, 0, 1, _CHARSET) . _MD_TCW_SOMEBODY;
         $showMemName = empty($MemNickName) ? $MemName : $MemName . ' (' . $MemNickName . ')';
         $num = ($MemNum) ? '(' . $MemNum . ') ' : '';
-        $option = $num . $showMemName . _MD_TCW_ABOUTUS_S . $Reationship;
+        $option = htmlspecialchars($num . $showMemName . _MD_TCW_ABOUTUS_S . $Reationship, ENT_QUOTES, 'UTF-8');
 
-        $stud .= "<option value='{$MemID}'>{$option}</option>";
+        $stud .= "<option value='" . (int) $MemID . "'>{$option}</option>";
     }
 
     die($stud);
@@ -55,14 +59,14 @@ if (empty($CateID)) {
 }
 
 $sql = 'SELECT a.`MemID`, COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE b.`WebID`=? AND b.`CateID`=? GROUP BY a.`MemID`';
-$result = Utility::query($sql, 'ii', [$WebID, $CateID]) or die($sql);
+$result = Utility::query($sql, 'ii', [$WebID, $CateID]) or die('');
 
 while (list($MemID, $count) = $xoopsDB->fetchRow($result)) {
     $count_arr[$MemID] = $count;
 }
 
 $sql = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID` = b.`MemID` WHERE a.`WebID` = ? AND a.`MemEnable` = ? AND a.`CateID` = ?';
-$result = Utility::query($sql, 'isi', [$WebID, '1', $CateID]) or die($sql);
+$result = Utility::query($sql, 'isi', [$WebID, '1', $CateID]) or die('');
 $i = 0;
 $stud = "<option value=''>" . _MD_TCW_ABOUTUS_SELECT_MEM . '</option>';
 while (false !== ($all = $xoopsDB->fetchArray($result))) {
@@ -76,7 +80,8 @@ while (false !== ($all = $xoopsDB->fetchArray($result))) {
     $num = ($MemNum) ? _MD_TCW_MEM_NUM . ' ' . $MemNum . ' ' : '';
     $option = sprintf(_MD_TCW_ABOUTUS_IM_PARENT, $num . $showMemName);
 
-    $show_count = isset($count_arr[$MemID]) ? ' (' . $count_arr[$MemID] . ')' : '';
-    $stud .= "<option value='{$MemID}'>{$option}{$show_count}</option>";
+    $show_count = isset($count_arr[$MemID]) ? ' (' . (int) $count_arr[$MemID] . ')' : '';
+    $safeOption = htmlspecialchars((string) $option, ENT_QUOTES, 'UTF-8');
+    $stud .= "<option value='" . (int) $MemID . "'>{$safeOption}{$show_count}</option>";
 }
 die($stud);

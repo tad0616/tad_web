@@ -21,13 +21,17 @@ switch ($op) {
 
     //重新計算空間
     case 'check_quota':
-        check_quota($WebID);
+        if ($isMyWeb || !empty($_SESSION['tad_web_adm'])) {
+            check_quota($WebID);
+        }
         header("location: index.php?WebID={$WebID}");
         exit;
 
     //重新產生畫面
     case 'clear_block_cache':
-        clear_block_cache($WebID);
+        if ($isMyWeb || !empty($_SESSION['tad_web_adm'])) {
+            clear_block_cache($WebID);
+        }
         header("location: index.php?WebID={$WebID}");
         exit;
 

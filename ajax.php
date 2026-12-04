@@ -30,7 +30,8 @@ function get_cate_options($WebID = '', $plugin = '')
 
     $option = '';
     while (list($CateID, $CateName) = $xoopsDB->fetchRow($result)) {
-        $option .= "<option value='{$CateID}'>{$CateName}</option>";
+        $safeCateName = htmlspecialchars((string) $CateName, ENT_QUOTES, 'UTF-8');
+        $option .= "<option value='" . (int) $CateID . "'>{$safeCateName}</option>";
     }
 
     if ($plugin != 'aboutus') {
@@ -38,7 +39,8 @@ function get_cate_options($WebID = '', $plugin = '')
         $result = Utility::query($sql, 'ssi', [$plugin, '1', $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         while (list($CateID, $CateName) = $xoopsDB->fetchRow($result)) {
-            $option .= "<option value='{$CateID}'>{$CateName}</option>";
+            $safeCateName = htmlspecialchars((string) $CateName, ENT_QUOTES, 'UTF-8');
+            $option .= "<option value='" . (int) $CateID . "'>{$safeCateName}</option>";
         }
     }
 
@@ -58,7 +60,9 @@ function get_default_class_mems($WebID = '', $default_class = '')
 
     $options = "<option value=''>" . _MD_TCW_CATE_SET_ASSISTANT . '</option>';
     while (list($MemID, $MemNum, $MemName) = $xoopsDB->fetchRow($result)) {
-        $options .= "<option value='{$MemID}'>{$MemNum} {$MemName}</option>";
+        $safeNum  = htmlspecialchars((string) $MemNum, ENT_QUOTES, 'UTF-8');
+        $safeName = htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8');
+        $options .= "<option value='" . (int) $MemID . "'>{$safeNum} {$safeName}</option>";
     }
     die($options);
 }

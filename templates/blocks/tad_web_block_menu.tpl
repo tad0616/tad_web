@@ -49,7 +49,7 @@
                     <input type="hidden" name="xoops_redirect" value="<{$xoops_requesturi|default:''}>">
                     <input type="hidden" name="rememberme" value="On">
                     <input type="hidden" name="op" value="login">
-                    <button type="submit" class="btn btn-primary btn-block"><{$smarty.const.TF_USER_ENTER}></button>
+                    <button type="submit" class="btn btn-primary w-100"><{$smarty.const.TF_USER_ENTER}></button>
                 </div>
             </div>
         </form>
@@ -79,7 +79,7 @@
                 <div class="col-md-8 d-grid gap-2">
                     <input type="hidden" name="WebID" value="<{$WebID|default:''}>">
                     <input type="hidden" name="op" value="mem_login">
-                    <button type="submit" class="btn btn-success btn-block"><{$smarty.const._MB_TCW_LOGIN}></button>
+                    <button type="submit" class="btn btn-success w-100"><{$smarty.const._MB_TCW_LOGIN}></button>
                 </div>
             </div>
             <p><a href="<{$xoops_url}>/user.php?op=logout&xoops_redirect=<{$xoops_requesturi|urlencode}>" class="btn btn-sm btn-danger">若無法看見「網站擁有者 OpenID 登入」請按此登出，再登入即可</a></p>
@@ -116,10 +116,10 @@
 
         <div class="row">
             <div class="col-md-6 d-grid gap-2">
-                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-<{$mini|default:''}> btn-warning btn-block"><{$smarty.const._MD_TCW_EXIT}></a>
+                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-<{$mini|default:''}> btn-warning w-100"><{$smarty.const._MD_TCW_EXIT}></a>
             </div>
             <div class="col-md-6 d-grid gap-2">
-                <a href="<{$xoops_url}>/modules/tad_web/discuss.php?WebID=<{$LoginWebID|default:''}>&op=edit_form" class="btn btn-<{$mini|default:''}> btn-info btn-block"><{$smarty.const._MD_TCW_DISCUSS_ADD}></a>
+                <a href="<{$xoops_url}>/modules/tad_web/discuss.php?WebID=<{$LoginWebID|default:''}>&op=edit_form" class="btn btn-<{$mini|default:''}> btn-info w-100"><{$smarty.const._MD_TCW_DISCUSS_ADD}></a>
             </div>
         </div>
 
@@ -227,10 +227,10 @@
     <div class="d-grid gap-2">
         <{if $block.closed_webs|default:false}>
             <{foreach from=$block.closed_webs item=web}>
-                <a href="<{$web.url}>" class="btn btn-secondary btn-block"><{$smarty.const._MB_TCW_ENABLE}> <{$web.name}></a>
+                <a href="<{$web.url}>" class="btn btn-secondary w-100"><{$smarty.const._MB_TCW_ENABLE}> <{$web.name}></a>
             <{/foreach}>
         <{/if}>
 
-        <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger btn-block"><i class="fa fa-sign-out"></i> <{$smarty.const.TF_USER_EXIT}></a>
+        <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger w-100"><i class="fa fa-sign-out"></i> <{$smarty.const.TF_USER_EXIT}></a>
     </div>
 <{/if}>

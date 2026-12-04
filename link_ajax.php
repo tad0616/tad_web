@@ -1,14 +1,67 @@
 <?php
 require_once __DIR__ . '/header.php';
 
-//$_POST['url'] = "https://www.youtube.com/watch?v=ioKB53osad8";
+header('Content-Type: application/json; charset=utf-8');
+
+if (!is_object($xoopsUser)) {
+    http_response_code(403);
+    echo json_encode(['title' => '', 'description' => '']);
+    exit;
+}
 
 $date['metaTags']['description']['value'] = $date['title'] = '';
-if (!empty($_POST['url'])) {
-    $date = getUrlData($_POST['url']);
-    $web['title'] = $date['title'];
-    $web['description'] = $date['metaTags']['description']['value'];
+$targetUrl = isset($_POST['url']) ? trim((string) $_POST['url']) : '';
+if ($targetUrl !== '' && isSafePublicUrl($targetUrl)) {
+    $date = getUrlData($targetUrl);
+    $web['title'] = is_array($date) ? ($date['title'] ?? '') : '';
+    $web['description'] = is_array($date) ? ($date['metaTags']['description']['value'] ?? '') : '';
     echo json_encode($web);
+} else {
+    echo json_encode(['title' => '', 'description' => '']);
+}
+
+function isSafePublicUrl($url)
+{
+    if (!is_string($url) || $url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+        return false;
+    }
+    $parts = parse_url($url);
+    if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
+        return false;
+    }
+    $scheme = strtolower($parts['scheme']);
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return false;
+    }
+    $host = $parts['host'];
+    $ips  = [];
+    if (filter_var($host, FILTER_VALIDATE_IP)) {
+        $ips[] = $host;
+    } else {
+        $records = @gethostbynamel($host);
+        if (is_array($records)) {
+            $ips = array_merge($ips, $records);
+        }
+        if (function_exists('dns_get_record')) {
+            $aaaa = @dns_get_record($host, DNS_AAAA);
+            if (is_array($aaaa)) {
+                foreach ($aaaa as $rec) {
+                    if (!empty($rec['ipv6'])) {
+                        $ips[] = $rec['ipv6'];
+                    }
+                }
+            }
+        }
+    }
+    if (empty($ips)) {
+        return false;
+    }
+    foreach ($ips as $ip) {
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 function getUrlData($url)
@@ -46,21 +99,29 @@ function getUrlData($url)
     return $result;
 }
 
-function getUrlContents($url, $maximumRedirections = null, $currentRedirection = 0)
+function getUrlContents($url, $maximumRedirections = 2, $currentRedirection = 0)
 {
-    $result = false;
-    $contents = @file_get_contents($url);
-    //die($contents);
+    if (!isSafePublicUrl($url)) {
+        return false;
+    }
+    $context = stream_context_create([
+        'http' => [
+            'method'          => 'GET',
+            'timeout'         => 5,
+            'follow_location' => 0,
+            'max_redirects'   => 0,
+            'user_agent'      => 'Mozilla/5.0 (compatible; tad_web)',
+        ],
+    ]);
+    $contents = @file_get_contents($url, false, $context, 0, 524288);
     // Check if we need to go somewhere else
     if (isset($contents) && is_string($contents)) {
         preg_match_all('/<[\s]*meta[\s]*http-equiv="?REFRESH"?' . '[\s]*content="?[0-9]*;[\s]*URL[\s]*=[\s]*([^>"]*)"?' . '[\s]*[\/]?[\s]*>/si', $contents, $match);
         if (isset($match) && is_array($match) && 2 == count($match) && 1 == count($match[1])) {
-            if (!isset($maximumRedirections) || $currentRedirection < $maximumRedirections) {
+            if ($currentRedirection < $maximumRedirections && isSafePublicUrl($match[1][0])) {
                 return getUrlContents($match[1][0], $maximumRedirections, ++$currentRedirection);
             }
-            $result = false;
-        } else {
-            $result = $contents;
+            return false;
         }
     }
 

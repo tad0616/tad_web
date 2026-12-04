@@ -26,7 +26,8 @@ foreach ($all_news['main_data'] as $key => $news) {
       </item>
       ";
 }
-header('Content-type: application/rss+xml');
+$safeWebTitle = htmlspecialchars((string) $WebTitle, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+header('Content-type: application/rss+xml; charset=UTF-8');
 header('Access-Control-Allow-Origin: *');
 
 echo '<?xml version="1.0" encoding="UTF-8" ?>
@@ -34,9 +35,9 @@ echo '<?xml version="1.0" encoding="UTF-8" ?>
 
   <channel>
     <atom:link href="' . XOOPS_URL . "/modules/tad_web/rss.php?WebID={$WebID}\" rel=\"self\" type=\"application/rss+xml\">
-    <title>{$WebTitle}</title>
+    <title>{$safeWebTitle}</title>
     <link>" . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}</link>
-    <description>{$WebTitle}</description>
+    <description>{$safeWebTitle}</description>
     <lastBuildDate>" . date('r') . "</lastBuildDate>
     {$item}
   </channel>

@@ -52,17 +52,23 @@ while (false !== ($web = $xoopsDB->fetchArray($result))) {
     $web_plugin_enable_arr = TadWebTools::get_web_config('web_plugin_enable_arr', $WebID);
 
     $other_web_url = TadWebTools::get_web_config('other_web_url', $WebID);
+    $safe_other_url = (!empty($other_web_url) && preg_match('/^https?:\/\//i', $other_web_url))
+        ? htmlspecialchars($other_web_url, ENT_QUOTES, 'UTF-8')
+        : '';
+    $safe_web_title = htmlspecialchars((string) $web['WebTitle'], ENT_QUOTES, 'UTF-8');
+    $safe_web_name  = htmlspecialchars((string) $web['WebName'], ENT_QUOTES, 'UTF-8');
+    $safe_counter   = (int) $web['WebCounter'];
 
-    $web_url = !empty($other_web_url) ? "<a href=\"{$other_web_url}\" target=\"_blank\">{$web['WebTitle']}</a>" : '<a href="' . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}\" target=\"_blank\">{$web['WebTitle']}</a>";
+    $web_url = !empty($safe_other_url) ? "<a href=\"{$safe_other_url}\" target=\"_blank\" rel=\"noopener noreferrer\">{$safe_web_title}</a>" : '<a href="' . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}\" target=\"_blank\">{$safe_web_title}</a>";
 
     $label = in_array($WebID, $MyWebs) ? 'label-info' : 'label-success';
 
     $tool = $isMyWeb ? '<a href="' . XOOPS_URL . "/modules/tad_web/config.php?WebID={$WebID}\" target=\"_blank\"><i class=\"fa fa-wrench text-danger\"></i></a>" : '';
 
-    $web_name = !empty($other_web_url) ? "<a href=\"{$other_web_url}\" target=\"_blank\">{$web['WebName']}</a> $tool" : '<a href="' . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}\" target=\"_blank\">{$web['WebName']}</a>";
+    $web_name = !empty($safe_other_url) ? "<a href=\"{$safe_other_url}\" target=\"_blank\" rel=\"noopener noreferrer\">{$safe_web_name}</a> $tool" : '<a href="' . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}\" target=\"_blank\">{$safe_web_name}</a>";
 
-    $web_counter = !empty($other_web_url) ? "<a href=\"{$other_web_url}\" target=\"_blank\"><span class='badge badge-info bg-info'>{$web['WebCounter']}</span></a>" : '<a href="'
-        . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}\" target=\"_blank\"><span class='badge badge-info bg-info'>{$web['WebCounter']}</span></a>";
+    $web_counter = !empty($safe_other_url) ? "<a href=\"{$safe_other_url}\" target=\"_blank\" rel=\"noopener noreferrer\"><span class='badge badge-info bg-info'>{$safe_counter}</span></a>" : '<a href="'
+        . XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}\" target=\"_blank\"><span class='badge badge-info bg-info'>{$safe_counter}</span></a>";
 
     if (empty($web_plugin_enable_arr) or false !== strpos($web_plugin_enable_arr, 'homework')) {
         $no_homework = $isMyWeb ? '<a href="' . XOOPS_URL . "/modules/tad_web/homework.php?WebID={$WebID}&op=edit_form\" class=\"btn btn-success\" style=\"color:white;\" target=\"_blank\">" . _MD_TCW_ABOUTUS_NO_HOMEWORK . '</a>' : "<span  style='color: #CFCFCF;'>" . _MD_TCW_ABOUTUS_NO_HOMEWORK . '</span>';

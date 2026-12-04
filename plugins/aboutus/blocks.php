@@ -24,18 +24,22 @@ function list_web_adm($WebID, $config = [])
         $admin[$uid] = $uid;
     }
 
-    $admin_str = implode(',', $admin);
+    $admin_ids = isset($admin) ? array_values(array_filter(array_map('intval', $admin))) : [];
+    $admin_arr = [];
+    if ($admin_ids) {
+        $placeholders = implode(',', array_fill(0, count($admin_ids), '?'));
+        $types        = str_repeat('i', count($admin_ids));
+        $sql          = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . "` WHERE `uid` IN ({$placeholders})";
+        $result       = Utility::query($sql, $types, $admin_ids) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    $sql    = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . '` WHERE `uid` IN (?)';
-    $result = Utility::query($sql, 's', [$admin_str]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    $i = 0;
-    while (list($uid, $name, $uname, $email) = $xoopsDB->fetchRow($result)) {
-        $admin_arr[$i]['uid']   = $uid;
-        $admin_arr[$i]['name']  = $name;
-        $admin_arr[$i]['uname'] = $uname;
-        $admin_arr[$i]['email'] = $email;
-        $i++;
+        $i = 0;
+        while (list($uid, $name, $uname, $email) = $xoopsDB->fetchRow($result)) {
+            $admin_arr[$i]['uid']   = $uid;
+            $admin_arr[$i]['name']  = $name;
+            $admin_arr[$i]['uname'] = $uname;
+            $admin_arr[$i]['email'] = $email;
+            $i++;
+        }
     }
 
     $xoopsTpl->assign('admin_arr', $admin_arr);

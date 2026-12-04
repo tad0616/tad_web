@@ -17,7 +17,7 @@ if (!empty($WebID) and $isMyWeb) {
     $WebID = (int) $MyWebs[0];
     redirect_header($_SERVER['PHP_SELF'] . "?WebID={$WebID}", 3, _MD_TCW_AUTO_TO_HOME);
 } else {
-    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
 }
 //權限設定
 $power = new Power($WebID);

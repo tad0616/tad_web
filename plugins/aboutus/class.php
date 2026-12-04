@@ -34,12 +34,27 @@ class tad_web_aboutus
             $def_city       = Request::getString('city');
             $def_SchoolName = Request::getString('SchoolName');
 
-            $and_county     = empty($def_county) ? '' : "AND b.`county`='{$def_county}'";
-            $and_city       = empty($def_city) ? '' : "AND b.`city`='{$def_city}'";
-            $and_SchoolName = empty($def_SchoolName) ? '' : "AND b.`SchoolName`='{$def_SchoolName}'";
+            $types  = 's';
+            $params = ['1'];
+            $conds  = ['a.`WebEnable` = ?'];
+            if (!empty($def_county)) {
+                $conds[]  = 'b.`county` = ?';
+                $types   .= 's';
+                $params[] = $def_county;
+            }
+            if (!empty($def_city)) {
+                $conds[]  = 'b.`city` = ?';
+                $types   .= 's';
+                $params[] = $def_city;
+            }
+            if (!empty($def_SchoolName)) {
+                $conds[]  = 'b.`SchoolName` = ?';
+                $types   .= 's';
+                $params[] = $def_SchoolName;
+            }
 
-            $sql    = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web') . '` AS a JOIN `' . $xoopsDB->prefix('apply') . '` AS b ON a.`WebOwnerUid` = b.`uid` WHERE a.`WebEnable` = ? ' . $and_county . ' ' . $and_city . ' ' . $and_SchoolName . ' ORDER BY b.`zip`, ' . $list_web_order;
-            $result = Utility::query($sql, 's', ['1']) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sql    = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web') . '` AS a JOIN `' . $xoopsDB->prefix('apply') . '` AS b ON a.`WebOwnerUid` = b.`uid` WHERE ' . implode(' AND ', $conds) . ' ORDER BY b.`zip`, ' . $list_web_order;
+            $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
             $total_web = 0;
             $all_webs  = [];

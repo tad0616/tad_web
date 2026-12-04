@@ -105,7 +105,9 @@ class WebCate
     }
     public function set_var($var = '', $val = '')
     {
-        $this->$var = $val;
+        if ($var !== '' && property_exists($this, $var)) {
+            $this->$var = $val;
+        }
     }
     //隱藏表單
     public function hidden_cate_menu($CateID = '', $show_label = true)
@@ -362,11 +364,25 @@ class WebCate
 
         // 避免「關於我們」的下拉選單重複
         if ($this->ColName != 'aboutus') {
-            $andWebID   = empty($this->WebID) ? '' : "AND `WebID` = '{$this->WebID}'";
-            $andColName = empty($this->ColName) ? '' : "AND `ColName`='{$this->ColName}'";
+            $where  = ['1=1'];
+            $types  = '';
+            $params = [];
+            if (!empty($this->WebID)) {
+                $where[]  = '`WebID` = ?';
+                $types   .= 'i';
+                $params[] = (int) $this->WebID;
+            }
+            if (!empty($this->ColName)) {
+                $where[]  = '`ColName` = ?';
+                $types   .= 's';
+                $params[] = $this->ColName;
+            }
+            if ($onlyEnable) {
+                $where[] = "`CateEnable`='1'";
+            }
 
-            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE 1 ' . $andWebID . ' ' . $andColName . ' ' . $andCateEnable . ' ORDER BY `CateSort`';
-            $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE ' . implode(' AND ', $where) . ' ORDER BY `CateSort`';
+            $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
             while (false !== ($data = $xoopsDB->fetchArray($result))) {
                 $CateID          = $data['CateID'];
@@ -381,6 +397,38 @@ class WebCate
         // Utility::dd($arr);
         return $arr;
     }
+    public static function is_valid_table($table)
+    {
+        static $allowed = [
+            'tad_web',
+            'tad_web_aboutus',
+            'tad_web_account',
+            'tad_web_action',
+            'tad_web_calendar',
+            'tad_web_discuss',
+            'tad_web_files',
+            'tad_web_homework',
+            'tad_web_link',
+            'tad_web_link_mems',
+            'tad_web_mems',
+            'tad_web_news',
+            'tad_web_page',
+            'tad_web_schedule',
+            'tad_web_video',
+            'tad_web_works',
+        ];
+        return is_string($table) && in_array($table, $allowed, true);
+    }
+
+    private function resolve_table()
+    {
+        $table = empty($this->table) ? "tad_web_{$this->ColName}" : $this->table;
+        if (!self::is_valid_table($table)) {
+            return '';
+        }
+        return $table;
+    }
+
     //搬移tad_web_cate某筆資料資料
     public function move_tad_web_cate($CateID = '', $move2CateID = 0)
     {
@@ -388,10 +436,9 @@ class WebCate
         if (empty($CateID)) {
             return;
         }
-        if (empty($this->table)) {
-            $table = "tad_web_{$this->ColName}";
-        } else {
-            $table = $this->table;
+        $table = $this->resolve_table();
+        if ($table === '') {
+            return;
         }
         $sql = 'UPDATE `' . $xoopsDB->prefix($table) . '` SET `CateID` = ? WHERE `CateID` = ?';
         Utility::query($sql, 'ii', [$move2CateID, $CateID]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -449,10 +496,9 @@ class WebCate
     public function tad_web_cate_data_counter()
     {
         global $xoopsDB;
-        if (empty($this->table)) {
-            $table = "tad_web_{$this->ColName}";
-        } else {
-            $table = $this->table;
+        $table = $this->resolve_table();
+        if ($table === '') {
+            return [];
         }
         $counter = [];
         $sql     = 'SELECT COUNT(*), `CateID` FROM `' . $xoopsDB->prefix($table) . '` WHERE `WebID` = ? GROUP BY `CateID`';

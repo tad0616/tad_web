@@ -1,5 +1,5 @@
 <{if $tag|default:false}>
-    <h2><{$tag|default:''}> <small>(<a href="tag.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_TAGS_LIST}></a>)</small></h2>
+    <h2><{$tag|default:''|escape:'html'}> <small>(<a href="tag.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_TAGS_LIST}></a>)</small></h2>
 
     <{foreach from=$show_arr item=dirname}>
         <{if "$xoops_rootpath/modules/tad_web/plugins/`$dirname`/tpls/tad_web_common_`$dirname`.tpl"|file_exists}>

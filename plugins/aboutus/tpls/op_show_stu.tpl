@@ -140,9 +140,9 @@
                 <div class="col-md-4">
                     <div class="d-grid gap-2">
                         <{if $work.mem_upload_content.UploadDate!=""}>
-                            <a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"class="btn btn-primary btn-block"><{$work.mem_upload_content.mem_upload_date}></a>
+                            <a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"class="btn btn-primary w-100"><{$work.mem_upload_content.mem_upload_date}></a>
                         <{else}>
-                            <a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank" class="btn btn-success btn-block"><{$smarty.const._MD_TCW_ABOUTUS_UPLOAD_NOW}></a>
+                            <a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank" class="btn btn-success w-100"><{$smarty.const._MD_TCW_ABOUTUS_UPLOAD_NOW}></a>
                         <{/if}>
                     </div>
                 </div>

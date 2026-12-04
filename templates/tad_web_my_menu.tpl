@@ -110,7 +110,7 @@
             </table>
 
             <div class="d-grid gap-2">
-                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger btn-block">
+                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger w-100">
                     <i class="fa fa-check-square"></i>
                     <{$smarty.const._MD_TCW_EXIT}>
                 </a>
@@ -153,7 +153,7 @@
             </table>
 
             <div class="d-grid gap-2">
-                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=parent_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger btn-block">
+                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=parent_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger w-100">
                     <i class="fa fa-check-square"></i>
                     <{$smarty.const._MD_TCW_EXIT}>
                 </a>
@@ -258,11 +258,11 @@
             <div class="d-grid gap-2">
                 <{if $closed_webs|default:false}>
                     <{foreach from=$closed_webs item=web}>
-                        <a href="<{$web.url}>" class="btn btn-secondary btn-block"><{$smarty.const._MD_TCW_ENABLE}> <{$web.name}></a>
+                        <a href="<{$web.url}>" class="btn btn-secondary w-100"><{$smarty.const._MD_TCW_ENABLE}> <{$web.name}></a>
                     <{/foreach}>
                 <{/if}>
 
-                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger btn-block"><i class="fa fa-sign-out"></i> <{$smarty.const.TF_USER_EXIT}></a>
+                <a href="<{$xoops_url}>/modules/tad_web/aboutus.php?op=mem_logout&WebID=<{$WebID|default:''}>" class="btn btn-danger w-100"><i class="fa fa-sign-out"></i> <{$smarty.const.TF_USER_EXIT}></a>
             </div>
         <{/if}>
     </div>

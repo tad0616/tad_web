@@ -56,16 +56,31 @@ class tad_web_schedule
             $xoopsTpl->assign('ScheduleDefCateID', $CateID);
         }
 
+        $types  = 'ssi';
+        $params = ['1', '1', 0];
         if (_IS_EZCLASS and !empty($_GET['county'])) {
             //https://class.tn.edu.tw/modules/tad_web/index.php?county=臺南市&city=永康區&SchoolName=XX國小
 
-            $county = Request::getString('county');
-            $city = Request::getString('city');
+            $county     = Request::getString('county');
+            $city       = Request::getString('city');
             $SchoolName = Request::getString('SchoolName');
-            $andCounty = !empty($county) ? "AND c.`county`='{$county}'" : '';
-            $andCity = !empty($city) ? "AND c.`city`='{$city}'" : '';
-            $andSchoolName = !empty($SchoolName) ? "AND c.`SchoolName`='{$SchoolName}'" : '';
-            $sql = 'SELECT a.* FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('apply') . '` AS c ON b.`WebOwnerUid`=c.`uid` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS d ON a.`CateID`=d.`CateID` WHERE b.`WebEnable`=? AND (d.`CateEnable`=? OR a.`CateID`=?) ' . $andCounty . ' ' . $andCity . ' ' . $andSchoolName . ' ORDER BY b.`WebSort`';
+            $extraCond  = '';
+            if (!empty($county)) {
+                $extraCond .= ' AND c.`county`=?';
+                $types     .= 's';
+                $params[]   = $county;
+            }
+            if (!empty($city)) {
+                $extraCond .= ' AND c.`city`=?';
+                $types     .= 's';
+                $params[]   = $city;
+            }
+            if (!empty($SchoolName)) {
+                $extraCond .= ' AND c.`SchoolName`=?';
+                $types     .= 's';
+                $params[]   = $SchoolName;
+            }
+            $sql = 'SELECT a.* FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('apply') . '` AS c ON b.`WebOwnerUid`=c.`uid` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS d ON a.`CateID`=d.`CateID` WHERE b.`WebEnable`=? AND (d.`CateEnable`=? OR a.`CateID`=?) ' . $extraCond . ' ORDER BY b.`WebSort`';
         } else {
             if (empty($this->WebID)) {
                 return;
@@ -73,7 +88,7 @@ class tad_web_schedule
 
             $sql = 'SELECT a.* FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS c ON a.`CateID`=c.`CateID` WHERE b.`WebEnable`=? AND (c.`CateEnable`=? OR a.`CateID`=?) ' . $andWebID . ' ' . $andCateID . ' ORDER BY a.`ScheduleDisplay` DESC, b.`WebSort`';
         }
-        $result = Utility::query($sql, 'ssi', ['1', '1', 0]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $main_data = [];
 

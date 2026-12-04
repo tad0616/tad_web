@@ -157,11 +157,12 @@ function list_all_web($defCateID = '')
 
         $data[$i]['memAmount'] = memAmount($WebID);
         $data[$i]['uname']     = \XoopsUser::getUnameFromId($WebOwnerUid, 0);
-        $web_admin_arr         = get_web_roles($WebID, 'admin');
+        $web_admin_arr         = array_values(array_filter(array_map('intval', (array) get_web_roles($WebID, 'admin'))));
         if ($web_admin_arr) {
-            $admin_str = implode(',', $web_admin_arr);
-            $sql2      = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . '` WHERE `uid` IN (?)';
-            $result2   = Utility::query($sql2, 's', [$admin_str]) or Utility::web_error($sql2);
+            $placeholders = implode(',', array_fill(0, count($web_admin_arr), '?'));
+            $types        = str_repeat('i', count($web_admin_arr));
+            $sql2         = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . "` WHERE `uid` IN ({$placeholders})";
+            $result2      = Utility::query($sql2, $types, $web_admin_arr) or Utility::web_error($sql2);
 
             $j         = 0;
             $admin_arr = [];

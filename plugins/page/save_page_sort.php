@@ -6,7 +6,7 @@ $sort = 1;
 // $msg  = "";
 foreach ($_POST['li'] as $PageID) {
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_page') . '` SET `PageSort`=? WHERE `PageID`=?';
-    Utility::query($sql, 'ii', [$sort, $PageID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')' . $sql);
+    Utility::query($sql, 'ii', [$sort, $PageID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
     // $msg .= "$sql<br>";
     $sort++;
 }
