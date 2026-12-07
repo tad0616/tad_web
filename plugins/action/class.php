@@ -295,7 +295,8 @@ class tad_web_action
             foreach ($all as $k => $v) {
                 $$k = $v;
             }
-            $gphotos_arr[$i]['image_link'] = "{$url}/photo/{$image_id}?key={$key}";
+            // 舊資料可能存有非 Google 相簿網址，不符格式就不產生原圖連結
+            $gphotos_arr[$i]['image_link'] = Crawler::isGooglePhotosUrl($url) ? "{$url}/photo/" . rawurlencode($image_id) . '?key=' . rawurlencode($key) : '#';
             $i++;
         }
 
@@ -414,7 +415,7 @@ class tad_web_action
         $tag_name = (string) $_POST['tag_name'];
         $newCateName = (string) $_POST['newCateName'];
         $ActionCount = (int) $_POST['ActionCount'];
-        $gphoto_link = (string) $_POST['gphoto_link'];
+        $gphoto_link = $this->valid_gphoto_link((string) $_POST['gphoto_link']);
         $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'action');
         $WebID = (int) $this->WebID;
         if ($newCateName != '') {
@@ -428,13 +429,7 @@ class tad_web_action
         save_assistant_post($WebID, 'action', $CateID, 'ActionID', $ActionID);
 
         if ($gphoto_link != '') {
-            require 'vendor/autoload.php';
-            require 'class/Crawler.php';
-            $crawler = new Crawler();
-            $album = $crawler->getAlbum($gphoto_link);
-            foreach ($album['images'] as $photo) {
-                $this->insert_gphotos($ActionID, $photo);
-            }
+            $this->fetch_gphotos($ActionID, $gphoto_link);
         } else {
 
             // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
@@ -449,6 +444,31 @@ class tad_web_action
         //儲存標籤
         $this->tags->save_tags('ActionID', $ActionID, $tag_name, $_POST['tags']);
         return $ActionID;
+    }
+
+    //驗證 Google 相簿網址，格式不符時回到上一頁（避免存入 javascript: 等網址）
+    private function valid_gphoto_link($gphoto_link = '')
+    {
+        $gphoto_link = trim($gphoto_link);
+        if ('' !== $gphoto_link && !Crawler::isGooglePhotosUrl($gphoto_link)) {
+            redirect_header("action.php?WebID={$this->WebID}", 3, _MD_TCW_ACTION_GPHOTO_URL_INVALID);
+        }
+
+        return $gphoto_link;
+    }
+
+    //擷取 Google 相簿相片並寫入資料庫
+    private function fetch_gphotos($ActionID, $gphoto_link = '')
+    {
+        require_once XOOPS_ROOT_PATH . '/modules/tad_web/vendor/autoload.php';
+        $crawler = new Crawler();
+        $album = $crawler->getAlbum($gphoto_link);
+        if (!is_array($album) || empty($album['images'])) {
+            return;
+        }
+        foreach ($album['images'] as $photo) {
+            $this->insert_gphotos($ActionID, $photo);
+        }
     }
 
     //新增Google Photo相片
@@ -480,7 +500,7 @@ class tad_web_action
         $ActionDesc = (string) $_POST['ActionDesc'];
         $ActionPlace = (string) $_POST['ActionPlace'];
         $ActionDate = (string) $_POST['ActionDate'];
-        $gphoto_link = (string) $_POST['gphoto_link'];
+        $gphoto_link = $this->valid_gphoto_link((string) $_POST['gphoto_link']);
         $tag_name = (string) $_POST['tag_name'];
         $newCateName = (string) $_POST['newCateName'];
         $read = (string) $_POST['read'];
@@ -731,13 +751,7 @@ class tad_web_action
         list($gphoto_link) = $xoopsDB->fetchRow($result);
 
         if ($gphoto_link) {
-            require 'vendor/autoload.php';
-            require 'class/Crawler.php';
-            $crawler = new Crawler();
-            $album = $crawler->getAlbum($gphoto_link);
-            foreach ($album['images'] as $photo) {
-                $this->insert_gphotos($ActionID, $photo);
-            }
+            $this->fetch_gphotos($ActionID, $gphoto_link);
         }
     }
 

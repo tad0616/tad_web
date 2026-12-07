@@ -147,6 +147,7 @@ class Power
         if (\file_exists($power_cache_file)) {
             $powers = \json_decode(\file_get_contents($power_cache_file), true);
         } else {
+            $powers = [];
             $sql = 'SELECT `col_name`, `col_sn`, `power_val` FROM `' . $xoopsDB->prefix('tad_web_power') . '` WHERE `WebID` =? AND `power_name` =?';
             $result = Utility::query($sql, 'is', [$this->WebID, $power_name]) or Utility::web_error($sql, __FILE__, __LINE__);
 

@@ -123,7 +123,7 @@
                     <{$smarty.const._MD_TCW_ACTION_GPHOTO_URL}>
                 </label>
                 <div class="col-md-10">
-                    <input type="text" name="gphoto_link" id="gphoto_link_url" class="form-control validate[required , custom[url]]" value="<{$gphoto_link|default:''}>" placeholder="<{$smarty.const._MD_TCW_ACTION_GPHOTO_URL_DEMO}>">
+                    <input type="text" name="gphoto_link" id="gphoto_link_url" class="form-control validate[required , custom[url]]" value="<{$gphoto_link|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_ACTION_GPHOTO_URL_DEMO}>">
                 </div>
             </div>
 

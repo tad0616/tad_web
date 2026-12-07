@@ -456,7 +456,7 @@ function get_tad_web_blocks($WebID = null)
             }
 
             //檢查權限（改到樣板去檢查）誰可以看得見區塊
-            $all['who_can_read'] = $block_read_power[$BlockID];
+            $all['who_can_read'] = $block_read_power[$BlockID] ?? '';
 
             if ('1' != $Web['WebEnable']) {
                 $all['BlockPosition'] = $BlockPosition = 'side';

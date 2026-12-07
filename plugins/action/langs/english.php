@@ -20,6 +20,7 @@ define('_MD_TCW_ACTION_GPHOTO', 'Direct use of Google albums');
 
 define('_MD_TCW_ACTION_UPLOAD_METHOD', 'Join photo method');
 define('_MD_TCW_ACTION_GPHOTO_URL', 'Google Share Photo Album URL');
+define('_MD_TCW_ACTION_GPHOTO_URL_INVALID', 'Invalid Google Photos album URL. It should start with "https://photos.google.com/share".');
 define('_MD_TCW_ACTION_GPHOTO_URL_DEMO', 'https://photos.google.com/share/ALBUM_ID?key=ALBUM_KEY');
 define('_MD_TCW_ACTION_GPHOTO_URL_HEPL', '<ol><li>Please link to <a href="https://photos.google.com/albums" target="_blank">Google Photo Album</a></li><li>If you don\'t have any photo album in it, please click "+ Create" above and select "Share Album" to create it.  </li></ol>');
 

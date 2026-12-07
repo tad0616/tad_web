@@ -42,19 +42,34 @@ class Crawler
      * @return array
      */
 
-    private function isAllowedGooglePhotosUrl($url): bool
+    /**
+     * 檢查是否為 Google 相簿網址格式（https 且主機為 Google 相簿），不做 DNS 查詢
+     * 供存檔前驗證使用者輸入的相簿網址
+     */
+    public static function isGooglePhotosUrl($url): bool
     {
-        if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)) {
+        if (!is_string($url) || '' === $url || !filter_var($url, FILTER_VALIDATE_URL)) {
             return false;
         }
         $parts = parse_url($url);
         if (!$parts || strtolower($parts['scheme'] ?? '') !== 'https') {
             return false;
         }
-        $host = strtolower($parts['host'] ?? '');
-        if (!in_array($host, ['photos.app.goo.gl', 'photos.google.com'], true)) {
+        // 不允許帳密、非預設連接埠
+        if (isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
             return false;
         }
+        $host = strtolower($parts['host'] ?? '');
+
+        return in_array($host, ['photos.app.goo.gl', 'photos.google.com'], true);
+    }
+
+    private function isAllowedGooglePhotosUrl($url): bool
+    {
+        if (!self::isGooglePhotosUrl($url)) {
+            return false;
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
         $ips = @gethostbynamel($host);
         if (!is_array($ips) || empty($ips)) {
             return false;
@@ -72,44 +87,63 @@ class Crawler
         if (!$this->isAllowedGooglePhotosUrl($url)) {
             return false;
         }
-        $response = $this->client->get($url, [
-            'http_errors'     => false,
-            'timeout'         => 10,
-            'allow_redirects' => [
-                'max'         => 5,
-                'strict'      => true,
-                'protocols'   => ['https'],
-                'on_redirect' => function ($request, $resp, $uri) {
-                    if (!$this->isAllowedGooglePhotosUrl((string) $uri)) {
-                        throw new \RuntimeException('Disallowed redirect target.');
-                    }
-                },
-            ],
-        ]);
-        if ($response->getStatusCode() !== 200) {
+        // 連線失敗、重導到不允許的網址等例外一律視為擷取失敗
+        try {
+            $response = $this->client->get($url, [
+                'http_errors'     => false,
+                'timeout'         => 10,
+                'allow_redirects' => [
+                    'max'         => 5,
+                    'strict'      => true,
+                    'protocols'   => ['https'],
+                    'on_redirect' => function ($request, $resp, $uri) {
+                        if (!$this->isAllowedGooglePhotosUrl((string) $uri)) {
+                            throw new \RuntimeException('Disallowed redirect target.');
+                        }
+                    },
+                ],
+            ]);
+            if ($response->getStatusCode() !== 200) {
+                return false;
+            }
+            $html = (string) $response->getBody()->getContents();
+        } catch (\Throwable $e) {
             return false;
         }
-        $html = $response->getBody()->getContents();
 
         $re = '/<script class="ds:1" nonce="[^"]+">AF_initDataCallback\(\{[^<]+, data:([^<]+)\}\);<\/script>/m';
         preg_match_all($re, $html, $matches, PREG_SET_ORDER, 0);
+        if (empty($matches[0][1])) {
+            return false;
+        }
 
-        $json   = $matches[0][1];
-        $json   = str_replace(", sideChannel: {}", '', $json);
-        $data   = json_decode($json, true);
-        $images = array_map(function ($image) {
-            return [
-                'id' => $image[0],
+        $json = str_replace(", sideChannel: {}", '', $matches[0][1]);
+        $data = json_decode($json, true);
+        if (!is_array($data) || !isset($data[1]) || !is_array($data[1])) {
+            return false;
+        }
+
+        $images = [];
+        foreach ($data[1] as $image) {
+            if (!isset($image[0], $image[1][0]) || !is_string($image[1][0])) {
+                continue;
+            }
+            // 圖片網址只接受 https
+            if (strtolower((string) parse_url($image[1][0], PHP_URL_SCHEME)) !== 'https') {
+                continue;
+            }
+            $images[] = [
+                'id'     => (string) $image[0],
                 // default url
-                'url' => $image[1][0],
+                'url'    => $image[1][0],
                 // max size
-                'width' => $image[1][1],
-                'height' => $image[1][2],
+                'width'  => (int) ($image[1][1] ?? 0),
+                'height' => (int) ($image[1][2] ?? 0),
             ];
-        }, $data[1]);
+        }
         $this->data = [
-            'id' => $data[3][0],
-            'name' => $data[3][1],
+            'id'     => $data[3][0] ?? '',
+            'name'   => $data[3][1] ?? '',
             'images' => $images,
         ];
         return $this->data;
