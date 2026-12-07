@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    var tokenName = 'XOOPS_TOKEN_REQUEST';
+    var tokenName = 'TAD_WEB_TOKEN_REQUEST';
     var modulePath = '/modules/tad_web/';
 
     function getToken() {
