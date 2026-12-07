@@ -8,6 +8,8 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['insert', 'update', 'delete']);
 $CalendarID = Request::getInt('CalendarID');
 $CateID = Request::getInt('CateID');
 $fb_action_ids = Request::getInt('fb_action_ids');

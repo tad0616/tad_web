@@ -162,8 +162,8 @@ class tad_web_action
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_action_func', "action.php?op=delete&WebID={$this->WebID}&ActionID=", 'ActionID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_action_func', "action.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&ActionID=", 'ActionID');
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
@@ -272,8 +272,8 @@ class tad_web_action
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_action_func', "action.php?op=delete&WebID={$this->WebID}&ActionID=", 'ActionID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_action_func', "action.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&ActionID=", 'ActionID');
 
         $xoopsTpl->assign('tags', $this->tags->list_tags('ActionID', $ActionID, 'action'));
     }

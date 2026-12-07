@@ -175,8 +175,8 @@ class tad_web_works
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_works_func', "works.php?op=delete&WebID={$this->WebID}&WorksID=", 'WorksID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_works_func', "works.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&WorksID=", 'WorksID');
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
@@ -276,8 +276,8 @@ class tad_web_works
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_works_func', "works.php?op=delete&WebID={$this->WebID}&WorksID=", 'WorksID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_works_func', "works.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&WorksID=", 'WorksID');
 
         $TadUpFiles->set_col('WorksID', $WorksID); //若 $show_list_del_file ==true 時一定要有
         $attachments = $TadUpFiles->upform(true, 'attachments', null, false);

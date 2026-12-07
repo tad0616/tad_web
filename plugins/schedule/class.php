@@ -130,8 +130,8 @@ class tad_web_schedule
             $total++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_schedule_func', "schedule.php?op=delete&PageID={$this->WebID}&ScheduleID=", 'ScheduleID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_schedule_func', "schedule.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&ScheduleID=", 'ScheduleID');
 
         if ('return' === $mode) {
             $data['schedule_amount'] = $i;
@@ -212,8 +212,8 @@ class tad_web_schedule
 
         $xoopsTpl->assign('schedule_template', $schedule_template);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_schedule_func', "schedule.php?op=delete&PageID={$this->WebID}&ScheduleID=", 'ScheduleID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_schedule_func', "schedule.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&ScheduleID=", 'ScheduleID');
     }
 
     //tad_web_schedule編輯表單

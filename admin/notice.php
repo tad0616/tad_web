@@ -13,6 +13,8 @@ require_once dirname(__DIR__) . '/class/WebCate.php';
 
 /*-----------執行動作判斷區----------*/
 $op       = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['insert_tad_web_notice', 'update_tad_web_notice', 'delete_tad_web_notice'], basename(__FILE__));
 $WebID    = Request::getInt('WebID');
 $CateID   = Request::getInt('CateID');
 $NoticeID = Request::getInt('NoticeID');
@@ -126,7 +128,7 @@ function insert_tad_web_notice()
     }
 
     //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
+    if (!tad_web_token_valid()) {
         $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
         redirect_header($_SERVER['PHP_SELF'], 3, $error);
     }
@@ -157,7 +159,7 @@ function update_tad_web_notice($NoticeID = '')
     }
 
     //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
+    if (!tad_web_token_valid()) {
         $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
         redirect_header($_SERVER['PHP_SELF'], 3, $error);
     }
@@ -232,8 +234,8 @@ function show_one_tad_web_notice($NoticeID = '')
     $xoopsTpl->assign('NoticeWho', $NoticeWho);
     $xoopsTpl->assign('NoticeDate', $NoticeDate);
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render('delete_tad_web_notice_func', "{$_SERVER['PHP_SELF']}?op=delete_tad_web_notice&NoticeID=", 'NoticeID');
+    $SweetAlert = tad_web_sweet_alert();
+    $SweetAlert->render('delete_tad_web_notice_func', "{$_SERVER['PHP_SELF']}?op=delete_tad_web_notice&" . tad_web_token_query() . "&NoticeID=", 'NoticeID');
 
     $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
     $xoopsTpl->assign('now_op', 'show_one_tad_web_notice');
@@ -279,10 +281,10 @@ function list_tad_web_notice()
         $i++;
     }
 
-    $SweetAlert = new SweetAlert();
+    $SweetAlert = tad_web_sweet_alert();
     $SweetAlert->render(
         'delete_tad_web_notice_func',
-        "{$_SERVER['PHP_SELF']}?op=delete_tad_web_notice&NoticeID=",
+        "{$_SERVER['PHP_SELF']}?op=delete_tad_web_notice&" . tad_web_token_query() . "&NoticeID=",
         'NoticeID'
     );
 

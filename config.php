@@ -28,6 +28,8 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 
 /*-----------執行動作判斷區----------*/
 $op              = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['save_config', 'save_all_color', 'save_plugins', 'upload_head', 'upload_logo', 'upload_bg', 'save_adm', 'reset_logo', 'reset_head', 'enabe_plugin', 'unable_my_web', 'enable_my_web', 'delete_tad_web', 'default_color']);
 $WebID           = Request::getInt('WebID');
 $MemID           = Request::getInt('MemID');
 $color_setup     = Request::getArray('color_setup');
@@ -254,8 +256,8 @@ function tad_web_config($WebID, $configs)
     $upform = $TadUpFiles->upform(true, 'upfile', '1', false);
     $xoopsTpl->assign('upform_teacher', $upform);
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render('delete_my_web', "config.php?WebID=$WebID&op=delete_tad_web_chk&delWebID=", 'WebID');
+    $SweetAlert = tad_web_sweet_alert();
+    $SweetAlert->render('delete_my_web', "config.php?WebID=$WebID&op=delete_tad_web_chk&" . tad_web_token_query() . "&delWebID=", 'WebID');
 
     $FormValidator = new FormValidator('.myForm', true);
     $FormValidator->render();

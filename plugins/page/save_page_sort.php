@@ -2,6 +2,8 @@
 use XoopsModules\Tadtools\Utility;
 require_once dirname(dirname(dirname(dirname(__DIR__)))) . '/mainfile.php';
 require_once dirname(dirname(__DIR__)) . '/function.php';
+// 防 CSRF：須帶有效的 XOOPS token
+tad_web_chk_ajax_token();
 $sort = 1;
 // $msg  = "";
 foreach ((array) $_POST['li'] as $PageID) {

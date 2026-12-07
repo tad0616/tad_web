@@ -238,7 +238,7 @@
                                         <{$plugin.title}>
                                     </td>
                                     <td colspan=4 style="background-color: #dfdfdf;">
-                                        <a href="<{$xoops_url}>/modules/tad_web/config.php?WebID=<{$plugin.WebID}>&dirname=<{$plugin.dirname}>&op=enabe_plugin" class="btn btn-primary btn-sm btn-xs"><{$smarty.const._MD_TCW_ENABLE_PLUGIN}></a>
+                                        <a href="<{$xoops_url}>/modules/tad_web/config.php?WebID=<{$plugin.WebID}>&dirname=<{$plugin.dirname}>&op=enabe_plugin&<{$tad_web_token_query|default:''}>" class="btn btn-primary btn-sm btn-xs"><{$smarty.const._MD_TCW_ENABLE_PLUGIN}></a>
                                     </td>
                                 </tr>
                             <{/if}>

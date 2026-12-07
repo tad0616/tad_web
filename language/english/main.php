@@ -37,6 +37,7 @@ define('_MD_TCW_ALL_WEB', 'Pages list');
 // Common
 define('_MD_TCW_TEAMID', 'Belongs to the page');
 define('_MD_TCW_NOT_OWNER', 'Non-page owner, you can not use this function.');
+define('_MD_TCW_TOKEN_ERROR', 'The form has expired or failed security verification. Please reload the page and try again.');
 define('_MD_TCW_AUTO_TO_HOME', 'Automatically go to the page to which you belong, to use the new features.');
 define('_MD_TCW_NEED_LOGIN', 'Login to view the full content');
 define('_MD_TCW_EMPTY', 'No data');

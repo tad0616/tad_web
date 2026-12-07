@@ -107,8 +107,8 @@ class tad_web_calendar
         $xoopsTpl->assign('xoops_pagetitle', $CalendarName);
         $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($CalendarDesc), 0, 300));
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_calendar_func', "calendar.php?op=delete&WebID={$this->WebID}&CalendarID=", 'CalendarID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_calendar_func', "calendar.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&CalendarID=", 'CalendarID');
     }
 
     //tad_web_calendar編輯表單

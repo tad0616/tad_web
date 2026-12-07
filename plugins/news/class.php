@@ -172,8 +172,8 @@ class tad_web_news
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_news_func', "news.php?op=delete&WebID={$this->WebID}&NewsID=", 'NewsID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_news_func', "news.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&NewsID=", 'NewsID');
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
@@ -287,8 +287,8 @@ class tad_web_news
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_news_func', "news.php?op=delete&WebID={$WebID}&NewsID=", 'NewsID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_news_func', "news.php?op=delete&WebID={$WebID}&" . tad_web_token_query() . "&NewsID=", 'NewsID');
 
         $JqueryPrintPreview = new JqueryPrintPreview('a.print-preview');
         $JqueryPrintPreview->render();

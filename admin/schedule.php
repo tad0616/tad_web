@@ -10,6 +10,8 @@ require_once dirname(__DIR__) . '/class/WebCate.php';
 
 /*-----------執行動作判斷區----------*/
 $op     = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['save_schedule_subjects', 'save_schedule_template'], basename(__FILE__));
 $WebID  = Request::getInt('WebID');
 $CateID = Request::getInt('CateID');
 

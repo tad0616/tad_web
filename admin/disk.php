@@ -12,6 +12,8 @@ require_once dirname(__DIR__) . '/class/WebCate.php';
 
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['save_disk_setup'], basename(__FILE__));
 $WebID = Request::getInt('WebID');
 $CateID = Request::getInt('CateID');
 $g2p = Request::getInt('g2p', 1);

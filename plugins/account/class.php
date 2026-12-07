@@ -159,8 +159,8 @@ class tad_web_account
             $AccountTotal = "<span class='text-danger' style='font-size:2em;'>{$AccountTotal}</span>";
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_account_func', "account.php?op=delete&WebID={$this->WebID}&AccountID=", 'AccountID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_account_func', "account.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&AccountID=", 'AccountID');
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
@@ -246,8 +246,8 @@ class tad_web_account
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_account_func', "account.php?op=delete&WebID={$this->WebID}&AccountID=", 'AccountID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_account_func', "account.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&AccountID=", 'AccountID');
 
         // $xoopsTpl->assign("tags", $this->tags->list_tags("AccountID", $AccountID, 'account'));
     }

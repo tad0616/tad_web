@@ -24,6 +24,8 @@ include_once XOOPS_ROOT_PATH . '/header.php';
 
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['save_cate']);
 $ColName = Request::getString('ColName');
 $act = Request::getArray('act');
 $table = Request::getString('table');

@@ -73,6 +73,9 @@ function tad_web_menu($options)
             if (file_exists($file)) {
                 include $file;
                 $block['plugins'] = $menu_var;
+                // 啟用外掛連結需帶 token（防 CSRF）
+                require_once dirname(__DIR__) . '/include/token.php';
+                $block['token_query'] = tad_web_token_query();
             }
 
             if (! isset($xoopsModuleConfig)) {

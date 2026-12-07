@@ -248,7 +248,7 @@
     <div class="text-center">
         <input type="hidden" name="WebID" value="<{$WebID|default:''}>">
         <input type="hidden" name="op" value="save_all_color">
-        <a href="config.php?WebID=<{$WebID|default:''}>&op=default_color" class="btn btn-warning"><{$smarty.const._MD_TCW_DEFAULT_COLOR}></a>
+        <a href="config.php?WebID=<{$WebID|default:''}>&op=default_color&<{$tad_web_token_query|default:''}>" class="btn btn-warning"><{$smarty.const._MD_TCW_DEFAULT_COLOR}></a>
         <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk" aria-hidden="true"></i>  <{$smarty.const._TAD_SAVE}></button>
     </div>
 </form>

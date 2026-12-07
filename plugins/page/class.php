@@ -152,8 +152,8 @@ class tad_web_page
         //     die(var_dump($cate_size));
         // }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_page_func', "page.php?op=delete&WebID={$this->WebID}&PageID=", 'PageID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_page_func', "page.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&PageID=", 'PageID');
 
         if ('return' === $mode) {
             $data['cate_arr']         = $cate_arr;
@@ -258,8 +258,8 @@ class tad_web_page
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_page_func', "page.php?op=delete&WebID={$this->WebID}&PageID=", 'PageID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_page_func', "page.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&PageID=", 'PageID');
 
         $JqueryPrintPreview = new JqueryPrintPreview('a.print-preview');
         $JqueryPrintPreview->render();

@@ -168,8 +168,8 @@ class tad_web_homework
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_homework_func', "homework.php?op=delete&WebID={$this->WebID}&HomeworkID=", 'HomeworkID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_homework_func', "homework.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&HomeworkID=", 'HomeworkID');
 
         $FullCalendar = new FullCalendar6();
         if ($this->WebID) {
@@ -295,8 +295,8 @@ class tad_web_homework
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_homework_func', "homework.php?op=delete&WebID={$this->WebID}&HomeworkID=", 'HomeworkID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_homework_func', "homework.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&HomeworkID=", 'HomeworkID');
 
     }
 

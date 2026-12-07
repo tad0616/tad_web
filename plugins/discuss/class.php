@@ -161,8 +161,8 @@ class tad_web_discuss
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_discuss_func', "discuss.php?op=delete&WebID={$this->WebID}&DiscussID=", 'DiscussID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_discuss_func', "discuss.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&DiscussID=", 'DiscussID');
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
@@ -286,8 +286,8 @@ class tad_web_discuss
         $upform = $TadUpFiles->upform(false, 'upfile', null, false);
         $xoopsTpl->assign('upform', $upform);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_discuss_func', "discuss.php?op=delete&WebID={$this->WebID}&DefDiscussID={$DiscussID}&DiscussID=", 'DiscussID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_discuss_func', "discuss.php?op=delete&WebID={$this->WebID}&DefDiscussID={$DiscussID}&" . tad_web_token_query() . "&DiscussID=", 'DiscussID');
 
         //找出表情圖
         $dir = XOOPS_ROOT_PATH . '/modules/tad_web/plugins/discuss/smiles/';

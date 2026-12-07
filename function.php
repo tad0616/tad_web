@@ -4,6 +4,8 @@ use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Tools as TadWebTools;
 
+require_once __DIR__ . '/include/token.php';
+
 define('_EZCLASS', 'https://class.tn.edu.tw');
 $is_ezclass = (XOOPS_URL == _EZCLASS) ? true : false;
 define('_IS_EZCLASS', $is_ezclass);

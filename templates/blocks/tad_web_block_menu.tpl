@@ -209,7 +209,7 @@
                                 <{$plugin.title}>
                             </td>
                             <td colspan=3 style="background-color: #dfdfdf;">
-                                <a href="<{$xoops_url}>/modules/tad_web/config.php?WebID=<{$plugin.WebID}>&dirname=<{$plugin.dirname}>&op=enabe_plugin" class="btn btn-primary btn-sm"><{$smarty.const._MB_TCW_ENABLE_PLUGIN}></a>
+                                <a href="<{$xoops_url}>/modules/tad_web/config.php?WebID=<{$plugin.WebID}>&dirname=<{$plugin.dirname}>&op=enabe_plugin&<{$block.token_query|default:''}>" class="btn btn-primary btn-sm"><{$smarty.const._MB_TCW_ENABLE_PLUGIN}></a>
                             </td>
                         </tr>
                     <{/if}>

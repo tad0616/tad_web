@@ -9,6 +9,8 @@ require_once __DIR__ . '/header.php';
 require_once dirname(__DIR__) . '/function.php';
 /*-----------執行動作判斷區----------*/
 $op     = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['save_tad_web_cate', 'update_tad_web_cate', 'update_tad_web_cate_arr', 'delete_tad_web_cate'], basename(__FILE__));
 $WebID  = Request::getInt('WebID');
 $CateID = Request::getInt('CateID');
 
@@ -261,10 +263,10 @@ function tad_web_list_cate()
         $i++;
     }
 
-    $SweetAlert = new SweetAlert();
+    $SweetAlert = tad_web_sweet_alert();
     $SweetAlert->render(
         'delete_tad_web_cate_func',
-        "{$_SERVER['PHP_SELF']}?op=delete_tad_web_cate&CateID=",
+        "{$_SERVER['PHP_SELF']}?op=delete_tad_web_cate&" . tad_web_token_query() . "&CateID=",
         'CateID'
     );
 

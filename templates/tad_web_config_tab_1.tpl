@@ -143,14 +143,14 @@
     <h3><{$smarty.const._MD_TCW_CLOSE_WEB}></h3>
     <div class="alert alert-warning">
         <p><{$smarty.const._MD_TCW_CLOSE_WEB_DESC}></p>
-        <a href="config.php?WebID=<{$WebID|default:''}>&op=unable_my_web" class="btn btn-warning"><{$smarty.const._MD_TCW_CLOSE_WEB}></a>
+        <a href="config.php?WebID=<{$WebID|default:''}>&op=unable_my_web&<{$tad_web_token_query|default:''}>" class="btn btn-warning"><{$smarty.const._MD_TCW_CLOSE_WEB}></a>
     </div>
     <hr>
 <{else}>
     <h3><{$smarty.const._MD_TCW_OPEN_WEB}></h3>
     <div class="alert alert-warning">
         <p><{$smarty.const._MD_TCW_OPEN_WEB_DESC}></p>
-        <a href="config.php?WebID=<{$WebID|default:''}>&op=enable_my_web" class="btn btn-success"><{$smarty.const._MD_TCW_OPEN_WEB}></a>
+        <a href="config.php?WebID=<{$WebID|default:''}>&op=enable_my_web&<{$tad_web_token_query|default:''}>" class="btn btn-success"><{$smarty.const._MD_TCW_OPEN_WEB}></a>
     </div>
     <hr>
 <{/if}>

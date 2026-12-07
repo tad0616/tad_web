@@ -3,6 +3,8 @@ use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
 require_once dirname(dirname(dirname(dirname(__DIR__)))) . '/mainfile.php';
 require_once dirname(dirname(__DIR__)) . '/function.php';
+// 防 CSRF：須帶有效的 XOOPS token
+tad_web_chk_ajax_token();
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 $op                     = Request::getString('op');

@@ -131,7 +131,7 @@
         <div>
             <a href="main.php?op=tad_web_form" class="btn btn-info"><i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MA_TCW_TEAM}></a>
             <a href="main.php?op=create_by_user" class="btn btn-primary"><{$smarty.const._MA_TCW_CREATE_BY_USER}></a>
-            <a href="main.php?op=order_by_teamtitle" class="btn btn-success"><{$smarty.const._MA_TCW_ORDER_BY_TEAMTITLE}></a>
+            <a href="main.php?op=order_by_teamtitle&<{$tad_web_token_query|default:''}>" class="btn btn-success"><{$smarty.const._MA_TCW_ORDER_BY_TEAMTITLE}></a>
         </div>
 
         <h2><{$smarty.const._MA_TCW_MAIN_TITLE}></h2>
@@ -173,9 +173,9 @@
                     <td>
 
                     <{if $class.WebEnable=='1'}>
-                    <a href="main.php?WebID=<{$class.WebID}>&op=save_webs_able&able=0"><img src="../images/show1.gif" alt="<{$smarty.const._TAD_ENABLE}>"></a>
+                    <a href="main.php?WebID=<{$class.WebID}>&op=save_webs_able&able=0&<{$tad_web_token_query|default:''}>"><img src="../images/show1.gif" alt="<{$smarty.const._TAD_ENABLE}>"></a>
                     <{else}>
-                    <a href="main.php?WebID=<{$class.WebID}>&op=save_webs_able&able=1"><img src="../images/show0.gif" alt="<{$smarty.const._TAD_UNABLE}>"></a>
+                    <a href="main.php?WebID=<{$class.WebID}>&op=save_webs_able&able=1&<{$tad_web_token_query|default:''}>"><img src="../images/show0.gif" alt="<{$smarty.const._TAD_UNABLE}>"></a>
                     <{/if}>
 
                     <a href="../index.php?WebID=<{$class.WebID}>" target="_blank"><{$class.WebName}></a>

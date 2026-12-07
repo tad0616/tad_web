@@ -344,8 +344,8 @@ class tad_web_aboutus
         $xoopsTpl->assign('setup_stud', sprintf(_MD_TCW_STUDENT_SETUP, $this->setup['student_title']));
         $xoopsTpl->assign('edit_class_title', sprintf(_MD_TCW_EDIT_CLASS_TITLE, $this->setup['class_title']));
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('del_class', "aboutus.php?op=del_class&WebID={$this->WebID}&CateID=", 'CateID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('del_class', "aboutus.php?op=del_class&WebID={$this->WebID}&" . tad_web_token_query() . "&CateID=", 'CateID');
 
         $default_class = TadWebTools::get_web_config('default_class', $this->WebID);
 
@@ -811,8 +811,8 @@ class tad_web_aboutus
         $FormValidator = new FormValidator('#myForm', true);
         $FormValidator->render();
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_student_func', "aboutus.php?op=delete&WebID={$this->WebID}&CateID={$DefCateID}&MemID=", 'MemID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_student_func', "aboutus.php?op=delete&WebID={$this->WebID}&CateID={$DefCateID}&" . tad_web_token_query() . "&MemID=", 'MemID');
 
         if (!is_array($this->setup['mem_column'])) {
             $this->setup['mem_column'] = explode(',', $this->setup['mem_column']);

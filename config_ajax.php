@@ -6,6 +6,10 @@ require_once __DIR__ . '/header.php';
 
 /*-----------執行動作判斷區----------*/
 $op             = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+if (in_array($op, ['save_head', 'save_head_bg', 'save_logo', 'save_logo_pic', 'save_bg', 'save_color'], true)) {
+    tad_web_chk_ajax_token();
+}
 $WebID          = Request::getInt('WebID');
 $MemID          = Request::getInt('MemID');
 $color_setup    = Request::getArray('color_setup');

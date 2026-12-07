@@ -14,6 +14,8 @@ require_once dirname(__DIR__) . '/class/WebCate.php';
 
 /*-----------執行動作判斷區----------*/
 $op     = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['batch_add_class_by_user', 'save_webs_title', 'insert_tad_web', 'update_tad_web', 'delete_tad_web', 'save_webs_able', 'order_by_teamtitle'], basename(__FILE__));
 $WebID  = Request::getInt('WebID');
 $CateID = Request::getInt('CateID');
 $g2p    = Request::getInt('g2p');
@@ -72,7 +74,7 @@ switch ($op) {
 
     //刪除資料
     case 'save_webs_able':
-        save_webs_able($WebID, $_GET['able']);
+        save_webs_able($WebID, Request::getInt('able'));
         header("location: {$_SERVER['PHP_SELF']}");
         exit;
 
@@ -122,8 +124,8 @@ function list_all_web($defCateID = '')
 {
     global $xoopsDB, $xoopsTpl, $g2p;
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render("delete_tad_web_func", "main.php?op=delete_tad_web_chk=g2p={$g2p}&WebID=", 'WebID');
+    $SweetAlert = tad_web_sweet_alert();
+    $SweetAlert->render("delete_tad_web_func", "main.php?op=delete_tad_web_chk&g2p={$g2p}&" . tad_web_token_query() . "&WebID=", 'WebID');
 
     $error = chk_evn();
     if ($error) {

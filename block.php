@@ -25,6 +25,8 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 
 /*-----------執行動作判斷區----------*/
 $op            = Request::getString('op');
+// 防 CSRF：寫入動作須帶有效的 XOOPS token
+tad_web_chk_token_ops($op, ['save_block_config', 'mk_block_pic', 'delete_block', 'copy']);
 $WebID         = Request::getInt('WebID');
 $BlockID       = Request::getInt('BlockID');
 $shareBlockID  = Request::getInt('shareBlockID');
@@ -189,8 +191,8 @@ function config_block($WebID, $BlockID, $plugin, $mode = 'config')
     $xoopsTpl->assign('shareBlockCount', sprintf(_MD_TCW_USE_BLOCK_SITE, $shareBlockCount));
     $xoopsTpl->assign('use_share_web', $webs);
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render('delete_block_func', "block.php?WebID={$WebID}&op=delete_block&BlockID=", 'BlockID');
+    $SweetAlert = tad_web_sweet_alert();
+    $SweetAlert->render('delete_block_func', "block.php?WebID={$WebID}&op=delete_block&" . tad_web_token_query() . "&BlockID=", 'BlockID');
 }
 
 //區塊設定表單

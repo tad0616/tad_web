@@ -28,6 +28,11 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 
 xoops_cp_header();
 
+// 防 CSRF：提供樣板使用的 token，並載入自動補 token 的腳本
+require_once dirname(__DIR__) . '/include/token.php';
+$xoopsTpl->assign('tad_web_token_query', tad_web_token_query());
+tad_web_add_token_js();
+
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $bootstrap = $_SESSION['bootstrap'] ?? '5';

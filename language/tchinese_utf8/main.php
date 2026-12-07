@@ -36,6 +36,7 @@ define('_MD_TCW_ALL_WEB', '網頁列表');
 //common
 define('_MD_TCW_TEAMID', '所屬網頁');
 define('_MD_TCW_NOT_OWNER', '非網頁擁有者，無法使用此功能。');
+define('_MD_TCW_TOKEN_ERROR', '表單已逾時或來源驗證失敗，請重新整理頁面後再操作一次。');
 define('_MD_TCW_AUTO_TO_HOME', '自動轉至您所屬的網頁，以使用新增功能。');
 define('_MD_TCW_NEED_LOGIN', '登入後才能觀看完整內容');
 define('_MD_TCW_EMPTY', '尚無資料');

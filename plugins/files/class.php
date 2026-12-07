@@ -167,8 +167,8 @@ class tad_web_files
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_files_func', "files.php?op=delete&WebID={$this->WebID}&fsn=", 'fsn');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_files_func', "files.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&fsn=", 'fsn');
 
         //刪除檔案
         if (is_array($need_del)) {

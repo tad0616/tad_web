@@ -126,9 +126,9 @@
                     </td>
                     <td style="text-align: center;">
                         <{if $cate.CateEnable!=1}>
-                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=class_enable" class="btn btn-sm btn-xs btn-success"><{$smarty.const._MD_TCW_ENABLE}></a>
+                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=class_enable&<{$tad_web_token_query|default:''}>" class="btn btn-sm btn-xs btn-success"><{$smarty.const._MD_TCW_ENABLE}></a>
                         <{else}>
-                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=class_unable" class="btn btn-sm btn-xs btn-secondary"><{$smarty.const._MD_TCW_UNABLE}></a>
+                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=class_unable&<{$tad_web_token_query|default:''}>" class="btn btn-sm btn-xs btn-secondary"><{$smarty.const._MD_TCW_UNABLE}></a>
                         <{/if}>
                         <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=edit_form" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a>
                         <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=edit_position" class="btn btn-sm btn-xs btn-success"><{$smarty.const._MD_TCW_STUDENT_POSITION}></a>

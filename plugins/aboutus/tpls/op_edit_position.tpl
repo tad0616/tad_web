@@ -7,7 +7,7 @@
     <div class="row">
         <div class="col-md-9"><{$cate_menu|default:''}></div>
         <div class="col-md-3">
-            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=reset_position" class="btn btn-primary"><{$smarty.const._MD_TCW_ABOUT_RESET}></a>
+            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=reset_position&<{$tad_web_token_query|default:''}>" class="btn btn-primary"><{$smarty.const._MD_TCW_ABOUT_RESET}></a>
         </div>
     </div>
 </form>

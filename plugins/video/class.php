@@ -153,8 +153,8 @@ class tad_web_video
             $i++;
         }
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_video_func', "video.php?op=delete&WebID={$this->WebID}&VideoID=", 'VideoID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_video_func', "video.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&VideoID=", 'VideoID');
 
         if ('return' === $mode) {
             $data['main_data'] = $main_data;
@@ -228,8 +228,8 @@ class tad_web_video
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_video_func', "video.php?op=delete&WebID={$this->WebID}&VideoID=", 'VideoID');
+        $SweetAlert = tad_web_sweet_alert();
+        $SweetAlert->render('delete_video_func', "video.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&VideoID=", 'VideoID');
 
         $xoopsTpl->assign('tags', $this->tags->list_tags('VideoID', $VideoID, 'video'));
         $xoopsTpl->assign('isAssistant', is_assistant($this->WebID, 'video', $CateID, 'VideoID', $VideoID));

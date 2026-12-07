@@ -11,6 +11,9 @@ $xoTheme->addStylesheet('modules/tad_web/css/module.css');
 $xoTheme->addStylesheet('modules/tadtools/css/xoops.css');
 
 $xoopsTpl->assign('op', $op);
+// 防 CSRF：提供樣板使用的 token，並載入自動補 token 的腳本
+$xoopsTpl->assign('tad_web_token_query', tad_web_token_query());
+tad_web_add_token_js();
 $xoopsTpl->assign('WebTitle', $WebTitle);
 $xoopsTpl->assign('Web', $Web);
 $xoopsTpl->assign('_IS_EZCLASS', _IS_EZCLASS);
@@ -291,7 +294,7 @@ function tad_web_my_menu($defaltWebID)
                     $closed_webs[$i]['title'] = $WebTitle;
                     $closed_webs[$i]['WebID'] = $WebID;
                     $closed_webs[$i]['name']  = $WebName;
-                    $closed_webs[$i]['url']   = XOOPS_URL . "/modules/tad_web/config.php?WebID={$WebID}&op=enable_my_web";
+                    $closed_webs[$i]['url']   = XOOPS_URL . "/modules/tad_web/config.php?WebID={$WebID}&op=enable_my_web&" . tad_web_token_query();
 
                     $i++;
                 }
