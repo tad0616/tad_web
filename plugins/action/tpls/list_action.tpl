@@ -5,7 +5,7 @@
     <div style="clear: both;"></div>
     <{foreach from=$bc.main_data item=act}>
         <{assign var="ActionID" value=$act.ActionID}>
-        <{assign var="read_power" value=$powers.ActionID.$ActionID}>
+        <{assign var="read_power" value=$powers.ActionID.$ActionID|default:''}>
         <{if $read_power=='' || ($read_power=='users' && $xoops_isuser|default:false) || ($read_power=='web_users' && $LoginWebID==$WebID) || ($read_power=='web_admin' && $isMyWeb)}>
             <div style="width: 156px; height: 240px; float:left; margin: 5px 2px; overflow: hidden;">
                 <a href='action.php?WebID=<{$act.WebID}>&ActionID=<{$act.ActionID}>'>
@@ -17,7 +17,7 @@
                 <div class="text-center" style="margin: 8px auto;">
                     <a href='action.php?WebID=<{$act.WebID}>&ActionID=<{$act.ActionID}>'><{$act.ActionName}></a>
                     <{*if $act.isCanEdit*}>
-                    <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($act.cate.CateID) && isset($smarty.session.isAssistant.act) && $act.cate.CateID == $smarty.session.isAssistant.act)}>
+                    <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($act.cate.CateID) && isset($smarty.session.isAssistant.act) && $act.cate.CateID == $smarty.session.isAssistant.act)}>
                         <a href="javascript:delete_action_func(<{$act.ActionID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                         <a href="action.php?WebID=<{$WebID|default:''}>&op=edit_form&ActionID=<{$act.ActionID}>"  class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                     <{/if}>

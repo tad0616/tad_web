@@ -72,8 +72,8 @@
         <{foreach from=$stud_scores.main_data item=work}>
             <tr>
                 <td><a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"><{$work.WorkName}></a></td>
-                <td><{$work.mem_upload_content.WorkScore}></td>
-                <td><{$work.mem_upload_content.WorkJudgment}></td>
+                <td><{$work.mem_upload_content.WorkScore|default:''}></td>
+                <td><{$work.mem_upload_content.WorkJudgment|default:''}></td>
             </tr>
         <{/foreach}>
     </table>

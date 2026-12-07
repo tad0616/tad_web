@@ -31,7 +31,12 @@ $act = Request::getArray('act');
 $table = Request::getString('table');
 
 $allowedPlugins = get_dir_plugins();
-if ($ColName !== '' && !in_array($ColName, $allowedPlugins, true)) {
+// 未指定外掛時沒有可管理的分類，回到網站首頁
+if ($ColName === '') {
+    header("location: index.php?WebID={$WebID}");
+    exit;
+}
+if (!in_array($ColName, $allowedPlugins, true)) {
     redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
 }
 if ($table !== '' && !WebCate::is_valid_table($table)) {
@@ -103,6 +108,7 @@ function list_all_cate($WebID = '', $ColName = '', $table = '')
     'AssistantID'=> '76',
     ),
     )*/
+    $students      = [];
     $default_class = TadWebTools::get_web_config('default_class', $WebID);
     $sql = 'SELECT a.*, b.*, c.`CateName` FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS c ON a.`CateID`=c.`CateID` WHERE a.`WebID`=? AND a.`MemEnable`=? AND a.`CateID`=?';
     $result = Utility::query($sql, 'isi', [$WebID, '1', $default_class]) or Utility::web_error($sql, __FILE__, __LINE__);

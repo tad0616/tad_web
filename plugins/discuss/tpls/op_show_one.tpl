@@ -41,7 +41,7 @@
         <div class="col-md-9 col-lg-10">
             <{$DiscussContent|default:''}>
             <div style="float: right;">
-                <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || ($smarty.session.LoginMemID && $MemID == $smarty.session.LoginMemID) || ($smarty.session.LoginParentID && $ParentID == $smarty.session.LoginParentID)}>
+                <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || ($smarty.session.LoginMemID|default:'' && $MemID == $smarty.session.LoginMemID|default:'') || ($smarty.session.LoginParentID|default:'' && $ParentID == $smarty.session.LoginParentID|default:'')}>
                     <a href="javascript:delete_discuss_func(<{$DiscussID|default:''}>);" class="btn btn-sm btn-xs btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
                     <a href="discuss.php?WebID=<{$WebID|default:''}>&op=edit_form&DiscussID=<{$DiscussID|default:''}>" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a>
                 <{/if}>
@@ -52,7 +52,7 @@
 
 <{$re|default:''}>
 
-<{if $LoginMemID or $LoginParentID or $isMineDiscuss}>
+<{if $LoginMemID|default:false or $LoginParentID|default:false or $isMineDiscuss}>
     <div style="clear: both;"></div>
     <h3><{$smarty.const._MD_TCW_DISCUSS_REPLY}></h3>
     <form action="discuss.php" method="post" id="myForm" enctype="multipart/form-data" role="form" style="margin-top:16px;" class="form-horizontal">

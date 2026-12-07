@@ -1,4 +1,4 @@
-<{if $isMyWeb and $WebID}>
+<{if $isMyWeb|default:false and $WebID|default:false}>
     <div class="block_config_tool">
         <a href="block.php?WebID=<{$WebID|default:''}>&op=config&plugin=<{$block.plugin}>&BlockID=<{$block.BlockID}>" class="btn btn-warning btn-sm btn-xs" title="<{$smarty.const._MD_TCW_BLOCKS_SETUP}>"><i class="fa fa-wrench"></i> <{$smarty.const._MD_TCW_BLOCKS_SETUP}></a>
 

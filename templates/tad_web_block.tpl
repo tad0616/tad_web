@@ -459,8 +459,8 @@
             </label>
             <div class="col-md-3">
                 <select name="block_pic[block_pic_font]" class="form-control form-select">
-                    <option value="font.ttf" <{if $block_pic_font!='font.ttf'}>selected<{/if}>><{$smarty.const._MD_TCW_BLOCK_PIC_FONT1}></option>
-                    <option value="DroidSansFallback.ttf" <{if $block_pic_font!='font.ttf'}>selected<{/if}>>DroidSansFallback<{$smarty.const._MD_TCW_BLOCK_PIC_FONT2}></option>
+                    <option value="font.ttf" <{if $block_pic_font|default:'font.ttf'=='font.ttf'}>selected<{/if}>><{$smarty.const._MD_TCW_BLOCK_PIC_FONT1}></option>
+                    <option value="DroidSansFallback.ttf" <{if $block_pic_font|default:''=='DroidSansFallback.ttf'}>selected<{/if}>>DroidSansFallback<{$smarty.const._MD_TCW_BLOCK_PIC_FONT2}></option>
                 </select>
             </div>
         </div>
@@ -468,7 +468,7 @@
         <div class="alert alert-success">
             <div class="form-check form-check-inline checkbox-inline">
                 <label class="form-check-label" for="use_block_pic">
-                    <input class="form-check-input" id="use_block_pic" type="checkbox" name="use_block_pic" value="1" <{if $use_block_pic=="1"}>checked<{/if}>>
+                    <input class="form-check-input" id="use_block_pic" type="checkbox" name="use_block_pic" value="1" <{if $use_block_pic|default:''=="1"}>checked<{/if}>>
                     <{$smarty.const._MD_TCW_BLOCK_TITLE_USE_PIC}>
                 </label>
             </div>

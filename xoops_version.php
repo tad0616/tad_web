@@ -22,7 +22,7 @@ $modversion['module_website_name'] = _MI_TAD_WEB;
 $modversion['module_status']       = 'release';
 $modversion['author_website_url']  = 'https://tad0616.net/';
 $modversion['author_website_name'] = _MI_TAD_WEB;
-$modversion['min_php']             = 5.4;
+$modversion['min_php']             = '8.3';
 $modversion['min_xoops']           = '2.5.11';
 
 //---paypal資訊---//

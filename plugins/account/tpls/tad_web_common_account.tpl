@@ -28,7 +28,7 @@
                     <a href='account.php?WebID=<{$account.WebID}>&AccountID=<{$account.AccountID}>'><{$account.AccountTitle}></a>
                     <{if $account.hide|default:false}><span class="badge badge-danger bg-danger"><{$account.hide}></span><{/if}>
                     <{*if $account.isCanEdit*}>
-                    <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($account.cate.CateID) && isset($smarty.session.isAssistant.account) && $account.cate.CateID == $smarty.session.isAssistant.account)}>
+                    <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($account.cate.CateID) && isset($smarty.session.isAssistant.account) && $account.cate.CateID == $smarty.session.isAssistant.account)}>
                         <a href="javascript:delete_account_func(<{$account.AccountID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                         <a href="account.php?WebID=<{$WebID|default:''}>&op=edit_form&AccountID=<{$account.AccountID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit_form</span></a>
                     <{/if}>
@@ -58,11 +58,11 @@
     <div style="text-align:right; margin: 0px 0px 10px;">
         <{if $web_display_mode=='index'}>
             <a href="account.php" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_ACCOUNT_SHORT}></a>
-        <{elseif $web_display_mode=='home' or $AccountDefCateID}>
+        <{elseif $web_display_mode=='home' or $AccountDefCateID|default:false}>
             <a href="account.php?WebID=<{$WebID|default:''}>" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_ACCOUNT_SHORT}></a>
         <{/if}>
 
-        <{if $isMyWeb and $WebID}>
+        <{if $isMyWeb|default:false and $WebID|default:false}>
             <a href="account.php?WebID=<{$WebID|default:''}>&op=edit_form" class="btn btn-info <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MD_TCW_ACCOUNT_SHORT}></a>
         <{/if}>
     </div>

@@ -1,4 +1,4 @@
-<{if $op=="new_class" or $now_cate}>
+<{if $op=="new_class" or $now_cate|default:false}>
     <form action="aboutus.php?WebID=<{$WebID|default:''}>" method="post" enctype="multipart/form-data" role="form" class="form-horizontal">
         <h3><{$class_setup|default:''}></h3>
         <div class="row">

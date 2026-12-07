@@ -10,7 +10,7 @@
     <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$aboutus.PluginTitle}></h2>
 <{/if}>
 
-<{if $WebID=="" and $data}>
+<{if $WebID|default:""=="" and $data|default:false}>
     <{if $_IS_EZCLASS and $web_version=="all"}>
         <{include file="$xoops_rootpath/modules/tad_web/plugins/aboutus/tpls/tad_web_common_aboutus_all.tpl"}>
     <{else}>

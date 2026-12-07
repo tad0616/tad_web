@@ -51,10 +51,9 @@ switch ($op) {
 
     //預設動作
     default:
-        if (empty($fsn)) {
-            $op = 'list_all';
-            $tad_web_files->list_all($CateID);
-        }
+        // 檔案沒有單筆檢視頁，帶 fsn 時也顯示列表
+        $op = 'list_all';
+        $tad_web_files->list_all($CateID);
         break;
 }
 

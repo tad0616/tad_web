@@ -543,6 +543,11 @@ function demo_block($BlockID, $WebID)
     $result = Utility::query($sql, 'i', [$BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all = $xoopsDB->fetchArray($result);
+    // 找不到區塊時回到區塊設定頁，避免後續呼叫不存在的區塊函式
+    if (!is_array($all)) {
+        header("location: block.php?WebID={$WebID}");
+        exit;
+    }
     foreach ($all as $k => $v) {
         $$k = $v;
     }

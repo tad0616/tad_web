@@ -1,4 +1,4 @@
-<{if $web_display_mode=='index' and $link_data}>
+<{if $web_display_mode=='index' and $link_data|default:false}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
         <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$link.PluginTitle}>"></a>
     <{else}>
@@ -49,7 +49,7 @@
 
                         <{*if $link.isMyWeb or $link.isAssistant*}>
                         <{*if $link.isCanEdit*}>
-                        <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($link.cate.CateID) && isset($smarty.session.isAssistant.link) && $link.cate.CateID == $smarty.session.isAssistant.link)}>
+                        <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($link.cate.CateID) && isset($smarty.session.isAssistant.link) && $link.cate.CateID == $smarty.session.isAssistant.link)}>
                             <a href="javascript:delete_link_func(<{$link.LinkID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                             <a href="link.php?WebID=<{$link.WebID}>&op=edit_form&LinkID=<{$link.LinkID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                         <{/if}>
@@ -79,11 +79,11 @@
     <div style="text-align:right; margin: 0px 0px 10px;">
         <{if $web_display_mode=='index'}>
             <a href="link.php" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_LINK_SHORT}></a>
-        <{elseif $web_display_mode=='home' or $LinkDefCateID}>
+        <{elseif $web_display_mode=='home' or $LinkDefCateID|default:false}>
             <a href="link.php?WebID=<{$WebID|default:''}>" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_LINK_SHORT}></a>
         <{/if}>
 
-        <{if $isMyWeb and $WebID}>
+        <{if $isMyWeb|default:false and $WebID|default:false}>
             <a href="link.php?WebID=<{$WebID|default:''}>&op=edit_form" class="btn btn-info <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MD_TCW_LINK_SHORT}></a>
         <{/if}>
     </div>

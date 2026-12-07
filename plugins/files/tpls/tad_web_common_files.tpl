@@ -1,4 +1,4 @@
-<{if $web_display_mode=='index' and $file_data}>
+<{if $web_display_mode=='index' and $file_data|default:false}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
         <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$files.PluginTitle}>"></a>
     <{else}>
@@ -30,7 +30,7 @@
                         <{/if}>
                         <{$file.showurl}>
                         <{*if $file.isCanEdit*}>
-                        <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($smarty.session.isAssistant.file) && isset($file.cate.CateID) && $file.cate.CateID == $smarty.session.isAssistant.file)}>
+                        <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($smarty.session.isAssistant.file) && isset($file.cate.CateID) && $file.cate.CateID == $smarty.session.isAssistant.file)}>
                             <a href="javascript:delete_files_func(<{$file.fsn}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                             <a href="files.php?WebID=<{$file.WebID}>&op=edit_form&fsn=<{$file.fsn}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                         <{/if}>
@@ -56,12 +56,12 @@
     <div style="text-align:right; margin: 0px 0px 10px;">
         <{if $web_display_mode=='index'}>
             <a href="files.php" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_FILES_SHORT}></a>
-        <{elseif $web_display_mode=='home' or $FilesDefCateID}>
+        <{elseif $web_display_mode=='home' or $FilesDefCateID|default:false}>
             <a href="files.php?WebID=<{$WebID|default:''}>" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_FILES_SHORT}></a>
         <{/if}>
 
 
-        <{if $isMyWeb and $WebID}>
+        <{if $isMyWeb|default:false and $WebID|default:false}>
             <a href="files.php?WebID=<{$WebID|default:''}>&op=edit_form" class="btn btn-info <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MD_TCW_FILES_SHORT}></a>
         <{/if}>
     </div>

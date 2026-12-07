@@ -77,7 +77,7 @@
                     <{/if}>
                     <option value="xoops_login"><{$smarty.const._MD_TCW_LOGIN_BY_XOOPS}></option>
                     <option value="student_login"><{$student_title|default:''}><{$smarty.const._MD_TCW_LOGIN_BY_MEM}></option>
-                    <{if $mem_parents=='1'}>
+                    <{if $mem_parents|default:''=='1'}>
                     <option value="parent_login"><{$smarty.const._MD_TCW_LOGIN_BY_PARENTS}></option>
                     <{/if}>
                 </select>
@@ -180,7 +180,7 @@
                         </div>
                     </div>
 
-                    <{if $mem_parents=='1'}>
+                    <{if $mem_parents|default:''=='1'}>
                         <div class="text-center">
                             <a href="aboutus.php?WebID=<{$WebID|default:''}>&op=forget_parent_passwd"><{$smarty.const._MD_TCW_FORGET_PARENTS_PASSWD}></a>
                             |

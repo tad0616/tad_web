@@ -47,7 +47,7 @@
     <{/if}>
 <{/if}>
 
-<{if $isMyWeb or $LoginMemID or $LoginParentID}>
+<{if $isMyWeb or $LoginMemID|default:false or $LoginParentID|default:false}>
     <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_my_menu.tpl"}>
 <{else}>
     <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_login.tpl"}>

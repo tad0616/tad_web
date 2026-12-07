@@ -5,7 +5,7 @@
         <ul class="list-group">
             <{foreach from=$bc.main_data key=i item=news}>
                 <{assign var="NewsID" value=$news.NewsID}>
-                <{assign var="read_power" value=$powers.NewsID.$NewsID}>
+                <{assign var="read_power" value=$powers.NewsID.$NewsID|default:''}>
                 <{if $read_power=='' || ($read_power=='users' && $xoops_isuser|default:false) || ($read_power=='web_users' && $LoginWebID==$WebID) || ($read_power=='web_admin' && $isMyWeb)}>
                     <li class="list-group-item">
                         <{$news.Date}>
@@ -16,7 +16,7 @@
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                         <{*if $news.isCanEdit*}>
-                        <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
+                        <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
                             <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                             <a href="news.php?WebID=<{$news.WebID}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                         <{/if}>
@@ -32,7 +32,7 @@
         </script>
         <{foreach from=$bc.main_data key=i item=news}>
             <{assign var="NewsID" value=$news.NewsID}>
-            <{assign var="read_power" value=$powers.NewsID.$NewsID}>
+            <{assign var="read_power" value=$powers.NewsID.$NewsID|default:''}>
             <{if $read_power=='' || ($read_power=='users' && $xoops_isuser|default:false) || ($read_power=='web_users' && $LoginWebID==$WebID) || ($read_power=='web_admin' && $isMyWeb)}>
                 <{if $news.NewsContent|default:false}>
                     <h3>
@@ -41,7 +41,7 @@
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                         <{*if $news.isCanEdit*}>
-                        <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
+                        <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
                             <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                             <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$news.NewsID}>"class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                         <{/if}>
@@ -63,7 +63,7 @@
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                         <{*if $news.isCanEdit*}>
-                        <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
+                        <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
                             <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                             <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                         <{/if}>
@@ -85,7 +85,7 @@
                 <{if $bc.main_data.0.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                 <{*if $bc.main_data.0.isCanEdit*}>
-                <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($bc.main_data.0.cate.CateID) && isset($smarty.session.isAssistant.news) && $bc.main_data.0.cate.CateID == $smarty.session.isAssistant.news)}>
+                <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($bc.main_data.0.cate.CateID) && isset($smarty.session.isAssistant.news) && $bc.main_data.0.cate.CateID == $smarty.session.isAssistant.news)}>
                     <a href="javascript:delete_news_func(<{$bc.main_data.0.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                     <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$bc.main_data.0.NewsID}>"class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                 <{/if}>
@@ -107,7 +107,7 @@
                     <{if $bc.main_data.0.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                     <{*if $bc.main_data.0.isCanEdit*}>
-                    <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($bc.main_data.0.cate.CateID) && isset($smarty.session.isAssistant.news) && $bc.main_data.0.cate.CateID == $smarty.session.isAssistant.news)}>
+                    <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($bc.main_data.0.cate.CateID) && isset($smarty.session.isAssistant.news) && $bc.main_data.0.cate.CateID == $smarty.session.isAssistant.news)}>
                         <a href="javascript:delete_news_func(<{$bc.main_data.0.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                         <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$bc.main_data.0.NewsID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                     <{/if}>
@@ -119,7 +119,7 @@
             <{if $bc.main_data|default:false}>
             <{foreach from=$bc.main_data key=i item=news}>
                 <{assign var="NewsID" value=$news.NewsID}>
-                <{assign var="read_power" value=$powers.NewsID.$NewsID}>
+                <{assign var="read_power" value=$powers.NewsID.$NewsID|default:''}>
                 <{if $read_power=='' || ($read_power=='users' && $xoops_isuser|default:false) || ($read_power=='web_users' && $LoginWebID==$WebID) || ($read_power=='web_admin' && $isMyWeb)}>
                     <{if $i > 0}>
                         <li class="list-group-item">
@@ -131,7 +131,7 @@
                             <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                             <{*if $news.isCanEdit*}>
-                            <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
+                            <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
                                 <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                                 <a href="news.php?WebID=<{$news.WebID}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                             <{/if}>

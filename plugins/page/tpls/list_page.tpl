@@ -36,7 +36,7 @@
                             <{/if}>
                             <a href='page.php?WebID=<{$page.WebID}>&PageID=<{$page.PageID}>'><{$page.PageTitle}></a>
                             <{*if $page.isCanEdit*}>
-                            <{if ($WebID && $isMyWeb) || $smarty.session.tad_web_adm|default:false || (isset($page.cate.CateID) && isset($smarty.session.isAssistant.page) && $page.cate.CateID == $smarty.session.isAssistant.page)}>
+                            <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($page.cate.CateID) && isset($smarty.session.isAssistant.page) && $page.cate.CateID == $smarty.session.isAssistant.page)}>
                                 <a href="javascript:delete_page_func(<{$page.PageID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
                                 <a href="page.php?WebID=<{$WebID|default:''}>&op=edit_form&PageID=<{$page.PageID}>"  class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                             <{/if}>
@@ -49,7 +49,7 @@
 
     <{if $PageDefCateID|default:false}>
         <div style="text-align:right; margin: 0px 0px 10px;">
-            <{if $web_display_mode=='home' or $web_display_mode=='index' or $PageDefCateID}>
+            <{if $web_display_mode=='home' or $web_display_mode=='index' or $PageDefCateID|default:false}>
                 <a href="page.php?WebID=<{$WebID|default:''}>" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_PAGE_SHORT}></a>
             <{/if}>
         </div>

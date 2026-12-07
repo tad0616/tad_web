@@ -1,5 +1,5 @@
 <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$video.PluginTitle}></h2>
-<{if $isMyWeb or $isAssistant}>
+<{if $isMyWeb or $isAssistant|default:false}>
     <a href="video.php?WebID=<{$WebID|default:''}>&op=edit_form" class="btn btn-info"><i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MD_TCW_VIDEO_SHORT}></a>
 <{else}>
     <div class="text-center">

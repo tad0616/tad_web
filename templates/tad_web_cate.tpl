@@ -58,7 +58,7 @@
         <{$cate_menu_form|default:''}>
         <hr>
 
-        <{if $isMyWeb and $WebID}>
+        <{if $isMyWeb|default:false and $WebID|default:false}>
             <div class="form-group row mb-3">
                 <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                     <{$plugin.title}><{$smarty.const._MD_TCW_NEW_CATE}>
@@ -122,7 +122,7 @@
                                 <{else}>
                                     <option value="enable"><{$smarty.const._MD_TCW_ENABLE_CATE}></option>
                                 <{/if}>
-                                <{if $plugin.assistant=='1'}>
+                                <{if $plugin.assistant|default:''=='1'}>
                                     <option value="set_assistant"><{$smarty.const._MD_TCW_CATE_SET_ASSISTANT}></option>
                                 <{/if}>
                                 <option value="power">
@@ -160,7 +160,7 @@
 
                             <select name="MemID[<{$cate.CateID}>]" id="set_assistant<{$cate.CateID}>" class="form-control set_assistant" style="display: none;">
                                 <{foreach from=$students item=mem}>
-                                    <option value="<{$mem.MemID}>" <{if $cate.assistant.MemID==$mem.MemID}>selected<{/if}>><{$mem.CateName}>(<{$mem.MemSort}>)<{$mem.MemName}></option>
+                                    <option value="<{$mem.MemID}>" <{if $cate.assistant.MemID|default:''==$mem.MemID}>selected<{/if}>><{$mem.CateName}>(<{$mem.MemSort}>)<{$mem.MemName}></option>
                                 <{/foreach}>
                             </select>
 
@@ -186,7 +186,7 @@
 <{else}>
     <div class="jumbotron bg-light p-5 rounded-lg m-3">
         <h2><a href="<{$plugin.url}>"><{$plugin.title}></a><{$smarty.const._MD_TCW_CATE_NONE}></h2>
-        <{if $isMyWeb and $WebID}>
+        <{if $isMyWeb|default:false and $WebID|default:false}>
             <form action="cate.php" method="post" id="myForm" enctype="multipart/form-data" role="form" class="form-horizontal">
                 <div class="form-group row mb-3">
                     <label class="col-md-2 col-form-label text-sm-right text-sm-end control-label">

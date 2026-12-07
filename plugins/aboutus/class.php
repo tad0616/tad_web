@@ -570,8 +570,10 @@ class tad_web_aboutus
     public function show_stu($MemID = '0', $DefCateID = '')
     {
         global $xoopsDB, $TadUpFiles, $xoopsTpl, $isMyWeb, $web_all_config;
+        // 未指定學生時回到學生列表，避免顯示空白的學生資料頁
         if (empty($MemID)) {
-            return;
+            header("location: aboutus.php?WebID={$this->WebID}");
+            exit;
         }
 
         if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginMemID'])) {
@@ -1495,8 +1497,10 @@ class tad_web_aboutus
     public function show_parent($ParentID = '0', $DefCateID = '')
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $xoopsTpl, $isMyWeb, $MyWebs, $web_all_config;
+        // 未指定家長時回到學生列表，避免顯示空白的家長資料頁
         if (empty($ParentID)) {
-            return;
+            header("location: aboutus.php?WebID={$this->WebID}");
+            exit;
         }
 
         if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginParentID'])) {
@@ -1511,8 +1515,8 @@ class tad_web_aboutus
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
 
-        $mem                   = get_tad_web_mems($_SESSION['LoginParentMemID']);
-        $class_mem             = get_tad_web_link_mems($_SESSION['LoginParentMemID'], $DefCateID);
+        $mem                   = get_tad_web_mems($parent['MemID']);
+        $class_mem             = get_tad_web_link_mems($parent['MemID'], $DefCateID);
         $class_mem             = is_array($class_mem) ? $class_mem : [];
         $class_mem['AboutMem'] = nl2br(isset($class_mem['AboutMem']) ? (string) $class_mem['AboutMem'] : '');
 
@@ -1529,7 +1533,7 @@ class tad_web_aboutus
         $xoopsTpl->assign('pic', $pic);
         $xoopsTpl->assign('CateID', $DefCateID);
         $xoopsTpl->assign('ParentID', $ParentID);
-        $xoopsTpl->assign('MemID', $_SESSION['LoginParentMemID']);
+        $xoopsTpl->assign('MemID', $parent['MemID']);
         $xoopsTpl->assign('mem', $mem);
         $xoopsTpl->assign('parent', $parent);
         $xoopsTpl->assign('class_mem', $class_mem);
@@ -1544,7 +1548,7 @@ class tad_web_aboutus
             $stud_scores = $works->list_all('', null, 'return', null, 'list_mem_upload');
             // die(var_export($stud_scores));
             foreach ($stud_scores['main_data'] as $key => $work) {
-                $mem_upload_content = $works->get_mem_upload_content($work['WorksID'], $_SESSION['LoginParentMemID']);
+                $mem_upload_content = $works->get_mem_upload_content($work['WorksID'], $parent['MemID']);
 
                 $mem_upload_date = '';
 

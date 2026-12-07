@@ -54,8 +54,8 @@
         </label>
         <div class="col-md-4">
             <select name="defalut_theme" id="defalut_theme" class="form-control form-select">
-                <option value="for_tad_web_theme" <{if $defalut_theme=="for_tad_web_theme"}>selected<{/if}>>for_tad_web_theme</option>
-                <option value="for_tad_web_theme_2" <{if $defalut_theme=="for_tad_web_theme_2"}>selected<{/if}>>for_tad_web_theme_2</option>
+                <option value="for_tad_web_theme" <{if $defalut_theme|default:''=="for_tad_web_theme"}>selected<{/if}>>for_tad_web_theme</option>
+                <option value="for_tad_web_theme_2" <{if $defalut_theme|default:''=="for_tad_web_theme_2"}>selected<{/if}>>for_tad_web_theme_2</option>
             </select>
         </div>
 
@@ -65,13 +65,13 @@
         <div class="col-md-4">
             <div class="form-check form-check-inline radio-inline">
                 <label class="form-check-label" for="use_simple_menu_1">
-                    <input class="form-check-input" id="use_simple_menu_1" type="radio" name="use_simple_menu" value="1" <{if $use_simple_menu=='1'}>checked<{/if}>>
+                    <input class="form-check-input" id="use_simple_menu_1" type="radio" name="use_simple_menu" value="1" <{if $use_simple_menu|default:''=='1'}>checked<{/if}>>
                     <{$smarty.const._YES}>
                 </label>
             </div>
             <div class="form-check form-check-inline radio-inline">
                 <label class="form-check-label" for="use_simple_menu_0">
-                    <input class="form-check-input" id="use_simple_menu_0" type="radio" name="use_simple_menu" value="0" <{if $use_simple_menu!='1'}>checked<{/if}>>
+                    <input class="form-check-input" id="use_simple_menu_0" type="radio" name="use_simple_menu" value="0" <{if $use_simple_menu|default:''!='1'}>checked<{/if}>>
                     <{$smarty.const._NO}>
                 </label>
             </div>
@@ -106,7 +106,7 @@
     </div>
 
     <{if $login_method|default:false}>
-        <{if $login_config==''}>
+        <{if $login_config|default:''==''}>
             <{assign var="login_config" value=$login_defval|default:''}>
         <{/if}>
         <h3><{$smarty.const._MD_TCW_WEB_OPENID_SETUP}></h3>

@@ -1,4 +1,4 @@
-<{if $WebID=="" and $data}>
+<{if $WebID|default:""=="" and $data|default:false}>
     <{if $tad_web_cate|default:false}>
         <script type="text/javascript" src="<{$xoops_url}>/modules/tadtools/jqueryCookie/jquery.cookie.js"></script>
 

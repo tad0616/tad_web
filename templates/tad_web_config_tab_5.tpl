@@ -41,13 +41,13 @@
         </label>
         <div class="col-md-4">
             <select name="bg_postiton" id="bg_postiton" class="form-control form-select">
-                <option value="left top" <{if $bg_postiton=="left top"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_LT}></option>
-                <option value="right top" <{if $bg_postiton=="right top"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_RT}></option>
-                <option value="left bottom" <{if $bg_postiton=="left bottom"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_LB}></option>
-                <option value="right bottom" <{if $bg_postiton=="right bottom"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_RB}></option>
-                <option value="center center" <{if $bg_postiton=="center center"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_CC}></option>
-                <option value="center top" <{if $bg_postiton=="center top"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_CT}></option>
-                <option value="center bottom" <{if $bg_postiton=="center bottom"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_CB}></option>
+                <option value="left top" <{if $bg_postiton|default:''=="left top"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_LT}></option>
+                <option value="right top" <{if $bg_postiton|default:''=="right top"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_RT}></option>
+                <option value="left bottom" <{if $bg_postiton|default:''=="left bottom"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_LB}></option>
+                <option value="right bottom" <{if $bg_postiton|default:''=="right bottom"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_RB}></option>
+                <option value="center center" <{if $bg_postiton|default:''=="center center"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_CC}></option>
+                <option value="center top" <{if $bg_postiton|default:''=="center top"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_CT}></option>
+                <option value="center bottom" <{if $bg_postiton|default:''=="center bottom"}>selected<{/if}>><{$smarty.const._MD_TCW_BG_POSITION_CB}></option>
             </select>
         </div>
 
@@ -69,7 +69,7 @@
         <label style="width: 80px; height: 80px; background: <{$bg_color|default:''}>; border: 1px solid gray; background-size: contain;" id="none" class="bg_thumb">
         </label>
 
-        <label class="del_img_box" style="font-size: 0.65rem; width:100%; overflow: hidden; line-height: 1rem;height: 1rem; white-space: nowrap;" id="del_img<{$bg.files_sn}>">
+        <label class="del_img_box" style="font-size: 0.65rem; width:100%; overflow: hidden; line-height: 1rem;height: 1rem; white-space: nowrap;" id="del_img">
             <{$smarty.const._MD_TCW_CONFIG_NONE_BG}>
         </label>
     </div>
