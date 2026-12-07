@@ -147,6 +147,7 @@ switch ($op) {
 
     //更新照片
     case 'update_photo':
+        chk_self_web($WebID);
         $TadUpFiles->set_col('WebOwner', $WebID, 1);
         $TadUpFiles->del_files();
         $TadUpFiles->upload_file('upfile', 480, 120, null, null, true);
@@ -186,7 +187,13 @@ switch ($op) {
     //寄發通知信
     case 'send_signup_mail':
         $tad_web_aboutus->send_signup_mail($ParentID, $chk_code);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&op=show_parents_signup&ParentID={$ParentID}&chk_code={$chk_code}");
+        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&op=show_parents_signup&ParentID={$ParentID}");
+        exit;
+
+    //重寄啟用信（寄至原登記信箱，不在網址中暴露驗證碼）
+    case 'resend_signup_mail':
+        $tad_web_aboutus->resend_signup_mail($ParentID);
+        redirect_header("{$_SERVER['PHP_SELF']}?WebID={$WebID}", 3, _MD_TCW_ABOUTUS_PARENT_ENABLE_MAIL);
         exit;
 
     //家長登入

@@ -11,7 +11,19 @@ $ScheduleID             = Request::getInt('ScheduleID');
 $tag                    = Request::getString('tag');
 $Subject                = Request::getString('Subject');
 
-list($SDWeek, $SDSort) = explode('-', $tag);
+chk_ajax_web_owner($WebID);
+
+// 課表必須屬於此網站
+$sql    = 'SELECT `ScheduleID` FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` WHERE `ScheduleID`=? AND `WebID`=?';
+$result = Utility::query($sql, 'ii', [$ScheduleID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+if (!$xoopsDB->fetchRow($result)) {
+    http_response_code(403);
+    exit;
+}
+
+list($SDWeek, $SDSort) = array_pad(explode('-', $tag), 2, 0);
+$SDWeek                = (int) $SDWeek;
+$SDSort                = (int) $SDSort;
 
 if ('delete' === $op) {
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_schedule_data') . '` WHERE `ScheduleID`=? AND `SDWeek`=? AND `SDSort`=?';

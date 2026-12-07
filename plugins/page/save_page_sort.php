@@ -4,7 +4,10 @@ require_once dirname(dirname(dirname(dirname(__DIR__)))) . '/mainfile.php';
 require_once dirname(dirname(__DIR__)) . '/function.php';
 $sort = 1;
 // $msg  = "";
-foreach ($_POST['li'] as $PageID) {
+foreach ((array) $_POST['li'] as $PageID) {
+    if (!is_my_web_data('tad_web_page', 'PageID', $PageID)) {
+        continue;
+    }
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_page') . '` SET `PageSort`=? WHERE `PageID`=?';
     Utility::query($sql, 'ii', [$sort, $PageID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
     // $msg .= "$sql<br>";

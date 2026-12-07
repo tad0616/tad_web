@@ -329,6 +329,12 @@ class tad_web_schedule
     {
         global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['schedule'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['schedule']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['schedule'])) {
             $uid = $WebOwnerUid;
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
@@ -338,7 +344,7 @@ class tad_web_schedule
         $ScheduleDisplay = (string) $_POST['ScheduleDisplay'];
         $newCateName = (string) $_POST['newCateName'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
         $ScheduleTime = date('Y-m-d H:i:s');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -359,26 +365,28 @@ class tad_web_schedule
     public function update($ScheduleID = '')
     {
         global $xoopsDB;
+        if (isset($_SESSION['isAssistant']['schedule'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['schedule']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_schedule', 'ScheduleID', $ScheduleID, $this->WebID, 'schedule');
 
         $ScheduleName = (string) $_POST['ScheduleName'];
         $ScheduleDisplay = (string) $_POST['ScheduleDisplay'];
         $newCateName = (string) $_POST['newCateName'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
         $ScheduleTime = date('Y-m-d H:i:s');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'schedule', $CateID, 'ScheduleID', $ScheduleID)) {
-            $and_uid = onlyMine();
-        }
 
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_schedule') . '` SET `CateID` = ?, `ScheduleName` = ?, `ScheduleDisplay` = ?, `ScheduleTime` = ? WHERE `ScheduleID`=? ' . $and_uid;
-        Utility::query($sql, 'isssi', [$CateID, $ScheduleName, $ScheduleDisplay, $ScheduleTime, $ScheduleID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_schedule') . '` SET `CateID` = ?, `ScheduleName` = ?, `ScheduleDisplay` = ?, `ScheduleTime` = ? WHERE `ScheduleID`=? AND `WebID`=?';
+        Utility::query($sql, 'isssii', [$CateID, $ScheduleName, $ScheduleDisplay, $ScheduleTime, $ScheduleID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         if ('1' == $ScheduleDisplay) {
-            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_schedule') . '` SET `ScheduleDisplay` = ? WHERE `WebID`=? AND `ScheduleID`!=? ' . $and_uid;
+            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_schedule') . '` SET `ScheduleDisplay` = ? WHERE `WebID`=? AND `ScheduleID`!=?';
             Utility::query($sql, 'sii', ['0', $WebID, $ScheduleID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
 
@@ -390,17 +398,16 @@ class tad_web_schedule
     public function delete($ScheduleID = '')
     {
         global $xoopsDB;
-        $sql = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` WHERE `ScheduleID`=?';
-        $result = Utility::query($sql, 'i', [$ScheduleID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'schedule', $CateID, 'ScheduleID', $ScheduleID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['schedule'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['schedule']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` WHERE `ScheduleID`=? ' . $and_uid;
+        chk_edit_data('tad_web_schedule', 'ScheduleID', $ScheduleID, $this->WebID, 'schedule');
 
-        if (Utility::query($sql, 'i', [$ScheduleID], true, false, null, true)) {
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_schedule') . '` WHERE `ScheduleID`=? AND `WebID`=?';
+
+        if (Utility::query($sql, 'ii', [$ScheduleID, $this->WebID], true, false, null, true)) {
             $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_schedule_data') . '` WHERE `ScheduleID`=?';
             Utility::query($sql, 'i', [$ScheduleID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -568,7 +575,16 @@ class tad_web_schedule
     public function save_subject($ScheduleID)
     {
         global $xoopsDB;
-        $my_subject_file = XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/my_subject.json";
+        if (isset($_SESSION['isAssistant']['schedule'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['schedule']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        if (!empty($ScheduleID)) {
+            chk_edit_data('tad_web_schedule', 'ScheduleID', $ScheduleID, $this->WebID, 'schedule');
+        }
+
+        $my_subject_file =XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/my_subject.json";
         foreach ($_POST['old_Subject'] as $k => $old_Subject) {
             $schedule_subjects_arr[$k]['Subject'] = (string) $_POST['Subject'][$k];
             $schedule_subjects_arr[$k]['Teacher'] = (string) $_POST['Teacher'][$k];

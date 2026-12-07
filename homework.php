@@ -48,6 +48,7 @@ switch ($op) {
     //下載檔案
     case 'tufdl':
         $files_sn = isset($_GET['files_sn']) ? (int) $_GET['files_sn'] : '';
+        chk_file_download($WebID, $files_sn, 'tad_web_homework', 'HomeworkID');
         $TadUpFiles->add_file_counter($files_sn);
         exit;
 

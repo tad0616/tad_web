@@ -753,18 +753,17 @@ function getAllCateName($ColName = '', $WebID = '', $CateID = '')
 function onlyMine($uid_col = 'uid')
 {
     global $xoopsUser, $MyWebs, $WebID;
-    if (isset($_SESSION['tad_web_adm']) && $_SESSION['tad_web_adm']) {
-        return;
-    } elseif (in_array($WebID, $MyWebs)) {
-        return;
-    } elseif (isset($_SESSION['LoginWebID']) && $WebID == $_SESSION['LoginWebID']) {
-        return;
+    if (!empty($_SESSION['tad_web_adm'])) {
+        return '';
+    } elseif (is_array($MyWebs) && in_array($WebID, $MyWebs)) {
+        return '';
     } elseif (!is_object($xoopsUser)) {
-        return;
+        // 未登入或以學生／家長身分登入者，只能透過 isMyAssistantPost() 修改自己發布的內容
+        return 'AND 1=0';
     }
-    $uid = $xoopsUser->uid();
+    $uid = (int) $xoopsUser->uid();
 
-    return "AND `{$uid_col}`='$uid'";
+    return "AND `{$uid_col}`='{$uid}'";
 }
 
 //以流水號取得某筆tad_web資料
@@ -1864,6 +1863,13 @@ function set_assistant($WebID, $CateID = '', $MemID = '', $plugin = '')
         return;
     }
 
+    // 分類與學生都必須屬於此網站
+    $sql    = 'SELECT a.`CateID` FROM `' . $xoopsDB->prefix('tad_web_cate') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON b.`WebID`=a.`WebID` WHERE a.`CateID`=? AND a.`WebID`=? AND b.`MemID`=? LIMIT 0,1';
+    $result = Utility::query($sql, 'iii', [(int) $CateID, (int) $WebID, (int) $MemID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    if (!is_my_web_id($WebID) || !$xoopsDB->fetchRow($result)) {
+        return;
+    }
+
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_cate_assistant') . '` (`CateID`, `AssistantType`, `AssistantID`, `plugin`) VALUES (?, ?, ?, ?)';
     Utility::query($sql, 'isis', [$CateID, 'MemID', $MemID, $plugin]) or Utility::web_error($sql, __FILE__, __LINE__);
 }
@@ -1944,13 +1950,9 @@ function isCanEdit($WebID = null, $plugin = '', $CateID = '', $ColName = '', $Co
         //     'MemNum' => '1',
         //     'CateID' => '1',
         // )
-        if (!empty($mem['MemID']) and $_SESSION['isAssistant'][$plugin] == $CateID) {
-            return true;
-        }
-
-        return false;
+        return isMyAssistantPost($WebID, $plugin, $CateID, $ColName, $ColSN);
     } elseif ($CateID and $plugin) {
-        if ($CateID == $_SESSION['isAssistant'][$plugin]) {
+        if (isset($_SESSION['isAssistant'][$plugin], $_SESSION['LoginWebID']) && $CateID == $_SESSION['isAssistant'][$plugin] && $WebID == $_SESSION['LoginWebID']) {
             return true;
         }
 
@@ -1964,16 +1966,151 @@ function chk_self_web($WebID, $other = null)
 {
     global $isMyWeb, $MyWebs;
 
-    if (!$isMyWeb and $MyWebs) {
-        redirect_header($_SERVER['PHP_SELF'] . "?op=WebID={$MyWebs[0]}&op=edit_form", 3, _MD_TCW_AUTO_TO_HOME);
-    } elseif (!$isMyWeb) {
-        if (null !== $other and !$other) {
-            redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
-        } elseif (empty($MyWebs) and null === $other) {
-            redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
-        } else {
-            return true;
-        }
-        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+    $WebID = (int) $WebID;
+    if ($isMyWeb) {
+        return true;
     }
+
+    if ($MyWebs) {
+        redirect_header('index.php?WebID=' . (int) $MyWebs[0], 3, _MD_TCW_AUTO_TO_HOME);
+    }
+
+    // 學生／家長小幫手：須有小幫手身分，且只能操作自己登入的網站
+    if (!empty($other) && isset($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === $WebID) {
+        return true;
+    }
+
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+}
+
+//以 WebID 判斷目前使用者是否為該網站管理者（不依賴全域 $isMyWeb，供 AJAX 端點使用）
+function is_my_web_id($WebID)
+{
+    global $MyWebs;
+    if (!empty($_SESSION['tad_web_adm'])) {
+        return true;
+    }
+    $WebID = (int) $WebID;
+    if (empty($WebID) || empty($MyWebs) || !is_array($MyWebs)) {
+        return false;
+    }
+    return in_array($WebID, array_map('intval', $MyWebs), true);
+}
+
+//以資料表與主鍵查出所屬網站，判斷目前使用者是否為該網站管理者
+function is_my_web_data($table, $ColName, $ColSN)
+{
+    global $xoopsDB;
+    $table   = preg_replace('/[^a-z0-9_]/', '', (string) $table);
+    $ColName = preg_replace('/[^A-Za-z0-9_]/', '', (string) $ColName);
+    $ColSN   = (int) $ColSN;
+    if (empty($table) || empty($ColName) || empty($ColSN)) {
+        return false;
+    }
+    $sql         = 'SELECT `WebID` FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
+    $result      = Utility::query($sql, 'i', [$ColSN]) or Utility::web_error($sql, __FILE__, __LINE__);
+    list($WebID) = $xoopsDB->fetchRow($result);
+    return is_my_web_id($WebID);
+}
+
+//附件下載前檢查：檔案須屬於此網站的某筆資料，且目前使用者具備該資料與分類的閱讀權限
+function chk_file_download($WebID, $files_sn, $table, $ColName)
+{
+    global $xoopsDB, $TadUpFiles;
+
+    $WebID   = (int) $WebID;
+    $table   = preg_replace('/[^a-z0-9_]/', '', (string) $table);
+    $ColName = preg_replace('/[^A-Za-z0-9_]/', '', (string) $ColName);
+    $ok      = false;
+
+    $file = $TadUpFiles->get_one_file((int) $files_sn);
+    if (!empty($file) && $file['col_name'] === $ColName && $table) {
+        $sql    = 'SELECT `WebID`, `CateID` FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
+        $result = Utility::query($sql, 'i', [(int) $file['col_sn']]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $row    = $xoopsDB->fetchArray($result);
+        // 下載連結可能未帶 WebID（TadUpFiles 預設以目前頁面網址組成），此時以資料所屬網站檢查權限
+        if (!empty($row) && empty($WebID)) {
+            $WebID = (int) $row['WebID'];
+        }
+        if (!empty($row) && (int) $row['WebID'] === $WebID) {
+            if (is_my_web_id($WebID)) {
+                // 網站管理者可下載自己網站的所有附件
+                $ok = true;
+            } else {
+                $power = new \XoopsModules\Tad_web\Power($WebID);
+                $ok    = $power->check_power('read', $ColName, $file['col_sn']) && $power->check_power('read', 'CateID', $row['CateID']);
+            }
+        }
+    }
+
+    if (!$ok) {
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOW_READ_POWER);
+    }
+}
+
+//AJAX 端點：非該網站管理者時回應 403 並結束
+function chk_ajax_web_owner($WebID)
+{
+    if (!is_my_web_id($WebID)) {
+        http_response_code(403);
+        exit;
+    }
+}
+
+//檢查目前的小幫手是否為某筆資料的發布者（且仍在該網站、該分類擔任小幫手）
+function isMyAssistantPost($WebID, $plugin = '', $CateID = '', $ColName = '', $ColSN = '')
+{
+    if (empty($plugin) || empty($CateID) || empty($ColName) || empty($ColSN)) {
+        return false;
+    }
+    if (!isset($_SESSION['LoginWebID'], $_SESSION['isAssistant'][$plugin], $_SESSION['AssistantType'][$CateID], $_SESSION['AssistantID'][$CateID])) {
+        return false;
+    }
+    if ((int) $_SESSION['LoginWebID'] !== (int) $WebID || (int) $_SESSION['isAssistant'][$plugin] !== (int) $CateID) {
+        return false;
+    }
+
+    $mem = is_assistant($WebID, $plugin, $CateID, $ColName, $ColSN);
+    if (empty($mem)) {
+        return false;
+    }
+
+    $AssistantType = $_SESSION['AssistantType'][$CateID];
+    if (!in_array($AssistantType, ['MemID', 'ParentID'], true) || empty($mem[$AssistantType])) {
+        return false;
+    }
+
+    return (int) $mem[$AssistantType] === (int) $_SESSION['AssistantID'][$CateID];
+}
+
+//修改、刪除前檢查：資料須屬於該網站，且目前使用者為網站管理者、發布者本人或發布該資料的小幫手；否則導回
+function chk_edit_data($table, $ColName, $ColSN, $WebID, $plugin = '')
+{
+    global $xoopsDB, $xoopsUser, $isMyWeb;
+
+    $table   = preg_replace('/[^a-z0-9_]/', '', (string) $table);
+    $ColName = preg_replace('/[^A-Za-z0-9_]/', '', (string) $ColName);
+    $ColSN   = (int) $ColSN;
+    $WebID   = (int) $WebID;
+
+    $data = [];
+    if ($table && $ColName && $ColSN && $WebID) {
+        $sql    = 'SELECT `CateID`, `uid` FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=? AND `WebID`=?";
+        $result = Utility::query($sql, 'ii', [$ColSN, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $data   = $xoopsDB->fetchArray($result);
+    }
+
+    if (empty($data)) {
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+    }
+
+    if (!empty($_SESSION['tad_web_adm']) || $isMyWeb) {
+        return $data;
+    } elseif (isMyAssistantPost($WebID, $plugin, $data['CateID'], $ColName, $ColSN)) {
+        return $data;
+    } elseif (is_object($xoopsUser) && (int) $data['uid'] === (int) $xoopsUser->uid()) {
+        return $data;
+    }
+
+    redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
 }

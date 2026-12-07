@@ -429,7 +429,7 @@ class tad_web_news
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
         $CateID      = (int) $_POST['CateID'];
-        $WebID       = (int) $_POST['WebID'];
+        $WebID       = (int) $this->WebID;
         $NewsEnable  = (int) $_POST['NewsEnable'];
 
         if (empty($toCal)) {
@@ -467,6 +467,7 @@ class tad_web_news
         } else {
             chk_self_web($this->WebID);
         }
+        chk_edit_data('tad_web_news', 'NewsID', $NewsID, $this->WebID, 'news');
 
         $NewsTitle   = (string) $_POST['NewsTitle'];
         $NewsUrl     = (string) $_POST['NewsUrl'];
@@ -477,7 +478,6 @@ class tad_web_news
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
         $CateID      = (int) $_POST['CateID'];
-        $WebID       = (int) $_POST['WebID'];
         $NewsEnable  = (int) $_POST['NewsEnable'];
 
         if (empty($toCal)) {
@@ -485,11 +485,6 @@ class tad_web_news
         }
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
-        }
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'news', $CateID, 'NewsID', $NewsID)) {
-            $and_uid = onlyMine();
         }
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_news') . '` SET
@@ -500,8 +495,8 @@ class tad_web_news
         `toCal` = ?,
         `NewsUrl` = ?,
         `NewsEnable` = ?
-        WHERE `NewsID` = ? ' . $and_uid;
-        Utility::query($sql, 'issssssi', [$CateID, $NewsTitle, $NewsContent, $NewsDate, $toCal, $NewsUrl, $NewsEnable, $NewsID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        WHERE `NewsID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'issssssii', [$CateID, $NewsTitle, $NewsContent, $NewsDate, $toCal, $NewsUrl, $NewsEnable, $NewsID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('NewsID', $NewsID);
         $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
@@ -523,15 +518,9 @@ class tad_web_news
         } else {
             chk_self_web($this->WebID);
         }
-        $sql          = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `NewsID`=?';
-        $result       = Utility::query($sql, 'i', [$NewsID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-        $and_uid      = '';
-        if (!is_assistant($this->WebID, 'news', $CateID, 'NewsID', $NewsID)) {
-            $and_uid = onlyMine();
-        }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `NewsID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$NewsID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_news', 'NewsID', $NewsID, $this->WebID, 'news');
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `NewsID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$NewsID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('NewsID', $NewsID);
         $TadUpFiles->del_files();

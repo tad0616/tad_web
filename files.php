@@ -43,6 +43,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
+        chk_file_download($WebID, $files_sn, 'tad_web_files', 'fsn');
         $TadUpFiles->add_file_counter($files_sn);
         exit;
 

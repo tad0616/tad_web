@@ -278,13 +278,19 @@ class tad_web_files
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['files'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['files']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['files'])) {
             $uid = $WebOwnerUid;
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
         $CateID           = (int) $_POST['CateID'];
-        $WebID            = (int) $_POST['WebID'];
+        $WebID            = (int) $this->WebID;
         $file_link        = (string) $_POST['file_link'];
         $file_description = (string) $_POST['file_description'];
         $newCateName      = (string) $_POST['newCateName'];
@@ -317,9 +323,15 @@ class tad_web_files
     public function update($fsn = '')
     {
         global $xoopsDB, $TadUpFiles;
+        if (isset($_SESSION['isAssistant']['files'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['files']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_files', 'fsn', $fsn, $this->WebID, 'files');
 
         $CateID           = (int) $_POST['CateID'];
-        $WebID            = (int) $_POST['WebID'];
+        $WebID            = (int) $this->WebID;
         $file_link        = (string) $_POST['file_link'];
         $file_description = (string) $_POST['file_description'];
         $newCateName      = (string) $_POST['newCateName'];
@@ -329,13 +341,8 @@ class tad_web_files
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'files', $CateID, 'fsn', $fsn)) {
-            $and_uid = onlyMine();
-        }
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_files') . '` SET `CateID` = ? , `file_date` = NOW() , `WebID` = ? , `file_link` = ? , `file_description` = ? WHERE `fsn`=? ' . $and_uid;
-        Utility::query($sql, 'iissi', [$CateID, $WebID, $file_link, $file_description, $fsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_files') . '` SET `CateID` = ? , `file_date` = NOW() , `WebID` = ? , `file_link` = ? , `file_description` = ? WHERE `fsn`=? AND `WebID`=?';
+        Utility::query($sql, 'iissii', [$CateID, $WebID, $file_link, $file_description, $fsn, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         if ('upload_file' === $file_method) {
             $TadUpFiles->set_col('fsn', $fsn);
@@ -353,21 +360,19 @@ class tad_web_files
     public function delete($fsn = '', $files_sn = '')
     {
         global $xoopsDB, $TadUpFiles;
-        $sql          = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_files') . '` WHERE `fsn`=?';
-        $result       = Utility::query($sql, 'i', [$fsn]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'files', $CateID, 'fsn', $fsn)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['files'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['files']);
+        } else {
+            chk_self_web($this->WebID);
         }
         if (empty($fsn) and !empty($files_sn)) {
             $file = $TadUpFiles->get_one_file($files_sn);
             $fsn  = $file['col_sn'];
         }
+        chk_edit_data('tad_web_files', 'fsn', $fsn, $this->WebID, 'files');
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_files') . '` WHERE `fsn`=? ' . $and_uid;
-        Utility::query($sql, 's', [$fsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_files') . '` WHERE `fsn`=? AND `WebID`=?';
+        Utility::query($sql, 'si', [$fsn, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('fsn', $fsn);
 

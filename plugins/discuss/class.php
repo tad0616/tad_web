@@ -456,17 +456,24 @@ class tad_web_discuss
     {
         global $xoopsDB, $xoopsUser, $WebID, $isMyWeb, $TadUpFiles;
 
-        if (empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID']) and !$isMyWeb and $_SESSION['tad_web_adm']) {
-            redirect_header('index.php', 3, _MD_TCW_LOGIN_TO_POST);
-        }
+        $this->chk_can_post();
 
         $DiscussTitle   = (string) $_POST['DiscussTitle'];
         $DiscussContent = (string) $_POST['DiscussContent'];
         $newCateName    = (string) $_POST['newCateName'];
         $tag_name       = (string) $_POST['tag_name'];
         $CateID         = (int) $_POST['CateID'];
-        $WebID          = (int) $_POST['WebID'];
+        $WebID          = (int) $this->WebID;
         $ReDiscussID    = (int) $_POST['ReDiscussID'];
+
+        // 回覆的主題必須屬於同一個網站
+        if (!empty($ReDiscussID)) {
+            $sql    = 'SELECT `DiscussID` FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? AND `WebID`=?';
+            $result = Utility::query($sql, 'ii', [$ReDiscussID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            if (!$xoopsDB->fetchRow($result)) {
+                redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+            }
+        }
 
         if ($isMyWeb) {
             $uid      = $xoopsUser->uid();
@@ -519,43 +526,21 @@ class tad_web_discuss
     {
         global $xoopsDB, $xoopsUser, $isMyWeb, $TadUpFiles;
 
-        if (empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID']) and !$isMyWeb and $_SESSION['tad_web_adm']) {
-            redirect_header('index.php', 3, _MD_TCW_LOGIN_TO_POST);
-        }
-
-        $and_uid = '';
-        if ($isMyWeb) {
-            $uid     = $xoopsUser->uid();
-            $MemID   = $ParentID   = 0;
-            $MemName = $xoopsUser->name();
-            $and_uid = ($_SESSION['tad_web_adm']) ? '' : "and `WebID`='{$this->WebID}'";
-        } elseif ($_SESSION['LoginMemID']) {
-            $uid     = $ParentID     = 0;
-            $MemID   = $_SESSION['LoginMemID'];
-            $MemName = $_SESSION['LoginMemName'];
-            $WebID   = $_SESSION['LoginWebID'];
-            $and_uid = "and `MemID`='{$MemID}'";
-        } elseif ($_SESSION['LoginParentID']) {
-            $uid      = $MemID      = 0;
-            $ParentID = $_SESSION['LoginParentID'];
-            $MemName  = $_SESSION['LoginParentName'];
-            $WebID    = $_SESSION['LoginWebID'];
-            $and_uid  = "and `ParentID`='{$ParentID}'";
-        }
+        $this->chk_can_post();
+        $this->chk_discuss_owner($DiscussID);
 
         $DiscussTitle   = (string) $_POST['DiscussTitle'];
         $DiscussContent = (string) $_POST['DiscussContent'];
         $newCateName    = (string) $_POST['newCateName'];
         $tag_name       = (string) $_POST['tag_name'];
         $CateID         = (int) $_POST['CateID'];
-        $WebID          = (int) $_POST['WebID'];
         $ReDiscussID    = (int) $_POST['ReDiscussID'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_discuss') . '` SET `CateID` = ?, `ReDiscussID` = ?, `DiscussTitle` = ?, `DiscussContent` = ?, `LastTime` = NOW() WHERE `DiscussID` = ? ' . $and_uid;
-        Utility::query($sql, 'iissi', [$CateID, $ReDiscussID, $DiscussTitle, $DiscussContent, $DiscussID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_discuss') . '` SET `CateID` = ?, `ReDiscussID` = ?, `DiscussTitle` = ?, `DiscussContent` = ?, `LastTime` = NOW() WHERE `DiscussID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'iissii', [$CateID, $ReDiscussID, $DiscussTitle, $DiscussContent, $DiscussID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('DiscussID', $DiscussID);
         $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
@@ -571,32 +556,71 @@ class tad_web_discuss
     {
         global $xoopsDB, $isMyWeb, $TadUpFiles;
 
-        if (empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID']) and !$isMyWeb and $_SESSION['tad_web_adm']) {
-            redirect_header('index.php', 3, _MD_TCW_LOGIN_TO_POST);
-        }
+        $this->chk_can_post();
+        $this->chk_discuss_owner($DiscussID);
 
+        // 網站管理者可刪除整串回覆；學生／家長只刪除自己發表的回覆
         $and_uid = '';
-        if ($isMyWeb) {
-            $and_uid = ($_SESSION['tad_web_adm']) ? '' : "AND `WebID`='{$this->WebID}'";
-        } elseif ($_SESSION['LoginMemID']) {
-            $and_uid = "AND `MemID`='{$_SESSION['LoginMemID']}'";
-        } elseif ($_SESSION['LoginParentID']) {
-            $and_uid = "AND `ParentID`='{$_SESSION['LoginParentID']}'";
-        } else {
-            return;
+        $params  = [$DiscussID, $this->WebID];
+        $types   = 'ii';
+        if (!$isMyWeb && empty($_SESSION['tad_web_adm'])) {
+            if (!empty($_SESSION['LoginMemID'])) {
+                $and_uid  = 'AND `MemID`=?';
+                $params[] = (int) $_SESSION['LoginMemID'];
+            } else {
+                $and_uid  = 'AND `ParentID`=?';
+                $params[] = (int) $_SESSION['LoginParentID'];
+            }
+            $types .= 'i';
         }
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$DiscussID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? AND `WebID`=? ' . $and_uid;
+        Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `ReDiscussID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$DiscussID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `ReDiscussID`=? AND `WebID`=? ' . $and_uid;
+        Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('DiscussID', $DiscussID);
         $TadUpFiles->del_files();
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('DiscussID', $DiscussID);
+    }
+
+    //檢查是否可以在此網站發表討論（網站管理者，或登入此網站的學生／家長）
+    private function chk_can_post()
+    {
+        global $isMyWeb;
+
+        if ($isMyWeb || !empty($_SESSION['tad_web_adm'])) {
+            return true;
+        }
+        if ((!empty($_SESSION['LoginMemID']) || !empty($_SESSION['LoginParentID'])) && isset($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === (int) $this->WebID) {
+            return true;
+        }
+        redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_LOGIN_TO_POST);
+    }
+
+    //檢查討論是否屬於此網站，且為網站管理者或本人發表
+    private function chk_discuss_owner($DiscussID)
+    {
+        global $xoopsDB, $isMyWeb;
+
+        $sql    = 'SELECT `MemID`, `ParentID` FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? AND `WebID`=?';
+        $result = Utility::query($sql, 'ii', [(int) $DiscussID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $data   = $xoopsDB->fetchArray($result);
+        if (empty($data)) {
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+
+        if ($isMyWeb || !empty($_SESSION['tad_web_adm'])) {
+            return true;
+        } elseif (!empty($_SESSION['LoginMemID']) && (int) $data['MemID'] === (int) $_SESSION['LoginMemID']) {
+            return true;
+        } elseif (!empty($_SESSION['LoginParentID']) && (int) $data['ParentID'] === (int) $_SESSION['LoginParentID']) {
+            return true;
+        }
+        redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
     }
 
     //刪除所有資料

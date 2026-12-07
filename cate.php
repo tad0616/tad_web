@@ -137,6 +137,10 @@ function save_cate($WebID = '', $ColName = '', $act_arr = [], $table = '')
     }
 
     foreach ($act_arr as $CateID => $act) {
+        // 只能處理屬於此網站的分類
+        if (!$WebCate->is_my_cate($CateID)) {
+            continue;
+        }
         switch ($act) {
             case 'move':
                 $WebCate->move_tad_web_cate($CateID, $_POST['move2'][$CateID]);

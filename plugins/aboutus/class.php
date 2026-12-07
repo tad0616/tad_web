@@ -357,7 +357,8 @@ class tad_web_aboutus
     {
         global $xoopsDB, $TadUpFiles;
 
-        $and_year    = empty($year) ? '' : "{$year} ";
+        chk_self_web($this->WebID);
+        $and_year   = empty($year) ? '' : "{$year} ";
         $newCateName = $and_year . $newCateName;
         $CateID      = $this->WebCate->save_tad_web_cate('', $newCateName);
         $TadUpFiles->set_col('ClassPic', $CateID, 1);
@@ -368,7 +369,7 @@ class tad_web_aboutus
             $this->update_web_title($newCateName);
         }
 
-        if (!empty($_POST['form_CateID'])) {
+        if (!empty($_POST['form_CateID']) && $this->WebCate->is_my_cate((int) $_POST['form_CateID'])) {
             $form_CateID = (int) $_POST['form_CateID'];
             $sql         = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `CateID` =? ORDER BY `MemNum`';
             $result      = Utility::query($sql, 'i', [$form_CateID]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -386,6 +387,7 @@ class tad_web_aboutus
     {
         global $TadUpFiles;
 
+        $this->chk_my_cate($CateID);
         $and_year    = empty($year) ? '' : "{$year} ";
         $newCateName = $and_year . $newCateName;
         $TadUpFiles->set_col('ClassPic', $CateID, 1);
@@ -402,6 +404,7 @@ class tad_web_aboutus
     //更新班級
     public function change_class($CateID = '', $enable = 0)
     {
+        $this->chk_my_cate($CateID);
         $this->WebCate->update_tad_web_cate($CateID, '', $enable);
     }
 
@@ -410,6 +413,7 @@ class tad_web_aboutus
     {
         global $TadUpFiles;
 
+        $this->chk_my_cate($CateID);
         //刪除學生連結
         $this->delete('', $CateID);
 
@@ -566,6 +570,10 @@ class tad_web_aboutus
         } elseif (!empty($_SESSION['LoginMemID']) and $MemID != $_SESSION['LoginMemID']) {
             redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&MemID={$_SESSION['LoginMemID']}&op=show_stu", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
         }
+        // 學生必須屬於此網站，避免跨站讀取個資
+        if (!$this->is_my_mem($MemID)) {
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
 
         $mem                   = get_tad_web_mems($MemID);
         $class_mem             = get_tad_web_link_mems($MemID, $DefCateID);
@@ -657,11 +665,10 @@ class tad_web_aboutus
     public function edit_stu($MemID = '0', $DefCateID = '')
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $xoopsTpl, $isMyWeb, $MyWebs;
-        if (!empty($_SESSION['LoginMemID']) and $MemID == $_SESSION['LoginMemID']) {
-        } elseif (!$isMyWeb and $MyWebs) {
-            redirect_header($_SERVER['PHP_SELF'] . "?op=WebID={$MyWebs[0]}&op=edit_form", 3, _MD_TCW_AUTO_TO_HOME);
-        } elseif (!$isMyWeb) {
-            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+        if (!empty($MemID)) {
+            $this->chk_self_mem($MemID);
+        } else {
+            chk_self_web($this->WebID);
         }
 
         // $ys = get_seme();
@@ -834,6 +841,7 @@ class tad_web_aboutus
         $MemNum        = (int) $_POST['MemNum'];
 
         $CateID = (int) $_POST['CateID'];
+        $this->chk_my_cate($CateID);
 
         $MemSort = $this->max_sort($CateID);
 
@@ -860,12 +868,7 @@ class tad_web_aboutus
     {
         global $xoopsDB, $TadUpFiles, $isMyWeb, $MyWebs;
 
-        if (!empty($_SESSION['LoginMemID']) and $MemID == $_SESSION['LoginMemID']) {
-        } elseif (!$isMyWeb and $MyWebs) {
-            redirect_header($_SERVER['PHP_SELF'] . "?op=WebID={$MyWebs[0]}&op=edit_form", 3, _MD_TCW_AUTO_TO_HOME);
-        } elseif (!$isMyWeb) {
-            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
-        }
+        $this->chk_self_mem($MemID);
 
         $MemExpertises = (string) $_POST['MemExpertises'];
         $AboutMem      = (string) $_POST['AboutMem'];
@@ -897,8 +900,8 @@ class tad_web_aboutus
         `MemSort` = ?,
         `MemClassOrgan` = ?,
         `AboutMem` = ?
-        WHERE `MemID` = ?';
-        Utility::query($sql, 'iissi', [$MemNum, $MemSort, $MemClassOrgan, $AboutMem, $MemID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        WHERE `MemID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'iissii', [$MemNum, $MemSort, $MemClassOrgan, $AboutMem, $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);
@@ -906,7 +909,38 @@ class tad_web_aboutus
         $TadUpFiles->upload_file('upfile', 180, null, null, null, true);
         check_quota($this->WebID);
 
-        return $uid;
+        return $MemID;
+    }
+
+    //檢查分類是否屬於此網站，且目前使用者為網站管理者
+    private function chk_my_cate($CateID)
+    {
+        chk_self_web($this->WebID);
+        if (!$this->WebCate->is_my_cate($CateID)) {
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+    }
+
+    //檢查學生是否屬於此網站
+    private function is_my_mem($MemID)
+    {
+        global $xoopsDB;
+        $sql    = 'SELECT `MemID` FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `MemID` = ? AND `WebID` = ?';
+        $result = Utility::query($sql, 'ii', [(int) $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        return (bool) $xoopsDB->fetchRow($result);
+    }
+
+    //檢查目前使用者可否編輯某學生資料（網站管理者，或登入此網站的學生本人）
+    private function chk_self_mem($MemID)
+    {
+        if (!empty($_SESSION['LoginMemID']) && (int) $MemID === (int) $_SESSION['LoginMemID'] && isset($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === (int) $this->WebID) {
+            return true;
+        }
+        chk_self_web($this->WebID);
+        if (!$this->is_my_mem($MemID)) {
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+        return true;
     }
 
     //刪除tad_web_mems某筆資料資料
@@ -916,24 +950,19 @@ class tad_web_aboutus
 
         chk_self_web($this->WebID);
 
-        $whereCateID = $whereMemID = '';
         if (!empty($CateID) && is_numeric($CateID)) {
-            $whereCateID = "`CateID` = ?";
+            $this->chk_my_cate($CateID);
+            $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `CateID` = ? AND `WebID` = ?';
+            Utility::query($sql, 'ii', [(int) $CateID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         } elseif (!empty($MemID)) {
-            $whereMemID = "`MemID` = ?";
+            if (!$this->is_my_mem($MemID)) {
+                redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+            }
+            $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `MemID` = ? AND `WebID` = ?';
+            Utility::query($sql, 'ii', [(int) $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        } else {
+            return;
         }
-
-        $sql = "DELETE FROM `" . $xoopsDB->prefix('tad_web_link_mems') . "` WHERE {$whereCateID} {$whereMemID}";
-
-        $params = [];
-        if (!empty($CateID) && is_numeric($CateID)) {
-            $params[] = $CateID;
-        }
-        if (!empty($MemID)) {
-            $params[] = $MemID;
-        }
-
-        Utility::query($sql, str_repeat('i', count($params)), $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);
@@ -1008,6 +1037,7 @@ class tad_web_aboutus
     {
         global $xoopsTpl;
 
+        $this->chk_my_cate($CateID);
         if (empty($file) or empty($file)) {
             return;
         }
@@ -1083,6 +1113,7 @@ class tad_web_aboutus
     {
         global $xoopsDB;
 
+        $this->chk_my_cate($CateID);
         $i = 0;
         $j = 6;
 
@@ -1115,11 +1146,12 @@ class tad_web_aboutus
     {
         global $xoopsDB;
 
+        $this->chk_my_cate($CateID);
         $i = 0;
         $j = 6;
 
-        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `CateID`=? ORDER BY `MemNum`';
-        $result = Utility::query($sql, 'i', [$CateID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `CateID`=? AND `WebID`=? ORDER BY `MemNum`';
+        $result = Utility::query($sql, 'ii', [$CateID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
             $top  = 80 + $i * 90;
             $left = 65 + ($j % 6) * 90;
@@ -1138,11 +1170,12 @@ class tad_web_aboutus
     {
         global $xoopsDB;
 
+        chk_self_web($this->WebID);
         $top  = (int) $_POST['top'];
         $left = (int) $_POST['left'];
 
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_link_mems') . '` SET `top` = ?, `left` = ? WHERE `MemID` = ?';
-        Utility::query($sql, 'iii', [$top, $left, $MemID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_link_mems') . '` SET `top` = ?, `left` = ? WHERE `MemID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'iiii', [$top, $left, $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         return $MemID;
     }
@@ -1313,7 +1346,9 @@ class tad_web_aboutus
         // die('ParentID:' . $ParentID . ',code:' . $code);
         $this->send_signup_mail($ParentID, $code);
 
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$this->WebID}&op=show_parents_signup&ParentID={$ParentID}&chk_code={$code}");
+        // 驗證碼只寄到信箱，不放在網址；提示頁改由 session 辨識剛註冊的帳號
+        $_SESSION['tad_web_signup_parent'][$ParentID] = $code;
+        header("location: {$_SERVER['PHP_SELF']}?WebID={$this->WebID}&op=show_parents_signup&ParentID={$ParentID}");
         exit;
     }
 
@@ -1338,17 +1373,38 @@ class tad_web_aboutus
         return $parent['code'];
     }
 
+    //重寄啟用信：僅限此網站學生、尚未啟用的家長帳號
+    public function resend_signup_mail($ParentID = '')
+    {
+        global $xoopsDB;
+        $sql    = 'SELECT a.`code` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`ParentID`=? AND a.`ParentEnable`=? AND b.`WebID`=? LIMIT 0,1';
+        $result = Utility::query($sql, 'isi', [(int) $ParentID, '0', $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $row    = $xoopsDB->fetchRow($result);
+        if (!$row) {
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+        $this->send_signup_mail((int) $ParentID, $row[0]);
+    }
+
     public function show_parents_signup($ParentID = '', $code = '')
     {
         global $xoopsTpl;
+        if (empty($code) && isset($_SESSION['tad_web_signup_parent'][(int) $ParentID])) {
+            $code = $_SESSION['tad_web_signup_parent'][(int) $ParentID];
+        }
+        if (empty($code)) {
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
         $parent = get_tad_web_parent($ParentID, $code);
         if (empty($parent['ParentID'])) {
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
         }
+        // 不把驗證碼指派到樣板
+        unset($parent['code']);
         $mem = get_tad_web_mems($parent['MemID']);
         $xoopsTpl->assign('parent', $parent);
         $today        = date('Y-m-d H:i:s');
-        $mail_content = sprintf(_MD_TCW_ABOUTUS_PARENT_ENABLE_MAIL_CONTENT, $mem['MemName'], $parent['Reationship'], $today, $parent['ParentEmail'], XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$this->WebID}&op=send_signup_mail&ParentID={$ParentID}&chk_code={$code}");
+        $mail_content = sprintf(_MD_TCW_ABOUTUS_PARENT_ENABLE_MAIL_CONTENT, $mem['MemName'], $parent['Reationship'], $today, $parent['ParentEmail'], XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$this->WebID}&op=resend_signup_mail&ParentID=" . (int) $ParentID);
         $xoopsTpl->assign('mail_content', $mail_content);
     }
 
@@ -1441,8 +1497,13 @@ class tad_web_aboutus
             redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&ParentID={$_SESSION['LoginParentID']}&op=show_parent", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
         }
 
+        $parent = get_tad_web_parent($ParentID);
+        // 家長對應的學生必須屬於此網站，避免跨站讀取家長資料
+        if (empty($parent['MemID']) || !$this->is_my_mem($parent['MemID'])) {
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+
         $mem                   = get_tad_web_mems($_SESSION['LoginParentMemID']);
-        $parent                = get_tad_web_parent($ParentID);
         $class_mem             = get_tad_web_link_mems($_SESSION['LoginParentMemID'], $DefCateID);
         $class_mem['AboutMem'] = nl2br($class_mem['AboutMem']);
 

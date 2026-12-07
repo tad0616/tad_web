@@ -302,10 +302,29 @@ class WebCate
         return $CateID;
     }
 
+    //檢查分類是否屬於目前網站（未指定網站時僅限模組管理員）
+    public function is_my_cate($CateID = '')
+    {
+        global $xoopsDB;
+        $CateID = (int) $CateID;
+        if (empty($CateID)) {
+            return false;
+        }
+        if (empty($this->WebID)) {
+            return !empty($_SESSION['tad_web_adm']);
+        }
+        $sql    = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE `CateID` = ? AND `WebID` = ?';
+        $result = Utility::query($sql, 'ii', [$CateID, (int) $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        return (bool) $xoopsDB->fetchRow($result);
+    }
+
     //更新tad_web_cate某一筆資料
     public function update_tad_web_cate($CateID = '', $newCateName = '', $CateEnable = null)
     {
         global $xoopsDB;
+        if (!$this->is_my_cate($CateID)) {
+            return $CateID;
+        }
         $update = [];
         if ($newCateName != '') {
 
@@ -433,7 +452,11 @@ class WebCate
     public function move_tad_web_cate($CateID = '', $move2CateID = 0)
     {
         global $xoopsDB;
-        if (empty($CateID)) {
+        if (empty($CateID) || !$this->is_my_cate($CateID)) {
+            return;
+        }
+        // 目標分類也必須屬於同一個網站
+        if (!empty($move2CateID) && !$this->is_my_cate($move2CateID)) {
             return;
         }
         $table = $this->resolve_table();
@@ -448,7 +471,7 @@ class WebCate
     public function delete_tad_web_cate($CateID = '', $move2CateID = 0)
     {
         global $xoopsDB;
-        if (empty($CateID)) {
+        if (empty($CateID) || !$this->is_my_cate($CateID)) {
             return;
         }
         if (!empty($move2CateID)) {
@@ -471,7 +494,7 @@ class WebCate
     public function delete_tad_web_cate_data($CateID = '')
     {
         global $xoopsDB;
-        if (empty($CateID)) {
+        if (empty($CateID) || !$this->is_my_cate($CateID)) {
             return;
         }
         if (empty($this->table)) {
@@ -513,7 +536,7 @@ class WebCate
     public function enable_tad_web_cate($CateID = '', $enable = '1')
     {
         global $xoopsDB;
-        if (empty($CateID)) {
+        if (empty($CateID) || !$this->is_my_cate($CateID)) {
             return;
         }
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_cate') . '` SET `CateEnable`=? WHERE `CateID` = ?';

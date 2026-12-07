@@ -367,6 +367,12 @@ class tad_web_page
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['page'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['page']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['page'])) {
             $uid = $WebOwnerUid;
         } elseif (!empty($_POST['uid'])) {
             $uid = (int) $_POST['uid'];
@@ -378,7 +384,7 @@ class tad_web_page
         $PageContent = (string) $_POST['PageContent'];
         $PageContent = AccessibilityFixer::of($PageContent);
         $CateID      = (int) $_POST['CateID'];
-        $WebID       = (int) $_POST['WebID'];
+        $WebID       = (int) $this->WebID;
         $PageSort    = $this->max_sort($WebID, $CateID);
         $PageDate    = date('Y-m-d H:i:s');
         $PageCSS     = (string) $_POST['PageCSS'];
@@ -410,6 +416,12 @@ class tad_web_page
     public function update($PageID = '')
     {
         global $xoopsDB, $TadUpFiles;
+        if (isset($_SESSION['isAssistant']['page'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['page']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_page', 'PageID', $PageID, $this->WebID, 'page');
 
         $PageTitle   = (string) $_POST['PageTitle'];
         $PageContent = (string) $_POST['PageContent'];
@@ -423,19 +435,14 @@ class tad_web_page
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'page', $CateID, 'PageID', $PageID)) {
-            $and_uid = onlyMine();
-        }
-
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_page') . '` SET
         `CateID` = ? ,
         `PageTitle` = ? ,
         `PageContent` = ? ,
         `PageDate` = ? ,
         `PageCSS` = ?
-        WHERE `PageID` = ? ' . $and_uid;
-        Utility::query($sql, 'issssi', [$CateID, $PageTitle, $PageContent, $PageDate, $PageCSS, $PageID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        WHERE `PageID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'issssii', [$CateID, $PageTitle, $PageContent, $PageDate, $PageCSS, $PageID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('PageID', $PageID);
         $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
@@ -450,16 +457,15 @@ class tad_web_page
     public function delete($PageID = '')
     {
         global $xoopsDB, $TadUpFiles;
-        $sql          = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_page') . '` WHERE `PageID` =?';
-        $result       = Utility::query($sql, 'i', [$PageID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'page', $CateID, 'PageID', $PageID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['page'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['page']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_page') . '` WHERE `PageID` = ? ' . $and_uid;
-        Utility::query($sql, 'i', [$PageID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_page', 'PageID', $PageID, $this->WebID, 'page');
+
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_page') . '` WHERE `PageID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'ii', [$PageID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('PageID', $PageID);
         $TadUpFiles->del_files();

@@ -395,6 +395,12 @@ class tad_web_action
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['action'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['action']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['action'])) {
             $uid = $WebOwnerUid;
         } else {
             $uid = $xoopsUser->uid();
@@ -409,7 +415,7 @@ class tad_web_action
         $ActionCount = (int) $_POST['ActionCount'];
         $gphoto_link = (string) $_POST['gphoto_link'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -462,6 +468,12 @@ class tad_web_action
     public function update($ActionID = '')
     {
         global $xoopsDB, $TadUpFiles;
+        if (isset($_SESSION['isAssistant']['action'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['action']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_action', 'ActionID', $ActionID, $this->WebID, 'action');
 
         $ActionName = (string) $_POST['ActionName'];
         $ActionDesc = (string) $_POST['ActionDesc'];
@@ -472,18 +484,12 @@ class tad_web_action
         $newCateName = (string) $_POST['newCateName'];
         $read = (string) $_POST['read'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'action', $CateID, 'ActionID', $ActionID)) {
-            $and_uid = onlyMine();
-        }
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_action') . '` SET `CateID` = ?, `ActionName` = ?, `ActionDesc` = ?, `ActionDate` = ?, `ActionPlace` = ?, `gphoto_link` = ? WHERE `ActionID`=? ' . $and_uid;
-        Utility::query($sql, 'isssssi', [$CateID, $ActionName, $ActionDesc, $ActionDate, $ActionPlace, $gphoto_link, $ActionID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_action') . '` SET `CateID` = ?, `ActionName` = ?, `ActionDesc` = ?, `ActionDate` = ?, `ActionPlace` = ?, `gphoto_link` = ? WHERE `ActionID`=? AND `WebID`=?';
+        Utility::query($sql, 'isssssii', [$CateID, $ActionName, $ActionDesc, $ActionDate, $ActionPlace, $gphoto_link, $ActionID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);
@@ -502,16 +508,14 @@ class tad_web_action
     public function delete($ActionID = '')
     {
         global $xoopsDB, $TadUpFiles;
-        $sql = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `ActionID`=?';
-        $result = Utility::query($sql, 'i', [$ActionID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'action', $CateID, 'ActionID', $ActionID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['action'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['action']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `ActionID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$ActionID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_action', 'ActionID', $ActionID, $this->WebID, 'action');
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `ActionID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$ActionID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);
@@ -715,6 +719,7 @@ class tad_web_action
         if (empty($ActionID)) {
             redirect_header($_SERVER['PHP_SELF'], 3, "Missing ActionID");
         }
+        chk_edit_data('tad_web_action', 'ActionID', $ActionID, $this->WebID, 'action');
 
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_action_gphotos') . '` WHERE `ActionID` = ?';
         Utility::query($sql, 'i', [$ActionID]) or Utility::web_error($sql, __FILE__, __LINE__);

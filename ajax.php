@@ -12,6 +12,9 @@ $plugin = Request::getString('plugin');
 $WebID = Request::getInt('WebID');
 $default_class = Request::getInt('default_class');
 
+// 兩項功能皆用於網站管理者設定小幫手
+chk_ajax_web_owner($WebID);
+
 switch ($op) {
 
     case 'get_cate_options':
@@ -55,8 +58,8 @@ function get_cate_options($WebID = '', $plugin = '')
 function get_default_class_mems($WebID = '', $default_class = '')
 {
     global $xoopsDB;
-    $sql = 'SELECT a.`MemID`, a.`MemNum`, b.`MemName` FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`CateID` = ? ORDER BY a.`MemNum`';
-    $result = Utility::query($sql, 'i', [$default_class]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'SELECT a.`MemID`, a.`MemNum`, b.`MemName` FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`CateID` = ? AND a.`WebID` = ? ORDER BY a.`MemNum`';
+    $result = Utility::query($sql, 'ii', [$default_class, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $options = "<option value=''>" . _MD_TCW_CATE_SET_ASSISTANT . '</option>';
     while (list($MemID, $MemNum, $MemName) = $xoopsDB->fetchRow($result)) {

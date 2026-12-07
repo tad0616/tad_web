@@ -22,15 +22,18 @@ if ('get_reationship' === $op) {
     }
     die($option);
 } elseif ('chk_unable' === $op) {
-    $sql = 'SELECT `ParentID`, `Reationship`, `code` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` WHERE `MemID`=? AND `ParentEnable`=?';
-    $result = Utility::query($sql, 'is', [$MemID, '0']) or die('');
+    // 學生須屬於該網站；不輸出驗證碼，改由 resend_signup_mail 寄到原登記信箱
+    $sql = 'SELECT a.`ParentID`, a.`Reationship` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`MemID`=? AND a.`ParentEnable`=? AND b.`WebID`=? LIMIT 0,1';
+    $result = Utility::query($sql, 'isi', [$MemID, '0', $WebID]) or die('');
 
-    $option = '';
-    list($ParentID, $Reationship, $code) = $xoopsDB->fetchRow($result);
+    $row = $xoopsDB->fetchRow($result);
+    if (!$row) {
+        die('');
+    }
+    list($ParentID, $Reationship) = $row;
     $safeMemName = htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8');
     $safeRel     = htmlspecialchars((string) $Reationship, ENT_QUOTES, 'UTF-8');
-    $safeCode    = urlencode((string) $code);
-    die("<a href='" . XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$WebID}&op=send_signup_mail&ParentID=" . (int) $ParentID . "&chk_code={$safeCode}' class='btn btn-success'>" . _MD_TCW_ABOUTUS_RE_SENDMAIL_TO . $safeMemName . _MD_TCW_ABOUTUS_S . "{$safeRel}</a>");
+    die("<a href='" . XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$WebID}&op=resend_signup_mail&ParentID=" . (int) $ParentID . "' class='btn btn-success'>" . _MD_TCW_ABOUTUS_RE_SENDMAIL_TO . $safeMemName . _MD_TCW_ABOUTUS_S . "{$safeRel}</a>");
 } elseif ('get_parents' === $op) {
     if (empty($CateID)) {
         die(_MD_TCW_ABOUTUS_SELECT_CLASS);

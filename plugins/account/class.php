@@ -352,6 +352,12 @@ class tad_web_account
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['account'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['account']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['account'])) {
             $uid = $WebOwnerUid;
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
@@ -365,7 +371,7 @@ class tad_web_account
         $AccountMoney = (int) $_POST['AccountMoney'];
         $AccountCount = (int) $_POST['AccountCount'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
 
         if ('AccountIncome' === $AccountKind) {
             $AccountIncome = $AccountMoney;
@@ -402,6 +408,12 @@ class tad_web_account
     public function update($AccountID = '')
     {
         global $xoopsDB, $TadUpFiles;
+        if (isset($_SESSION['isAssistant']['account'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['account']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_account', 'AccountID', $AccountID, $this->WebID, 'account');
 
         $AccountTitle = (string) $_POST['AccountTitle'];
         $AccountDesc = (string) $_POST['AccountDesc'];
@@ -410,7 +422,6 @@ class tad_web_account
         $AccountDate = (string) $_POST['AccountDate'];
         $AccountMoney = (int) $_POST['AccountMoney'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
 
         if ('AccountIncome' === $AccountKind) {
             $AccountIncome = $AccountMoney;
@@ -424,13 +435,8 @@ class tad_web_account
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'account', $CateID, 'AccountID', $AccountID)) {
-            $and_uid = onlyMine();
-        }
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_account') . '` SET `CateID` = ?, `AccountTitle` = ?, `AccountDesc` = ?, `AccountDate` = ?, `AccountIncome` = ?, `AccountOutgoings` = ? WHERE `AccountID`=? ' . $and_uid;
-        Utility::query($sql, 'isssiii', [$CateID, $AccountTitle, $AccountDesc, $AccountDate, $AccountIncome, $AccountOutgoings, $AccountID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_account') . '` SET `CateID` = ?, `AccountTitle` = ?, `AccountDesc` = ?, `AccountDate` = ?, `AccountIncome` = ?, `AccountOutgoings` = ? WHERE `AccountID`=? AND `WebID`=?';
+        Utility::query($sql, 'isssiiii', [$CateID, $AccountTitle, $AccountDesc, $AccountDate, $AccountIncome, $AccountOutgoings, $AccountID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);
@@ -446,16 +452,14 @@ class tad_web_account
     public function delete($AccountID = '')
     {
         global $xoopsDB, $TadUpFiles;
-        $sql = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_account') . '` WHERE `AccountID` =?';
-        $result = Utility::query($sql, 'i', [$AccountID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'account', $CateID, 'AccountID', $AccountID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['account'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['account']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_account') . '` WHERE `AccountID` = ? ' . $and_uid;
-        Utility::query($sql, 'i', [$AccountID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_account', 'AccountID', $AccountID, $this->WebID, 'account');
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_account') . '` WHERE `AccountID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'ii', [$AccountID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);

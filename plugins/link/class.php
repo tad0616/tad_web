@@ -277,6 +277,12 @@ class tad_web_link
     {
         global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['link'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['link']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['link'])) {
             $uid = $WebOwnerUid;
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
@@ -290,7 +296,7 @@ class tad_web_link
         $LinkCounter = (int) $_POST['LinkCounter'];
         $LinkSort = (int) $_POST['LinkSort'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
 
         $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
 
@@ -311,6 +317,12 @@ class tad_web_link
     public function update($LinkID = '')
     {
         global $xoopsDB;
+        if (isset($_SESSION['isAssistant']['link'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['link']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_link', 'LinkID', $LinkID, $this->WebID, 'link');
 
         $LinkTitle = (string) $_POST['LinkTitle'];
         $LinkDesc = (string) $_POST['LinkDesc'];
@@ -318,16 +330,12 @@ class tad_web_link
         $newCateName = (string) $_POST['newCateName'];
         $tag_name = (string) $_POST['tag_name'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
 
         $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'link', $CateID, 'LinkID', $LinkID)) {
-            $and_uid = onlyMine();
-        }
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_link') . '` SET `CateID` = ?, `LinkTitle` = ?, `LinkDesc` = ?, `LinkUrl` = ?, `WebID` = ? WHERE `LinkID` = ? ' . $and_uid;
-        Utility::query($sql, 'isssii', [$CateID, $LinkTitle, $LinkDesc, $LinkUrl, $WebID, $LinkID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_link') . '` SET `CateID` = ?, `LinkTitle` = ?, `LinkDesc` = ?, `LinkUrl` = ?, `WebID` = ? WHERE `LinkID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'isssiii', [$CateID, $LinkTitle, $LinkDesc, $LinkUrl, $WebID, $LinkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         check_quota($this->WebID);
 
         //儲存標籤
@@ -339,18 +347,15 @@ class tad_web_link
     public function delete($LinkID = '')
     {
         global $xoopsDB;
-
-        $sql = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_link') . '` WHERE `LinkID` = ?';
-        $result = Utility::query($sql, 'i', [$LinkID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'link', $CateID, 'LinkID', $LinkID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['link'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['link']);
+        } else {
+            chk_self_web($this->WebID);
         }
+        chk_edit_data('tad_web_link', 'LinkID', $LinkID, $this->WebID, 'link');
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_link') . '` WHERE `LinkID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$LinkID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_link') . '` WHERE `LinkID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$LinkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         check_quota($this->WebID);
 
         $tag_name = (string) $_POST['tag_name'];

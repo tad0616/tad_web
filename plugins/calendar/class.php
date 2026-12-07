@@ -179,6 +179,7 @@ class tad_web_calendar
     public function insert()
     {
         global $xoopsDB, $xoopsUser;
+        chk_self_web($this->WebID);
         $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
 
         $CalendarName = (string) $_POST['CalendarName'];
@@ -188,7 +189,7 @@ class tad_web_calendar
         $newCateName = (string) $_POST['newCateName'];
         $CalendarCount = (int) $_POST['CalendarCount'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -207,6 +208,8 @@ class tad_web_calendar
     public function update($CalendarID = '')
     {
         global $xoopsDB;
+        chk_self_web($this->WebID);
+        chk_edit_data('tad_web_calendar', 'CalendarID', $CalendarID, $this->WebID, 'calendar');
 
         $CalendarName = (string) $_POST['CalendarName'];
         $CalendarType = (string) $_POST['CalendarType'];
@@ -218,10 +221,8 @@ class tad_web_calendar
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = onlyMine();
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_calendar') . '` SET `CalendarName` = ?, `CalendarType` = ?, `CalendarDesc` = ?, `CalendarDate` = ? WHERE `CalendarID` = ? ' . $and_uid;
-        Utility::query($sql, 'ssssi', [$CalendarName, $CalendarType, $CalendarDesc, $CalendarDate, $CalendarID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_calendar') . '` SET `CalendarName` = ?, `CalendarType` = ?, `CalendarDesc` = ?, `CalendarDate` = ? WHERE `CalendarID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'ssssii', [$CalendarName, $CalendarType, $CalendarDesc, $CalendarDate, $CalendarID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         check_quota($this->WebID);
         return $CalendarID;
@@ -231,9 +232,10 @@ class tad_web_calendar
     public function delete($CalendarID = '')
     {
         global $xoopsDB;
-        $and_uid = onlyMine();
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$CalendarID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_self_web($this->WebID);
+        chk_edit_data('tad_web_calendar', 'CalendarID', $CalendarID, $this->WebID, 'calendar');
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$CalendarID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         check_quota($this->WebID);
     }
 

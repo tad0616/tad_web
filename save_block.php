@@ -18,6 +18,8 @@ $order_arr    = Request::getArray('order_arr');
 $plugin       = Request::getString('plugin');
 $WebID        = Request::getInt('WebID');
 
+chk_ajax_web_owner($WebID);
+
 switch ($op) {
     case 'save_position':
         // 安裝共享區塊
@@ -45,8 +47,8 @@ switch ($op) {
             //取得最後新增資料的流水編號
             $newBlockID = $xoopsDB->getInsertId();
         } else {
-            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockPosition`=? WHERE `BlockID`=?';
-            Utility::query($sql, 'si', [$PositionName, $BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockPosition`=? WHERE `BlockID`=? AND `WebID`=?';
+            Utility::query($sql, 'sii', [$PositionName, $BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
 
         $sort         = 1;
@@ -59,8 +61,8 @@ switch ($op) {
             if ($BlockID == $shareBlockID) {
                 $BlockID = $copyBlockID;
             }
-            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockSort`=? WHERE `BlockID`=?';
-            Utility::query($sql, 'ii', [$sort, $BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockSort`=? WHERE `BlockID`=? AND `WebID`=?';
+            Utility::query($sql, 'iii', [$sort, (int) $BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
             $sort++;
         }
 
@@ -74,8 +76,8 @@ switch ($op) {
         $sort = 1;
         if ('share' !== $plugin) {
             foreach ($order_arr as $BlockID) {
-                $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockSort`=? WHERE `BlockID`=?';
-                Utility::query($sql, 'ii', [$sort, $BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+                $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockSort`=? WHERE `BlockID`=? AND `WebID`=?';
+                Utility::query($sql, 'iii', [$sort, (int) $BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
                 $sort++;
             }
@@ -83,14 +85,15 @@ switch ($op) {
         echo _MD_TCW_SAVED . ' (' . date('Y-m-d H:i:s') . ')';
         break;
     case 'save_enable':
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockEnable`=? WHERE `BlockID`=?';
-        Utility::query($sql, 'si', [$BlockEnable, $BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $BlockEnable = ('1' === $BlockEnable) ? '1' : '0';
+        $sql         = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `BlockEnable`=? WHERE `BlockID`=? AND `WebID`=?';
+        Utility::query($sql, 'sii', [$BlockEnable, $BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $text_color   = TadWebTools::get_web_config('block_pic_text_color', $WebID);
         $border_color = TadWebTools::get_web_config('block_pic_border_color', $WebID);
         $text_size    = TadWebTools::get_web_config('block_pic_text_size', $WebID);
         $font         = TadWebTools::get_web_config('block_pic_font', $WebID);
-        $sql          = 'SELECT `BlockTitle` FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID` = ?';
-        $result       = Utility::query($sql, 'i', [$BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql          = 'SELECT `BlockTitle` FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID` = ? AND `WebID` = ?';
+        $result       = Utility::query($sql, 'ii', [$BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         list($BlockTitle) = $xoopsDB->fetchRow($result);
         mkTitleImg($WebID, "block_{$BlockID}", $BlockTitle, $text_color, $border_color, $text_size, $font);

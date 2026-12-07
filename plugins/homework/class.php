@@ -454,13 +454,18 @@ class tad_web_homework
     public function insert()
     {
         global $xoopsDB, $TadUpFiles, $xoopsUser;
+        if (isset($_SESSION['isAssistant']['homework'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
+        } else {
+            chk_self_web($this->WebID);
+        }
 
         $HomeworkTitle    = (string) $_POST['HomeworkTitle'];
         $HomeworkContent  = AccessibilityFixer::of($_POST['HomeworkContent']);
         $toCal            = (string) $_POST['toCal'];
         $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
         $CateID           = (int) $_POST['CateID'];
-        $WebID            = (int) $_POST['WebID'];
+        $WebID            = (int) $this->WebID;
         $uid              = (int) $_POST['uid'];
         $HomeworkDate     = date('Y-m-d H:i:s');
 
@@ -538,6 +543,12 @@ class tad_web_homework
     public function update($HomeworkID = '')
     {
         global $xoopsDB, $TadUpFiles;
+        if (isset($_SESSION['isAssistant']['homework'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_homework', 'HomeworkID', $HomeworkID, $this->WebID, 'homework');
 
         $HomeworkTitle    = (string) $_POST['HomeworkTitle'];
         $HomeworkContent  = (string) $_POST['HomeworkContent'];
@@ -545,7 +556,7 @@ class tad_web_homework
         $toCal            = (string) $_POST['toCal'];
         $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
         $CateID           = (int) $_POST['CateID'];
-        $WebID            = (int) $_POST['WebID'];
+        $WebID            = (int) $this->WebID;
         $HomeworkDate     = date('Y-m-d H:i:s');
 
         $today_homework             = (string) $_POST['today_homework'];
@@ -583,13 +594,8 @@ class tad_web_homework
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'homework', $CateID, 'HomeworkID', $HomeworkID)) {
-            $and_uid = onlyMine();
-        }
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_homework') . '` SET `CateID` = ?, `HomeworkTitle` = ?, `HomeworkContent` = ?, `HomeworkDate` = ?, `toCal` = ?, `HomeworkPostDate` = ? WHERE `HomeworkID` = ? ' . $and_uid;
-        Utility::query($sql, 'isssssi', [$CateID, $HomeworkTitle, $HomeworkContent, $HomeworkDate, $toCal, $HomeworkPostDate, $HomeworkID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_homework') . '` SET `CateID` = ?, `HomeworkTitle` = ?, `HomeworkContent` = ?, `HomeworkDate` = ?, `toCal` = ?, `HomeworkPostDate` = ? WHERE `HomeworkID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'isssssii', [$CateID, $HomeworkTitle, $HomeworkContent, $HomeworkDate, $toCal, $HomeworkPostDate, $HomeworkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         if (!empty($today_homework_remove_html)) {
             $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_web_homework_content') . '` (`HomeworkID`, `HomeworkCol`, `Content`, `WebID`) VALUES (?, ?, ?, ?)';
@@ -635,20 +641,18 @@ class tad_web_homework
     public function delete($HomeworkID = '')
     {
         global $xoopsDB, $TadUpFiles;
-
-        $sql    = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_homework') . '` WHERE `HomeworkID`=?';
-        $result = Utility::query($sql, 'i', [$HomeworkID]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-        list($CateID) = $xoopsDB->fetchRow($result);
-        $and_uid      = '';
-        if (!is_assistant($this->WebID, 'homework', $CateID, 'HomeworkID', $HomeworkID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['homework'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_homework_content') . '` WHERE `HomeworkID` = ?';
-        Utility::query($sql, 'i', [$HomeworkID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_homework', 'HomeworkID', $HomeworkID, $this->WebID, 'homework');
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_homework') . '` WHERE `HomeworkID` = ? ' . $and_uid;
-        Utility::query($sql, 'i', [$HomeworkID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_homework_content') . '` WHERE `HomeworkID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'ii', [$HomeworkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_homework') . '` WHERE `HomeworkID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'ii', [$HomeworkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('HomeworkID', $HomeworkID);
         $TadUpFiles->del_files();

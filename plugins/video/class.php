@@ -322,6 +322,12 @@ class tad_web_video
     {
         global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['video'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['video']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+
+        if (isset($_SESSION['isAssistant']['video'])) {
             $uid = $WebOwnerUid;
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
@@ -333,7 +339,7 @@ class tad_web_video
         $newCateName = (string) $_POST['newCateName'];
         $tag_name = (string) $_POST['tag_name'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
+        $WebID = (int) $this->WebID;
 
         $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
         $VideoCount = (int) $_POST['VideoCount'];
@@ -372,6 +378,12 @@ class tad_web_video
     public function update($VideoID = '')
     {
         global $xoopsDB;
+        if (isset($_SESSION['isAssistant']['video'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['video']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_video', 'VideoID', $VideoID, $this->WebID, 'video');
 
         $VideoName = (string) $_POST['VideoName'];
         $VideoDesc = (string) $_POST['VideoDesc'];
@@ -379,7 +391,6 @@ class tad_web_video
         $newCateName = (string) $_POST['newCateName'];
         $tag_name = (string) $_POST['tag_name'];
         $CateID = (int) $_POST['CateID'];
-        $WebID = (int) $_POST['WebID'];
 
         $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
         $VideoCount = (int) $_POST['VideoCount'];
@@ -388,13 +399,8 @@ class tad_web_video
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'video', $CateID, 'VideoID', $VideoID)) {
-            $and_uid = onlyMine();
-        }
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_video') . '` SET `CateID` = ?, `VideoName` = ?, `VideoDesc` = ?, `VideoDate` = NOW(), `VideoPlace` = ? WHERE `VideoID` = ? ' . $and_uid;
-        Utility::query($sql, 'isssi', [$CateID, $VideoName, $VideoDesc, $VideoPlace, $VideoID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_video') . '` SET `CateID` = ?, `VideoName` = ?, `VideoDesc` = ?, `VideoDate` = NOW(), `VideoPlace` = ? WHERE `VideoID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'isssii', [$CateID, $VideoName, $VideoDesc, $VideoPlace, $VideoID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         check_quota($this->WebID);
         //儲存標籤
@@ -406,15 +412,15 @@ class tad_web_video
     public function delete($VideoID = '')
     {
         global $xoopsDB;
-        $sql = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `VideoID`=?';
-        $result = Utility::query($sql, 'i', [$VideoID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'video', $CateID, 'VideoID', $VideoID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['video'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['video']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `VideoID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$VideoID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_video', 'VideoID', $VideoID, $this->WebID, 'video');
+
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `VideoID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$VideoID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('VideoID', $VideoID);

@@ -30,7 +30,7 @@ common_template($WebID, $web_all_config);
 
 switch ($op) {
     case 'del_assistant':
-        del_assistant($CateID, $plugin);
+        del_assistant($WebID, $CateID, $plugin);
         header("location:{$_SERVER['PHP_SELF']}?WebID={$WebID}&plugin={$plugin}");
         exit;
 
@@ -96,14 +96,16 @@ function list_all_assistant($WebID = '', $plugin = '')
     $SweetAlert->render('delete_assistant_func', "assistant.php?WebID={$WebID}&op=del_assistant&plugin={$plugin}&CateID=", 'CateID');
 }
 
-function del_assistant($CateID = '', $plugin = '')
+function del_assistant($WebID = '', $CateID = '', $plugin = '')
 {
     global $xoopsDB, $isMyWeb;
 
+    $WebID = (int) $WebID;
     if (!$isMyWeb) {
-        redirect_header("{$_SERVER['PHP_SELF']}?WebID=$WebID", 3, _MD_TCW_NOT_OWNER);
+        redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
     }
 
-    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_cate_assistant') . '` WHERE `CateID`=? AND `plugin`=?';
-    Utility::query($sql, 'is', [$CateID, $plugin]) or Utility::web_error($sql, __FILE__, __LINE__);
+    // 只能刪除此網站分類的小幫手
+    $sql = 'DELETE a FROM `' . $xoopsDB->prefix('tad_web_cate_assistant') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS b ON a.`CateID`=b.`CateID` WHERE a.`CateID`=? AND a.`plugin`=? AND b.`WebID`=?';
+    Utility::query($sql, 'isi', [$CateID, $plugin, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 }

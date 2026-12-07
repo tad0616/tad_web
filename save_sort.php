@@ -6,8 +6,9 @@ $xoopsLogger->activated = false;
 require_once __DIR__ . '/function.php';
 $sort = 1;
 $WebID = empty($_GET['WebID']) ? '' : (int) $_GET['WebID'];
+chk_ajax_web_owner($WebID);
 $display_plugins = [];
-foreach ($_POST['tr'] as $dirname) {
+foreach ((array) $_POST['tr'] as $dirname) {
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_plugins') . '` SET `PluginSort`=? WHERE `PluginDirname`=? AND `WebID`=?';
     Utility::query($sql, 'isi', [$sort, $dirname, $WebID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
     $display_plugins[] = $dirname;

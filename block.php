@@ -114,9 +114,12 @@ function config_block($WebID, $BlockID, $plugin, $mode = 'config')
     $shareBlockID    = get_share_block_id($BlockID);
 
     if ($BlockID) {
-        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=?';
-        $result = Utility::query($sql, 'i', [$BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=? AND `WebID`=?';
+        $result = Utility::query($sql, 'ii', [$BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $block  = $xoopsDB->fetchArray($result);
+        if (empty($block)) {
+            redirect_header("block.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
 
         //若為分享區塊，找出目前有在使用的單位
         if (!empty($shareBlockID)) {
@@ -315,6 +318,9 @@ function save_block_config($WebID = '', $BlockID = '', $BlockName = '', $BlockTi
         }
     } else {
         //更新區塊
+        if (!is_web_block($BlockID, $WebID)) {
+            return;
+        }
 
         $sql = "UPDATE `" . $xoopsDB->prefix('tad_web_blocks') . "`
         SET `BlockConfig` = ?,
@@ -429,7 +435,7 @@ function block_setup($WebID = '')
 function delete_block($BlockID, $WebID)
 {
     global $xoopsDB, $MyWebs, $power;
-    if (!$_SESSION['tad_web_adm'] and !in_array($WebID, $MyWebs)) {
+    if (!is_my_web_id($WebID) || !is_web_block($BlockID, $WebID)) {
         return;
     }
     //若有分享區塊，先刪除之
@@ -439,8 +445,8 @@ function delete_block($BlockID, $WebID)
     }
 
     //刪除自己
-    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=?';
-    Utility::query($sql, 'i', [$BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=? AND `WebID`=?';
+    Utility::query($sql, 'ii', [$BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //刪除權限
     $power->delete_power('BlockID', $BlockID, 'read');
@@ -450,18 +456,27 @@ function delete_block($BlockID, $WebID)
 function delete_share_block($BlockID, $WebID)
 {
     global $xoopsDB, $MyWebs;
-    if (!$_SESSION['tad_web_adm'] and !in_array($WebID, $MyWebs)) {
+    if (!is_my_web_id($WebID) || !is_web_block($BlockID, $WebID)) {
         return;
     }
 
 //刪除自己
-    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=? AND `plugin`=?';
-    Utility::query($sql, 'is', [$BlockID, 'share']) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=? AND `plugin`=? AND `WebID`=?';
+    Utility::query($sql, 'isi', [$BlockID, 'share', $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
 //刪除別人的分享紀錄
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_blocks') . '` SET `ShareFrom`=? WHERE `ShareFrom`=? AND `plugin`=?';
     Utility::query($sql, 'iis', [0, $BlockID, 'custom']) or Utility::web_error($sql, __FILE__, __LINE__);
 
+}
+
+//檢查區塊是否屬於某網站
+function is_web_block($BlockID, $WebID)
+{
+    global $xoopsDB;
+    $sql    = 'SELECT `BlockID` FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=? AND `WebID`=?';
+    $result = Utility::query($sql, 'ii', [(int) $BlockID, (int) $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    return (bool) $xoopsDB->fetchRow($result);
 }
 
 //取得某區塊是否有分享的區塊ID
@@ -480,10 +495,13 @@ function get_share_block_id($BlockID)
 function copy_block($BlockID, $plugin, $WebID)
 {
     global $xoopsDB;
-    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=?';
-    $result = Utility::query($sql, 'i', [$BlockID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `BlockID`=? AND `WebID`=?';
+    $result = Utility::query($sql, 'ii', [$BlockID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $block = $xoopsDB->fetchArray($result);
+    if (empty($block)) {
+        redirect_header("block.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
+    }
 
     $block['BlockContent'] = AccessibilityFixer::of($block['BlockContent']);
 

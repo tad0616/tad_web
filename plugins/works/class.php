@@ -383,6 +383,11 @@ class tad_web_works
     public function insert()
     {
         global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        if (isset($_SESSION['isAssistant']['works'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
+        } else {
+            chk_self_web($this->WebID);
+        }
 
         if (isset($_SESSION['isAssistant']['works'])) {
             $uid = $WebOwnerUid;
@@ -397,7 +402,7 @@ class tad_web_works
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
         $CateID      = (int) $_POST['CateID'];
-        $WebID       = (int) $_POST['WebID'];
+        $WebID       = (int) $this->WebID;
         $WorksEnable = (int) $_POST['WorksEnable'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -426,6 +431,12 @@ class tad_web_works
     public function update($WorksID = '')
     {
         global $xoopsDB, $TadUpFiles;
+        if (isset($_SESSION['isAssistant']['works'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
+        } else {
+            chk_self_web($this->WebID);
+        }
+        chk_edit_data('tad_web_works', 'WorksID', $WorksID, $this->WebID, 'works');
 
         $WorkName    = (string) $_POST['WorkName'];
         $WorkDesc    = (string) $_POST['WorkDesc'];
@@ -434,18 +445,13 @@ class tad_web_works
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
         $CateID      = (int) $_POST['CateID'];
-        $WebID       = (int) $_POST['WebID'];
         $WorksEnable = (int) $_POST['WorksEnable'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
-        $and_uid = '';
-        if (!is_assistant($this->WebID, 'works', $CateID, 'WorksID', $WorksID)) {
-            $and_uid = onlyMine();
-        }
 
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_works') . '` SET `CateID` = ?, `WorkName` = ?, `WorkDesc` = ?, `WorksDate` = ?, `WorksKind` = ?, `WorksEnable` = ? WHERE `WorksID` = ? ' . $and_uid;
-        Utility::query($sql, 'isssssi', [$CateID, $WorkName, $WorkDesc, $WorksDate, $WorksKind, $WorksEnable, $WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_works') . '` SET `CateID` = ?, `WorkName` = ?, `WorkDesc` = ?, `WorksDate` = ?, `WorksKind` = ?, `WorksEnable` = ? WHERE `WorksID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'isssssii', [$CateID, $WorkName, $WorkDesc, $WorksDate, $WorksKind, $WorksEnable, $WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('WorksID', $WorksID);
         $TadUpFiles->upload_file('upfile', 1280, null, null, null, true);
@@ -461,6 +467,16 @@ class tad_web_works
     public function mem_upload($WorksID = '')
     {
         global $xoopsDB, $TadUpFiles;
+
+        // 僅限登入此網站的學生，且作品須屬於此網站
+        if (empty($_SESSION['LoginMemID']) || !isset($_SESSION['LoginWebID']) || (int) $_SESSION['LoginWebID'] !== (int) $this->WebID) {
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+        $sql    = 'SELECT `WorksID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=? AND `WebID`=?';
+        $result = Utility::query($sql, 'ii', [(int) $WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        if (!$xoopsDB->fetchRow($result)) {
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
 
         $WorkDesc = (string) $_POST['WorkDesc'];
 
@@ -499,18 +515,18 @@ class tad_web_works
     public function delete($WorksID = '')
     {
         global $xoopsDB, $TadUpFiles;
-        $sql          = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID` =?';
-        $result       = Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID) = $xoopsDB->fetchRow($result);
-        $and_uid      = '';
-        if (!is_assistant($this->WebID, 'works', $CateID, 'WorksID', $WorksID)) {
-            $and_uid = onlyMine();
+        if (isset($_SESSION['isAssistant']['works'])) {
+            chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
+        } else {
+            chk_self_web($this->WebID);
         }
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=? ' . $and_uid;
-        Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        chk_edit_data('tad_web_works', 'WorksID', $WorksID, $this->WebID, 'works');
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID`=?';
-        Utility::query($sql, 'i', [$WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID`=? AND `WebID`=?';
+        Utility::query($sql, 'ii', [$WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $TadUpFiles->set_col('WorksID', $WorksID);
         $TadUpFiles->del_files();
@@ -656,10 +672,13 @@ class tad_web_works
     public function save_score($WorksID = '', $WorkScoreArr = [], $WorkJudgmentArr = [])
     {
         global $xoopsDB;
+        chk_self_web($this->WebID);
+        chk_edit_data('tad_web_works', 'WorksID', $WorksID, $this->WebID, 'works');
+
         foreach ($WorkScoreArr as $MemID => $WorkScore) {
             $WorkJudgment = $WorkJudgmentArr[$MemID];
-            $sql          = 'UPDATE `' . $xoopsDB->prefix('tad_web_works_content') . '` SET `WorkScore` = ?, `WorkJudgment` = ? WHERE `WorksID` = ? AND `MemID` = ?';
-            Utility::query($sql, 'ssii', [$WorkScore, $WorkJudgment, $WorksID, $MemID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sql          = 'UPDATE `' . $xoopsDB->prefix('tad_web_works_content') . '` SET `WorkScore` = ?, `WorkJudgment` = ? WHERE `WorksID` = ? AND `MemID` = ? AND `WebID` = ?';
+            Utility::query($sql, 'ssiii', [$WorkScore, $WorkJudgment, $WorksID, $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
     }
 
