@@ -62,8 +62,8 @@
         <h3><a href="page.php?WebID=<{$WebID|default:''}>&CateID=0"><{$smarty.const._MD_TCW_PAGE_UNCATEGORY}></a></h3>
 
         <{if $list_pages_title=='1'}>
-            <div id="page_sort_save_msg<{$cate.CateID}>"></div>
-            <ul id="page_sort<{$cate.CateID}>" class="list-group">
+            <div id="page_sort_save_msg0"></div>
+            <ul id="page_sort0" class="list-group">
                 <{foreach from=$cate_data.0 item=page}>
                     <li id="li_<{$page.PageID}>" class="list-group-item">
                         <{if $isMyWeb|default:false}>

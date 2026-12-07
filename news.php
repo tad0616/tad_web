@@ -15,7 +15,7 @@ $CateID = Request::getInt('CateID');
 $fb_action_ids = Request::getInt('fb_action_ids');
 $comment_id = Request::getInt('comment_id');
 $fb_comment_id = Request::getString('fb_comment_id');
-$tag = Request::getInt('tag');
+$tag = Request::getString('tag');
 
 common_template($WebID, $web_all_config);
 

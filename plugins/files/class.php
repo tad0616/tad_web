@@ -107,6 +107,7 @@ class tad_web_files
         $main_data = $data = [];
 
         $i        = 0;
+        $fsn = '';
         $need_del = $no_need_del = [];
 
         $Webs = getAllWebInfo();

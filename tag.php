@@ -60,10 +60,8 @@ function search_tag($WebID = '', $tag = '')
             }
 
             $plugin_name = "tad_web_{$dirname}";
-            if (!class_exists($$plugin_name)) {
-                require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$dirname}/class.php";
-                $$plugin_name = new $plugin_name($WebID);
-            }
+            require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$dirname}/class.php";
+            $$plugin_name = new $plugin_name($WebID);
             $data_count[$dirname] = $$plugin_name->list_all('', 50, 'assign', $tag);
             $plugin_data_total += $$plugin_name->get_total();
             $show_arr[] = $dirname;

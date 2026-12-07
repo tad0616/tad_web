@@ -98,6 +98,7 @@ class tad_web_schedule
 
         $cate = $this->WebCate->get_tad_web_cate_arr(null, null, 'schedule');
 
+        $ScheduleID = '';
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
             //以下會產生這些變數： $ScheduleID , $ScheduleName , $ScheduleDisplay , $uid , $WebID , $ScheduleCount , $ScheduleTime
             foreach ($all as $k => $v) {

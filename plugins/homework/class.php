@@ -104,6 +104,7 @@ class tad_web_homework
         $main_data = [];
 
         $i = 0;
+        $HomeworkID = '';
 
         $Webs     = getAllWebInfo();
         $WebNames = getAllWebInfo('WebName');
@@ -186,7 +187,7 @@ class tad_web_homework
             // $data['yet_data'] = $yet_data;
             $data['total']     = $total;
             $data['now']       = $now;
-            $data['isCanEdit'] = isCanEdit($this->WebID, 'homework', $CateID, 'HomeworkID', $AccountID);
+            $data['isCanEdit'] = isCanEdit($this->WebID, 'homework', $CateID, 'HomeworkID', $HomeworkID);
 
             return $data;
         }

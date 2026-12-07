@@ -114,6 +114,7 @@ class tad_web_news
         $main_data = [];
 
         $i = 0;
+        $NewsID = '';
 
         $Webs = getAllWebInfo();
 

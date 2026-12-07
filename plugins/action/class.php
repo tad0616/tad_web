@@ -110,6 +110,7 @@ class tad_web_action
         $main_data = [];
 
         $i = 0;
+        $ActionID = '';
 
         $Webs = getAllWebInfo();
 

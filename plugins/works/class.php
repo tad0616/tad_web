@@ -121,6 +121,7 @@ class tad_web_works
         $main_data = [];
 
         $i = 0;
+        $WorksID = '';
 
         $Webs = getAllWebInfo();
 

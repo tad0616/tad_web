@@ -180,10 +180,22 @@ class Tags
     {
         global $xoopsDB;
         $tags_arr = [];
-        $and_col_name = empty($col_name) ? '' : "AND `col_name`='{$col_name}'";
-        $and_col_sn = empty($col_sn) ? '' : "AND `col_sn`='{$col_sn}'";
+        $types = 'i';
+        $params = [$this->WebID];
+        $and_col_name = '';
+        $and_col_sn = '';
+        if (!empty($col_name)) {
+            $and_col_name = 'AND `col_name`=?';
+            $types .= 's';
+            $params[] = (string) $col_name;
+        }
+        if (!empty($col_sn)) {
+            $and_col_sn = 'AND `col_sn`=?';
+            $types .= 'i';
+            $params[] = (int) $col_sn;
+        }
         $sql = 'SELECT `tag_name`, COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_tags') . '` WHERE `WebID` =? ' . $and_col_name . ' ' . $and_col_sn . ' GROUP BY `tag_name`';
-        $result = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($tag_name, $count) = $xoopsDB->fetchRow($result)) {
             $tags_arr[$tag_name] = $count;
         }
@@ -195,9 +207,16 @@ class Tags
     public function delete_tags($col_name = '', $col_sn = '', $tag_name = '')
     {
         global $xoopsDB;
-        $and_tag_name = empty($tag_name) ? '' : "AND `tag_name`='{$tag_name}'";
+        $types = 'isi';
+        $params = [$this->WebID, $col_name, $col_sn];
+        $and_tag_name = '';
+        if (!empty($tag_name)) {
+            $and_tag_name = ' AND `tag_name` = ?';
+            $types .= 's';
+            $params[] = (string) $tag_name;
+        }
 
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_tags') . '` WHERE `WebID` = ? AND `col_name` = ? AND `col_sn` = ?' . $and_tag_name;
-        Utility::query($sql, 'isi', [$this->WebID, $col_name, $col_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
     }
 }

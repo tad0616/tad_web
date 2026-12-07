@@ -106,6 +106,7 @@ class tad_web_page
         $main_data = $cate_data = $cate_size = [];
 
         $i = 0;
+        $PageID = '';
 
         $Webs = getAllWebInfo();
 

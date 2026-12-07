@@ -107,6 +107,7 @@ class tad_web_account
         $main_data = [];
 
         $i = 0;
+        $AccountID = '';
 
         $Webs = getAllWebInfo();
 
