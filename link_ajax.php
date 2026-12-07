@@ -22,6 +22,12 @@ if ($targetUrl !== '' && isSafePublicUrl($targetUrl)) {
 
 function isSafePublicUrl($url)
 {
+    return false !== resolveSafePublicIp($url);
+}
+
+// 驗證網址並回傳一個已確認為公網的 IP；不安全時回傳 false
+function resolveSafePublicIp($url)
+{
     if (!is_string($url) || $url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
         return false;
     }
@@ -61,7 +67,7 @@ function isSafePublicUrl($url)
             return false;
         }
     }
-    return true;
+    return $ips[0];
 }
 
 function getUrlData($url)
@@ -101,9 +107,22 @@ function getUrlData($url)
 
 function getUrlContents($url, $maximumRedirections = 2, $currentRedirection = 0)
 {
-    if (!isSafePublicUrl($url)) {
+    $ip = resolveSafePublicIp($url);
+    if (false === $ip) {
         return false;
     }
+    // 將連線固定在剛驗證過的 IP，避免 DNS rebinding 於驗證後改指向內網；
+    // 以 Host 標頭與 SSL peer_name 保留原主機名稱，憑證仍依原主機名稱驗證
+    $parts  = parse_url($url);
+    $scheme = strtolower($parts['scheme']);
+    $host   = $parts['host'];
+    $port   = isset($parts['port']) ? (int) $parts['port'] : ('https' === $scheme ? 443 : 80);
+    $pinIp  = (false !== strpos($ip, ':')) ? "[{$ip}]" : $ip;
+    $path   = (isset($parts['path']) && '' !== $parts['path']) ? $parts['path'] : '/';
+    $query  = isset($parts['query']) ? '?' . $parts['query'] : '';
+    $hostHeader = isset($parts['port']) ? "{$host}:{$port}" : $host;
+    $pinnedUrl  = "{$scheme}://{$pinIp}:{$port}{$path}{$query}";
+
     $context = stream_context_create([
         'http' => [
             'method'          => 'GET',
@@ -111,9 +130,14 @@ function getUrlContents($url, $maximumRedirections = 2, $currentRedirection = 0)
             'follow_location' => 0,
             'max_redirects'   => 0,
             'user_agent'      => 'Mozilla/5.0 (compatible; tad_web)',
+            'header'          => "Host: {$hostHeader}\r\n",
+        ],
+        'ssl'  => [
+            'peer_name'   => trim($host, '[]'),
+            'verify_peer' => true,
         ],
     ]);
-    $contents = @file_get_contents($url, false, $context, 0, 524288);
+    $contents = @file_get_contents($pinnedUrl, false, $context, 0, 524288);
     // Check if we need to go somewhere else
     if (isset($contents) && is_string($contents)) {
         preg_match_all('/<[\s]*meta[\s]*http-equiv="?REFRESH"?' . '[\s]*content="?[0-9]*;[\s]*URL[\s]*=[\s]*([^>"]*)"?' . '[\s]*[\/]?[\s]*>/si', $contents, $match);

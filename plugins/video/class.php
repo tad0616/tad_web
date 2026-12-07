@@ -338,7 +338,7 @@ class tad_web_video
         $Youtube = (string) $_POST['Youtube'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name = (string) $_POST['tag_name'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'video');
         $WebID = (int) $this->WebID;
 
         $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
@@ -390,7 +390,7 @@ class tad_web_video
         $Youtube = (string) $_POST['Youtube'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name = (string) $_POST['tag_name'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'video');
 
         $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
         $VideoCount = (int) $_POST['VideoCount'];

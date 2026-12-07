@@ -289,7 +289,7 @@ class tad_web_files
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $CateID           = (int) $_POST['CateID'];
+        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'files');
         $WebID            = (int) $this->WebID;
         $file_link        = (string) $_POST['file_link'];
         $file_description = (string) $_POST['file_description'];
@@ -330,7 +330,7 @@ class tad_web_files
         }
         chk_edit_data('tad_web_files', 'fsn', $fsn, $this->WebID, 'files');
 
-        $CateID           = (int) $_POST['CateID'];
+        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'files');
         $WebID            = (int) $this->WebID;
         $file_link        = (string) $_POST['file_link'];
         $file_description = (string) $_POST['file_description'];

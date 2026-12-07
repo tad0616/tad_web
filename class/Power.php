@@ -131,7 +131,7 @@ class Power
     {
         global $xoopsDB;
 
-        $power_val = empty($power_val) ? $_REQUEST[$power_name] : $power_val;
+        $power_val = empty($power_val) ? (string) ($_REQUEST[$power_name] ?? '') : $power_val;
 
         $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_web_power') . '` ( `WebID`, `col_name`, `col_sn`, `power_name`, `power_val`, `plugin` ) VALUES( ?, ?, ?, ?, ?, ? )';
         Utility::query($sql, 'isisss', [$this->WebID, $col_name, $col_sn, $power_name, $power_val, $plugin]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -179,9 +179,11 @@ class Power
     }
 
     //檢查權限
-    public function check_power($power_name = '', $col_name = '', $col_sn = '', $plugin = '')
+    public function check_power($power_name = '', $col_name = '', $col_sn = '', $plugin = '', ?bool $isOwner = null)
     {
-        global $isMyWeb, $LoginWebID, $xoopsUser;
+        global $LoginWebID, $xoopsUser;
+        // 未指定時沿用目前頁面的 $isMyWeb；跨網站查詢（如行事曆）應傳入該筆資料所屬網站的判斷結果
+        $isMyWeb = (null !== $isOwner) ? $isOwner : !empty($GLOBALS['isMyWeb']);
         // if ($col_sn == 68459) {
         //     Utility::test("$power_name, $col_name, $col_sn, $plugin", 'power', 'dd');
         // }

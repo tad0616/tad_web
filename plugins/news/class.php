@@ -428,7 +428,7 @@ class tad_web_news
         $toCal       = (string) $_POST['toCal'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = (int) $_POST['CateID'];
+        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'news');
         $WebID       = (int) $this->WebID;
         $NewsEnable  = (int) $_POST['NewsEnable'];
 
@@ -477,7 +477,7 @@ class tad_web_news
         $toCal       = (string) $_POST['toCal'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = (int) $_POST['CateID'];
+        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'news');
         $NewsEnable  = (int) $_POST['NewsEnable'];
 
         if (empty($toCal)) {

@@ -370,7 +370,7 @@ class tad_web_account
         $newCateName = (string) $_POST['newCateName'];
         $AccountMoney = (int) $_POST['AccountMoney'];
         $AccountCount = (int) $_POST['AccountCount'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'account');
         $WebID = (int) $this->WebID;
 
         if ('AccountIncome' === $AccountKind) {
@@ -421,7 +421,7 @@ class tad_web_account
         $newCateName = (string) $_POST['newCateName'];
         $AccountDate = (string) $_POST['AccountDate'];
         $AccountMoney = (int) $_POST['AccountMoney'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'account');
 
         if ('AccountIncome' === $AccountKind) {
             $AccountIncome = $AccountMoney;

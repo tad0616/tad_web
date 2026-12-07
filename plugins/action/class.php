@@ -414,7 +414,7 @@ class tad_web_action
         $newCateName = (string) $_POST['newCateName'];
         $ActionCount = (int) $_POST['ActionCount'];
         $gphoto_link = (string) $_POST['gphoto_link'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'action');
         $WebID = (int) $this->WebID;
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -483,7 +483,7 @@ class tad_web_action
         $tag_name = (string) $_POST['tag_name'];
         $newCateName = (string) $_POST['newCateName'];
         $read = (string) $_POST['read'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'action');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }

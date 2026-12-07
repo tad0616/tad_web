@@ -401,7 +401,7 @@ class tad_web_works
         $WorksDate   = (string) $_POST['WorksDate'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = (int) $_POST['CateID'];
+        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'works');
         $WebID       = (int) $this->WebID;
         $WorksEnable = (int) $_POST['WorksEnable'];
         if ($newCateName != '') {
@@ -444,7 +444,7 @@ class tad_web_works
         $WorksDate   = (string) $_POST['WorksDate'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = (int) $_POST['CateID'];
+        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'works');
         $WorksEnable = (int) $_POST['WorksEnable'];
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);

@@ -464,7 +464,7 @@ class tad_web_homework
         $HomeworkContent  = AccessibilityFixer::of($_POST['HomeworkContent']);
         $toCal            = (string) $_POST['toCal'];
         $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
-        $CateID           = (int) $_POST['CateID'];
+        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'homework');
         $WebID            = (int) $this->WebID;
         $uid              = (int) $_POST['uid'];
         $HomeworkDate     = date('Y-m-d H:i:s');
@@ -555,7 +555,7 @@ class tad_web_homework
         $HomeworkContent  = AccessibilityFixer::of($HomeworkContent);
         $toCal            = (string) $_POST['toCal'];
         $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
-        $CateID           = (int) $_POST['CateID'];
+        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'homework');
         $WebID            = (int) $this->WebID;
         $HomeworkDate     = date('Y-m-d H:i:s');
 

@@ -462,18 +462,11 @@ class tad_web_discuss
         $DiscussContent = (string) $_POST['DiscussContent'];
         $newCateName    = (string) $_POST['newCateName'];
         $tag_name       = (string) $_POST['tag_name'];
-        $CateID         = (int) $_POST['CateID'];
+        $CateID         = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'discuss');
         $WebID          = (int) $this->WebID;
         $ReDiscussID    = (int) $_POST['ReDiscussID'];
 
-        // 回覆的主題必須屬於同一個網站
-        if (!empty($ReDiscussID)) {
-            $sql    = 'SELECT `DiscussID` FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? AND `WebID`=?';
-            $result = Utility::query($sql, 'ii', [$ReDiscussID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
-            if (!$xoopsDB->fetchRow($result)) {
-                redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
-            }
-        }
+        $this->chk_re_discuss($ReDiscussID);
 
         if ($isMyWeb) {
             $uid      = $xoopsUser->uid();
@@ -533,8 +526,9 @@ class tad_web_discuss
         $DiscussContent = (string) $_POST['DiscussContent'];
         $newCateName    = (string) $_POST['newCateName'];
         $tag_name       = (string) $_POST['tag_name'];
-        $CateID         = (int) $_POST['CateID'];
+        $CateID         = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'discuss');
         $ReDiscussID    = (int) $_POST['ReDiscussID'];
+        $this->chk_re_discuss($ReDiscussID);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -599,6 +593,21 @@ class tad_web_discuss
             return true;
         }
         redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_LOGIN_TO_POST);
+    }
+
+    //回覆的主題必須屬於同一個網站
+    private function chk_re_discuss($ReDiscussID)
+    {
+        global $xoopsDB;
+        if (empty($ReDiscussID)) {
+            return true;
+        }
+        $sql    = 'SELECT `DiscussID` FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? AND `WebID`=?';
+        $result = Utility::query($sql, 'ii', [(int) $ReDiscussID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        if (!$xoopsDB->fetchRow($result)) {
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+        return true;
     }
 
     //檢查討論是否屬於此網站，且為網站管理者或本人發表

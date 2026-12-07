@@ -318,6 +318,19 @@ class WebCate
         return (bool) $xoopsDB->fetchRow($result);
     }
 
+    //檢查表單送來的分類：須屬於目前網站；小幫手一律使用自己負責的分類
+    public function valid_cate_id($CateID = 0, $plugin = '')
+    {
+        $CateID = (int) $CateID;
+        if ('discuss' !== $plugin && !\is_my_web_id($this->WebID) && isset($_SESSION['isAssistant'][$plugin])) {
+            return (int) $_SESSION['isAssistant'][$plugin];
+        }
+        if (empty($CateID) || $this->is_my_cate($CateID)) {
+            return $CateID;
+        }
+        redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+    }
+
     //更新tad_web_cate某一筆資料
     public function update_tad_web_cate($CateID = '', $newCateName = '', $CateEnable = null)
     {

@@ -81,7 +81,7 @@ function get_homework_event($start, $end, $WebID)
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'HomeworkID', $ID, 'homework')) {
+        if (!$powerCache[$EventWebID]->check_power('read', 'HomeworkID', $ID, 'homework', is_my_web_id($EventWebID))) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
@@ -115,7 +115,7 @@ function get_news_event($start, $end, $WebID)
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'NewsID', $ID, 'news')) {
+        if (!$powerCache[$EventWebID]->check_power('read', 'NewsID', $ID, 'news', is_my_web_id($EventWebID))) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
@@ -157,7 +157,7 @@ function get_all_event($start, $end, $WebID)
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar')) {
+        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar', is_my_web_id($EventWebID))) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
@@ -192,7 +192,7 @@ function get_web_event($start, $end, $WebID)
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar')) {
+        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar', is_my_web_id($EventWebID))) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));

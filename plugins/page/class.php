@@ -383,7 +383,7 @@ class tad_web_page
         $PageTitle   = (string) $_POST['PageTitle'];
         $PageContent = (string) $_POST['PageContent'];
         $PageContent = AccessibilityFixer::of($PageContent);
-        $CateID      = (int) $_POST['CateID'];
+        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'page');
         $WebID       = (int) $this->WebID;
         $PageSort    = $this->max_sort($WebID, $CateID);
         $PageDate    = date('Y-m-d H:i:s');
@@ -426,7 +426,7 @@ class tad_web_page
         $PageTitle   = (string) $_POST['PageTitle'];
         $PageContent = (string) $_POST['PageContent'];
         $PageContent = AccessibilityFixer::of($PageContent);
-        $CateID      = (int) $_POST['CateID'];
+        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'page');
         $PageDate    = date('Y-m-d H:i:s');
         $PageCSS     = (string) $_POST['PageCSS'];
         $newCateName = (string) $_POST['newCateName'];

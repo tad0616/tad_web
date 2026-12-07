@@ -295,7 +295,7 @@ class tad_web_link
         $tag_name = (string) $_POST['tag_name'];
         $LinkCounter = (int) $_POST['LinkCounter'];
         $LinkSort = (int) $_POST['LinkSort'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'link');
         $WebID = (int) $this->WebID;
 
         $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -329,7 +329,7 @@ class tad_web_link
         $LinkUrl = (string) $_POST['LinkUrl'];
         $newCateName = (string) $_POST['newCateName'];
         $tag_name = (string) $_POST['tag_name'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'link');
         $WebID = (int) $this->WebID;
 
         $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);

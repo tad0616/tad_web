@@ -343,7 +343,7 @@ class tad_web_schedule
         $ScheduleName = (string) $_POST['ScheduleName'];
         $ScheduleDisplay = (string) $_POST['ScheduleDisplay'];
         $newCateName = (string) $_POST['newCateName'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'schedule');
         $WebID = (int) $this->WebID;
         $ScheduleTime = date('Y-m-d H:i:s');
         if ($newCateName != '') {
@@ -375,7 +375,7 @@ class tad_web_schedule
         $ScheduleName = (string) $_POST['ScheduleName'];
         $ScheduleDisplay = (string) $_POST['ScheduleDisplay'];
         $newCateName = (string) $_POST['newCateName'];
-        $CateID = (int) $_POST['CateID'];
+        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'schedule');
         $WebID = (int) $this->WebID;
         $ScheduleTime = date('Y-m-d H:i:s');
         if ($newCateName != '') {
