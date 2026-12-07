@@ -414,8 +414,6 @@ class tad_web_news
 
         if (isset($_SESSION['isAssistant']['news'])) {
             $uid = $WebOwnerUid;
-        } elseif (!empty($_POST['uid'])) {
-            $uid = (int) $_POST['uid'];
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }

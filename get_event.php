@@ -16,7 +16,7 @@ $TadWebModuleConfig = !isset($xoopsModuleConfig) ? Utility::getXoopsModuleConfig
 
 $cal_cols = $TadWebModuleConfig['cal_cols'];
 
-if ('homework' === $_REQUEST['CalKind']) {
+if ('homework' === Request::getString('CalKind')) {
     //抓取聯絡簿
     $myEvents = get_homework_event($start, $end, $WebID);
 } else {

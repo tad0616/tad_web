@@ -510,21 +510,50 @@ class WebCate
         if (empty($CateID) || !$this->is_my_cate($CateID)) {
             return;
         }
-        if (empty($this->table)) {
-            $table = "tad_web_{$this->ColName}";
-        } else {
-            $table = $this->table;
-        }
+        // 各外掛資料表的主鍵；只刪除屬於此分類的資料，不可呼叫 delete_all() 清空整個外掛
+        // aboutus 的班級由 delete_class() 自行處理學生連結，此處不刪學生資料
+        $pk_cols = [
+            'account'  => 'AccountID',
+            'action'   => 'ActionID',
+            'calendar' => 'CalendarID',
+            'discuss'  => 'DiscussID',
+            'files'    => 'fsn',
+            'homework' => 'HomeworkID',
+            'link'     => 'LinkID',
+            'news'     => 'NewsID',
+            'page'     => 'PageID',
+            'schedule' => 'ScheduleID',
+            'video'    => 'VideoID',
+            'works'    => 'WorksID',
+        ];
+
         $sql    = 'SELECT `WebID`, `ColName` FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE `CateID` = ?';
         $result = Utility::query($sql, 'i', [$CateID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $cate   = $xoopsDB->fetchRow($result);
+        if (!$cate) {
+            return;
+        }
+        list($WebID, $ColName) = $cate;
+        if (!isset($pk_cols[$ColName])) {
+            return;
+        }
+        $pk          = $pk_cols[$ColName];
+        $plugin_name = "tad_web_{$ColName}";
+        if (!class_exists($plugin_name)) {
+            require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$ColName}/class.php";
+        }
+        $plugin = new $plugin_name($WebID);
 
-        while (list($WebID, $ColName) = $xoopsDB->fetchRow($result)) {
-            $plugin_name = "tad_web_{$ColName}";
-            if (!class_exists($$plugin_name)) {
-                require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$ColName}/class.php";
-                $$plugin_name = new $plugin_name($WebID);
-            }
-            $$plugin_name->delete_all();
+        // 討論區只取主題，回覆由 delete() 一併刪除
+        $and_re = ('discuss' === $ColName) ? ' AND `ReDiscussID` = 0' : '';
+        $sql    = "SELECT `{$pk}` FROM `" . $xoopsDB->prefix("tad_web_{$ColName}") . "` WHERE `CateID` = ? AND `WebID` = ?{$and_re}";
+        $result = Utility::query($sql, 'ii', [(int) $CateID, (int) $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $ids    = [];
+        while (list($id) = $xoopsDB->fetchRow($result)) {
+            $ids[] = $id;
+        }
+        foreach ($ids as $id) {
+            $plugin->delete($id);
         }
     }
 

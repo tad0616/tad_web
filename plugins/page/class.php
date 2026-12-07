@@ -374,8 +374,6 @@ class tad_web_page
 
         if (isset($_SESSION['isAssistant']['page'])) {
             $uid = $WebOwnerUid;
-        } elseif (!empty($_POST['uid'])) {
-            $uid = (int) $_POST['uid'];
         } else {
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }

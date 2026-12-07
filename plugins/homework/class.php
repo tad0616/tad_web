@@ -453,7 +453,7 @@ class tad_web_homework
     //新增資料到tad_web_homework中
     public function insert()
     {
-        global $xoopsDB, $TadUpFiles, $xoopsUser;
+        global $xoopsDB, $TadUpFiles, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['homework'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
         } else {
@@ -466,7 +466,8 @@ class tad_web_homework
         $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
         $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'homework');
         $WebID            = (int) $this->WebID;
-        $uid              = (int) $_POST['uid'];
+        // 發布者由伺服器端決定，不採用表單送來的 uid
+        $uid              = isset($_SESSION['isAssistant']['homework']) ? (int) $WebOwnerUid : ($xoopsUser ? (int) $xoopsUser->uid() : 0);
         $HomeworkDate     = date('Y-m-d H:i:s');
 
         $today_homework             = (string) $_POST['today_homework'];

@@ -428,7 +428,7 @@ function insert_tad_web($CateID = '', $WebName = '', $WebSort = '', $WebEnable =
         $WebYear = date('Y');
     }
 
-    $WebSort = (int) $$WebSort;
+    $WebSort = (int) $WebSort;
 
     $sql = "INSERT INTO `" . $xoopsDB->prefix('tad_web') . "`
     (`CateID`, `WebName`, `WebSort`, `WebEnable`, `WebCounter`, `WebOwner`, `WebOwnerUid`, `WebTitle`, `CreatDate`, `WebYear`, `used_size`, `last_accessed`)

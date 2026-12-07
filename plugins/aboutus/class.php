@@ -1368,7 +1368,6 @@ class tad_web_aboutus
         $content = sprintf(_MD_TCW_ABOUTUS_ENABLE_PARENT_EMAIL, $mem['MemName'], $parent['Reationship'], $today, XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$this->WebID}&op=enable_parent&ParentID={$ParentID}&chk_code={$parent['code']}", XOOPS_URL . "/modules/tad_web/index.php?WebID={$this->WebID}", $WebName);
 
         send_now($parent['ParentEmail'], $title, $content);
-        send_now('tad0616@gmail.com', $title, $content);
 
         return $parent['code'];
     }
@@ -1416,9 +1415,9 @@ class tad_web_aboutus
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_ABOUTUS_STOP_PARENT_REGISTERED);
         }
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `ParentEnable` =? WHERE `ParentID` =? AND `code` =?';
-        Utility::query($sql, 'sis', ['1', $ParentID, $code]) or Utility::web_error($sql, __FILE__, __LINE__);
+        // Utility::query() 以預備語句執行並關閉 stmt，須由第 7 個參數取得影響筆數
+        $AffectedRows = Utility::query($sql, 'sis', ['1', (int) $ParentID, (string) $code], true, false, null, true);
 
-        $AffectedRows = $xoopsDB->getAffectedRows();
         if ($AffectedRows > 0) {
             $today  = date('Y-m-d H:i:s');
             $parent = get_tad_web_parent($ParentID);
@@ -1433,7 +1432,6 @@ class tad_web_aboutus
             $content = sprintf(_MD_TCW_ABOUTUS_PARENT_ENABLE_CONTENT, $name, $mem['MemName'], $parent['Reationship'], $today);
 
             send_now($email, $title, $content);
-            send_now('tad0616@gmail.com', $title, $content);
 
             return 1;
         }
@@ -1629,7 +1627,6 @@ class tad_web_aboutus
         $content = sprintf(_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL, $MemName, $Reationship, $today, $ParentPasswd, XOOPS_URL . "/modules/tad_web/index.php?WebID={$this->WebID}", $WebName);
 
         send_now($ParentEmail, $title, $content);
-        send_now('tad0616@gmail.com', $title, $content);
 
         return $ParentEmail;
     }
