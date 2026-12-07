@@ -229,9 +229,12 @@ function tad_web_config($WebID, $configs)
     foreach ($configs as $ConfigName => $ConfigValue) {
         if ('login_config' === $ConfigName) {
             $ConfigValue = explode(';', $ConfigValue);
+            $xoopsTpl->assign('login_config_map', tad_web_value_map($ConfigValue));
         }
         $xoopsTpl->assign($ConfigName, $ConfigValue);
     }
+    $web_head = isset($configs['web_head']) ? (string) $configs['web_head'] : '';
+    $xoopsTpl->assign('web_head_uploaded', false !== strpos($web_head, "head_{$WebID}_"));
 
     $Web = get_tad_web($WebID, true);
 

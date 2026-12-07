@@ -17,6 +17,13 @@ class tad_web_aboutus
         $this->WebID   = $WebID;
         $this->WebCate = new WebCate($WebID, 'aboutus', 'tad_web_link_mems');
         $this->setup   = get_plugin_setup_values($WebID, 'aboutus');
+
+        // 供樣板以 isset() 判斷要顯示的欄位與功能（取代 |in_array）
+        global $xoopsTpl;
+        if (is_object($xoopsTpl)) {
+            $xoopsTpl->assign('mem_column_map', tad_web_value_map(isset($this->setup['mem_column']) ? $this->setup['mem_column'] : []));
+            $xoopsTpl->assign('mem_function_map', tad_web_value_map(isset($this->setup['mem_function']) ? $this->setup['mem_function'] : []));
+        }
     }
 
     //所有網站列表

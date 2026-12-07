@@ -50,6 +50,7 @@ function tad_web_setup_form()
     }
 
     $xoopsTpl->assign('web_plugin_display_arr', $web_plugin_display_arr);
+    $xoopsTpl->assign('web_plugin_display_map', tad_web_value_map($web_plugin_display_arr));
     Utility::get_jquery(true);
 }
 

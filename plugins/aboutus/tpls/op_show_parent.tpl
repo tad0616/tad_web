@@ -3,11 +3,11 @@
 </h2>
 
 <div style="font-size: 2em; margin: 30px auto;">
-    <{if 'MemNum'|in_array:$mem_column}>
+    <{if isset($mem_column_map.MemNum)}>
         <label class="badge badge-primary bg-primary"><{$class_mem.MemNum}></label>
     <{/if}>
     <{$mem.MemName}>
-    <{if 'MemUnicode'|in_array:$mem_column}>
+    <{if isset($mem_column_map.MemUnicode)}>
         (<{$mem.MemUnicode}>)
     <{/if}>
     <{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship}>

@@ -24,7 +24,7 @@
         </script>
 
         <div class="my-border" id="web_head" style="height: 240px; overflow: hidden; padding: 0px; position: relative; border: 2px dashed red;">
-            <{if $web_head|strpos:"head_$WebID_" !== false}>
+            <{if $web_head_uploaded|default:false}>
                 <img src="<{$xoops_url}>/uploads/tad_web/<{$WebID|default:''}>/head/<{$web_head|default:''}>" alt="head bg" id="head_bg" style="margin: 0px; width: 100%; position: absolute; z-index: 0; top: <{$head_top|default:''}>px; left: <{$head_left|default:''}>px;">
             <{else}>
                 <img src="<{$xoops_url}>/modules/tad_web/images/head/<{$web_head|default:''}>" alt="head bg" id="head_bg" style="margin: 0px; width: 100%; position: absolute; z-index: 0; top: <{$head_top|default:''}>px; left: <{$head_left|default:''}>px;">

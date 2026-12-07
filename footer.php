@@ -318,6 +318,7 @@ function tad_web_my_menu($defaltWebID)
         $xoopsTpl->assign('defaltWebID', $defaltWebID);
         $xoopsTpl->assign('menu_plugins', $menu_var);
         $xoopsTpl->assign('add_power', $add_power);
+        $xoopsTpl->assign('add_power_map', tad_web_value_map($add_power));
         $xoopsTpl->assign('defaltWebName', $defaltWebName);
     }
 }

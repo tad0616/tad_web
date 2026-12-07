@@ -4,11 +4,7 @@
         <{if $block.plugin=="xoops"}>
             <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_title.tpl"}>
 
-            <{if $xoops_version < 20511}>
-                <{include file="$xoops_rootpath/modules/tad_web/templates/block.tpl"}>
-            <{else}>
-                <{include file="$xoops_rootpath/modules/tad_web/templates/xoblock.tpl"}>
-            <{/if}>
+            <{include file="$xoops_rootpath/modules/tad_web/templates/xoblock.tpl"}>
 
         <{elseif $block.plugin=="custom" || $block.plugin=="share"}>
             <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_custom.tpl"}>

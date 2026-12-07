@@ -88,7 +88,7 @@
             </table>
 
             <div class="text-center">
-                <input type="hidden" name="g2p" value="<{$smarty.get.g2p|intval}>">
+                <input type="hidden" name="g2p" value="<{$smarty.get.g2p|default:0|string_format:'%d'}>">
                 <button type="submit" class="btn btn-primary" name="op" value="save_disk_setup"><i class="fa fa-floppy-disk" aria-hidden="true"></i>  <{$smarty.const._TAD_SAVE}></button>
             </div>
         </form>

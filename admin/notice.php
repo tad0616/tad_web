@@ -93,6 +93,7 @@ function tad_web_notice_form($NoticeID = '')
     //設定 NoticeWho 欄位的預設值
     $NoticeWho = !isset($DBV['NoticeWho']) ? explode(';', _MA_TADWEB_NOTICEWHO_DEF) : explode(';', $DBV['NoticeWho']);
     $xoopsTpl->assign('NoticeWho', $NoticeWho);
+    $xoopsTpl->assign('NoticeWho_map', tad_web_value_map($NoticeWho));
     //設定 NoticeDate 欄位的預設值
     $NoticeDate = !isset($DBV['NoticeDate']) ? date('Y-m-d H:i:s') : $DBV['NoticeDate'];
     $xoopsTpl->assign('NoticeDate', $NoticeDate);
@@ -232,6 +233,7 @@ function show_one_tad_web_notice($NoticeID = '')
     $xoopsTpl->assign('NoticeContent', $NoticeContent);
     $xoopsTpl->assign('NoticeWeb', nl2br($NoticeWeb));
     $xoopsTpl->assign('NoticeWho', $NoticeWho);
+    $xoopsTpl->assign('NoticeWho_map', tad_web_value_map($NoticeWho));
     $xoopsTpl->assign('NoticeDate', $NoticeDate);
 
     $SweetAlert = tad_web_sweet_alert();

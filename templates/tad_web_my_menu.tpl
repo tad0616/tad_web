@@ -91,13 +91,13 @@
                             <tr>
                                 <td>
                                     <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
-                                        <i class="<{if $plugin.icon|substr:0:3=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
+                                        <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
                                         <{$plugin.title}>
                                     </a>
                                 </td>
 
                                 <td>
-                                    <{if $plugin.add=='1' and $plugin.dirname|in_array:$add_power}>
+                                    <{if $plugin.add=='1' and isset($add_power_map[$plugin.dirname])}>
                                         <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>&op=edit_form" title="<{$smarty.const._MD_TCW_ADD}><{$plugin.short}>">
                                             <i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$plugin.short}>
                                         </a>
@@ -134,13 +134,13 @@
                             <tr>
                                 <td>
                                     <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
-                                        <i class="<{if $plugin.icon|substr:0:3=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
+                                        <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
                                         <{$plugin.title}>
                                     </a>
                                 </td>
 
                                 <td>
-                                    <{if $plugin.add=='1' and $plugin.dirname|in_array:$add_power}>
+                                    <{if $plugin.add=='1' and isset($add_power_map[$plugin.dirname])}>
                                         <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>&op=edit_form" title="<{$smarty.const._MD_TCW_ADD}><{$plugin.short}>">
                                             <i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$plugin.short}>
                                         </a>
@@ -197,7 +197,7 @@
                                 <tr>
                                     <td>
                                         <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
-                                        <i class="<{if $plugin.icon|substr:0:3=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
+                                        <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
                                         <{$plugin.title}>
                                         </a>
                                     </td>
@@ -234,7 +234,7 @@
                             <{else}>
                                 <tr style="background-color: #dfdfdf;">
                                     <td style="background-color: #dfdfdf; color:#5f5f5f;">
-                                        <i class="<{if $plugin.icon|substr:0:3=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
+                                        <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
                                         <{$plugin.title}>
                                     </td>
                                     <td colspan=4 style="background-color: #dfdfdf;">

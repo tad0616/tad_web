@@ -62,7 +62,7 @@
             <{/if}>
 
             <!--座號-->
-            <{if 'MemNum'|in_array:$mem_column}>
+            <{if isset($mem_column_map.MemNum)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_NUM}>
@@ -78,7 +78,7 @@
             <{/if}>
 
             <!--學號-->
-            <{if 'MemUnicode'|in_array:$mem_column}>
+            <{if isset($mem_column_map.MemUnicode)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_UNICODE}>
@@ -94,7 +94,7 @@
             <{/if}>
 
             <!--生日-->
-            <{if 'MemBirthday'|in_array:$mem_column}>
+            <{if isset($mem_column_map.MemBirthday)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_BIRTHDAY}>
@@ -106,7 +106,7 @@
             <{/if}>
 
             <!--學生暱稱-->
-            <{if 'MemNickName'|in_array:$mem_column}>
+            <{if isset($mem_column_map.MemNickName)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_NICKNAME}>
@@ -118,7 +118,7 @@
             <{/if}>
 
             <!--專長-->
-            <{if 'MemExpertises'|in_array:$mem_column}>
+            <{if isset($mem_column_map.MemExpertises)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_EXPERTISES}>
@@ -130,7 +130,7 @@
             <{/if}>
 
             <!--職稱-->
-            <{if 'MemClassOrgan'|in_array:$mem_column}>
+            <{if isset($mem_column_map.MemClassOrgan)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_CLASSORGAN}>
@@ -142,7 +142,7 @@
             <{/if}>
 
             <!--自我介紹-->
-            <{if 'AboutMem'|in_array:$mem_column}>
+            <{if isset($mem_column_map.AboutMem)}>
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
                         <{$smarty.const._MD_TCW_MEM_ABOUTME}>
@@ -191,22 +191,22 @@
         <{else}>
             <table class="table table-striped table-bordered table-hover table-sm">
                 <tr>
-                    <{if 'MemNum'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemNum)}>
                         <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_NUM}></th>
                     <{/if}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_NAME}></th>
-                    <{if 'MemUnicode'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemUnicode)}>
                         <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_UNICODE}></th>
                     <{/if}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_SEX}></th>
                 </tr>
                 <{foreach from=$students item=stud}>
                     <tr>
-                        <{if 'MemNum'|in_array:$mem_column}>
+                        <{if isset($mem_column_map.MemNum)}>
                             <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemNum}></a></td>
                         <{/if}>
                         <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemName}></a></td>
-                        <{if 'MemUnicode'|in_array:$mem_column}>
+                        <{if isset($mem_column_map.MemUnicode)}>
                             <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemUnicode}></a></td>
                         <{/if}>
                         <td style="text-align: center; color: <{$stud.color}>;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><{$stud.MemSex}></td>

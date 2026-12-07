@@ -32,7 +32,7 @@
                         </td>
                         <td>
                             <{if $plugin.config.common==1}>
-                                <label class="checkbox"><input type="checkbox" name="plugin_display[<{$plugin.dirname}>]" value="1" <{if $web_plugin_display_arr=="" or $plugin.dirname|in_array:$web_plugin_display_arr}>checked<{/if}>></label>
+                                <label class="checkbox"><input type="checkbox" name="plugin_display[<{$plugin.dirname}>]" value="1" <{if $web_plugin_display_arr=="" or isset($web_plugin_display_map[$plugin.dirname])}>checked<{/if}>></label>
                             <{else}>
                                 <input type="hidden" name="plugin_display[<{$plugin.dirname}>]" value="0">
                             <{/if}>

@@ -92,6 +92,7 @@ function plugin_setup($WebID, $plugin)
             } else {
                 $pluginSetup[$k]['value'] = explode(',', $pluginSetup[$k]['value']);
             }
+            $pluginSetup[$k]['value_map'] = tad_web_value_map($pluginSetup[$k]['value']);
         }
     }
     $xoopsTpl->assign('plugin_setup', $pluginSetup);

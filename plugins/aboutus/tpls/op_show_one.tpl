@@ -65,21 +65,21 @@
 
 
             <{if $isMyWeb|default:false}>
-                <{if 'position'|in_array:$mem_function and !'all_dont'|in_array:$mem_function}>
+                <{if isset($mem_function_map.position) and !isset($mem_function_map.all_dont)}>
                     <a class="btn btn-success" href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&op=edit_position"><{$smarty.const._MD_TCW_STUDENT_POSITION}></a>
                 <{/if}>
                 <a class="btn btn-info" href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&op=edit_class_stu"><{$edit_student|default:''}></a>
-                <{if 'export'|in_array:$mem_function and !'all_dont'|in_array:$mem_function}>
+                <{if isset($mem_function_map.export) and !isset($mem_function_map.all_dont)}>
                     <a class="btn btn-warning" href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&op=export_config"><{$smarty.const._MD_TCW_ABOUTUS_EXPORT}></a>
                 <{/if}>
             <{/if}>
 
-            <{if 'lotto'|in_array:$mem_function and !'all_dont'|in_array:$mem_function}>
+            <{if isset($mem_function_map.lotto) and !isset($mem_function_map.all_dont)}>
                 <button id="getit" class="btn btn-primary"><{$smarty.const._MD_TCW_GET_SOMEONE}></button>
                 <button id="clear" class="btn btn-danger"><{$smarty.const._MD_TCW_CLEAR}></button>
             <{/if}>
 
-            <{if 'slot'|in_array:$mem_function and !'all_dont'|in_array:$mem_function}>
+            <{if isset($mem_function_map.slot) and !isset($mem_function_map.all_dont)}>
                 <a class="btn btn-warning" href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&op=mem_slot"><{$smarty.const._MD_TCW_ABOUTUS_SLOT}></a>
             <{/if}>
         <{/if}>
@@ -95,23 +95,23 @@
             <tr>
                 <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_NAME}></th>
                 <th style="text-align: center;" style="text-align: center;"><{$smarty.const._MD_TCW_MEM_SEX}></th>
-                <{if 'MemNickName'|in_array:$mem_column}>
+                <{if isset($mem_column_map.MemNickName)}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_NICKNAME}></th>
                 <{/if}>
-                <{if 'MemExpertises'|in_array:$mem_column}>
+                <{if isset($mem_column_map.MemExpertises)}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_EXPERTISES}></th>
                 <{/if}>
-                <{if 'MemClassOrgan'|in_array:$mem_column}>
+                <{if isset($mem_column_map.MemClassOrgan)}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_CLASSORGAN}></th>
                 <{/if}>
-                <{if 'AboutMem'|in_array:$mem_column}>
+                <{if isset($mem_column_map.AboutMem)}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_ABOUTME}></th>
                 <{/if}>
                 <{if $isMyWeb|default:false}>
-                    <{if 'MemUnicode'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemUnicode)}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_UNICODE}></th>
                     <{/if}>
-                    <{if 'MemBirthday'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemBirthday)}>
                     <th style="text-align: center;"><{$smarty.const._MD_TCW_MEM_BIRTHDAY}></th>
                     <{/if}>
                     <th style="text-align: center;"><{$smarty.const._TAD_FUNCTION}></th>
@@ -122,7 +122,7 @@
                     <td>
                         <div class="my-border" style="width: 60px; height: 60px; background: transparent url('<{$stud.pic}>') top center no-repeat; <{$stud.style}>; <{$stud.cover}> padding: 0px; float: left; margin-right:4px;"></div>
 
-                        <{if 'MemNum'|in_array:$mem_column}>
+                        <{if isset($mem_column_map.MemNum)}>
                             <div><{$smarty.const._MD_TCW_MEM_NUM}>: <{$stud.MemNum}></div>
                         <{/if}>
                         <div>
@@ -135,23 +135,23 @@
                         <div style="clear: both;"></div>
                     </td>
                     <td style="text-align: center;"><{$stud.MemSexTitle}></td>
-                    <{if 'MemNickName'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemNickName)}>
                         <td style="text-align: center;"><{$stud.MemNickName}></td>
                     <{/if}>
-                    <{if 'MemExpertises'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemExpertises)}>
                         <td style="text-align: center;"><{$stud.MemExpertises}></td>
                     <{/if}>
-                    <{if 'MemClassOrgan'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.MemClassOrgan)}>
                         <td style="text-align: center;"><{$stud.MemClassOrgan}></td>
                     <{/if}>
-                    <{if 'AboutMem'|in_array:$mem_column}>
+                    <{if isset($mem_column_map.AboutMem)}>
                         <td><{$stud.AboutMem}></td>
                     <{/if}>
                     <{if $isMyWeb|default:false}>
-                        <{if 'MemUnicode'|in_array:$mem_column}>
+                        <{if isset($mem_column_map.MemUnicode)}>
                             <td style="text-align: center;"><{$stud.MemUnicode}></td>
                         <{/if}>
-                        <{if 'MemBirthday'|in_array:$mem_column}>
+                        <{if isset($mem_column_map.MemBirthday)}>
                             <td style="text-align: center;"><{$stud.MemBirthday}></td>
                         <{/if}>
                         <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&MemID=<{$stud.MemID}>&op=edit_stu" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a></td>
@@ -170,7 +170,7 @@
                         </a>
                     </div>
                     <div class="col-md-3">
-                        <{if 'MemNum'|in_array:$mem_column}>
+                        <{if isset($mem_column_map.MemNum)}>
                             <div style="margin: 2px;">
                                 <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_NUM}></span>
                                 <{$stud.MemNum}>
@@ -192,7 +192,7 @@
                         <{$stud.MemSexTitle}>
                         </div>
 
-                        <{if 'MemNickName'|in_array:$mem_column and $stud.MemNickName}>
+                        <{if isset($mem_column_map.MemNickName) and $stud.MemNickName}>
                             <div style="margin: 2px;">
                                 <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_NICKNAME}></span>
                                 <{$stud.MemNickName}>
@@ -200,21 +200,21 @@
                         <{/if}>
 
                         <{if $isMyWeb|default:false}>
-                            <{if 'MemUnicode'|in_array:$mem_column and $stud.MemUnicode}>
+                            <{if isset($mem_column_map.MemUnicode) and $stud.MemUnicode}>
                                 <div style="margin: 2px;">
                                     <span class="badge badge-danger bg-danger"><{$smarty.const._MD_TCW_MEM_UNICODE}></span>
                                 <{$stud.MemUnicode}>
                                 </div>
                             <{/if}>
 
-                            <{if 'MemBirthday'|in_array:$mem_column and $stud.MemBirthday}>
+                            <{if isset($mem_column_map.MemBirthday) and $stud.MemBirthday}>
                                 <div style="margin: 2px;">
                                     <span class="badge badge-danger bg-danger"><{$smarty.const._MD_TCW_MEM_BIRTHDAY}></span>
                                 <{$stud.MemBirthday}>
                                 </div>
                             <{/if}>
 
-                            <{if 'MemExpertises'|in_array:$mem_column and $stud.MemExpertises}>
+                            <{if isset($mem_column_map.MemExpertises) and $stud.MemExpertises}>
                                 <div style="margin: 2px;">
                                     <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_EXPERTISES}></span>
                                 <{$stud.MemExpertises}>
@@ -223,7 +223,7 @@
                         <{/if}>
                     </div>
                     <div class="col-md-7">
-                        <{if 'MemClassOrgan'|in_array:$mem_column and $stud.MemClassOrgan and $stud.MemClassOrgan}>
+                        <{if isset($mem_column_map.MemClassOrgan) and $stud.MemClassOrgan and $stud.MemClassOrgan}>
                             <div style="margin: 2px;">
                                 <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_CLASSORGAN}></span>
                                 <{$stud.MemClassOrgan}>
@@ -231,7 +231,7 @@
                         <{/if}>
 
 
-                        <{if 'AboutMem'|in_array:$mem_column and $stud.AboutMem and $stud.AboutMem}>
+                        <{if isset($mem_column_map.AboutMem) and $stud.AboutMem and $stud.AboutMem}>
                             <div style="margin: 2px;">
                                 <!--span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_ABOUTME}></span-->
                                 <div class="alert alert-info" style="margin-top:4px;"><{$stud.AboutMem}></div>

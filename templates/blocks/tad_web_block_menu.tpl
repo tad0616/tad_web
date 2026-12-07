@@ -82,7 +82,7 @@
                     <button type="submit" class="btn btn-success w-100"><{$smarty.const._MB_TCW_LOGIN}></button>
                 </div>
             </div>
-            <p><a href="<{$xoops_url}>/user.php?op=logout&xoops_redirect=<{$xoops_requesturi|urlencode}>" class="btn btn-sm btn-danger">若無法看見「網站擁有者 OpenID 登入」請按此登出，再登入即可</a></p>
+            <p><a href="<{$xoops_url}>/user.php?op=logout&xoops_redirect=<{$xoops_requesturi|escape:'url'}>" class="btn btn-sm btn-danger">若無法看見「網站擁有者 OpenID 登入」請按此登出，再登入即可</a></p>
         </form>
 
         <div class="text-center">
@@ -173,7 +173,7 @@
                         <tr>
                             <td>
                                 <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
-                                    <i class="<{if $plugin.icon|substr:0:3=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
+                                    <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
                                     <{$plugin.title}>
                                 </a>
                             </td>
@@ -205,7 +205,7 @@
                     <{else}>
                         <tr style="background-color: #dfdfdf;">
                             <td style="background-color: #dfdfdf; color:#5f5f5f;">
-                                <i class="<{if $plugin.icon|substr:0:3=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
+                                <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
                                 <{$plugin.title}>
                             </td>
                             <td colspan=3 style="background-color: #dfdfdf;">

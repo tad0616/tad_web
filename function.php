@@ -6,6 +6,28 @@ use XoopsModules\Tad_web\Tools as TadWebTools;
 
 require_once __DIR__ . '/include/token.php';
 
+// 將清單（陣列或以分隔符號串接的字串）轉成「值 => true」的對照表，供樣板以 isset() 判斷，
+// 取代樣板中的 |in_array（Smarty 4 會對未註冊的 PHP 函式修飾器發出棄用通知）
+if (!function_exists('tad_web_value_map')) {
+    function tad_web_value_map($list, $separator = ',')
+    {
+        if (is_string($list)) {
+            $list = '' === $list ? [] : explode($separator, $list);
+        }
+        if (!is_array($list)) {
+            return [];
+        }
+        $map = [];
+        foreach ($list as $value) {
+            if (is_scalar($value) && '' !== (string) $value) {
+                $map[(string) $value] = true;
+            }
+        }
+
+        return $map;
+    }
+}
+
 define('_EZCLASS', 'https://class.tn.edu.tw');
 $is_ezclass = (XOOPS_URL == _EZCLASS) ? true : false;
 define('_IS_EZCLASS', $is_ezclass);
@@ -554,9 +576,16 @@ function common_template($WebID, $web_all_config = '')
         foreach ($web_all_config as $ConfigName => $ConfigValue) {
             if ('login_config' === $ConfigName) {
                 $ConfigValue = explode(';', $ConfigValue);
+                $xoopsTpl->assign('login_config_map', tad_web_value_map($ConfigValue));
             }
             $xoopsTpl->assign($ConfigName, $ConfigValue);
         }
+        // 頁首背景是否為自行上傳的圖檔（檔名以 head_{WebID}_ 開頭）
+        $web_head = isset($web_all_config['web_head']) ? (string) $web_all_config['web_head'] : '';
+        $xoopsTpl->assign('web_head_uploaded', false !== strpos($web_head, "head_{$WebID}_"));
+        // 背景圖是否為自行上傳（供佈景以變數判斷，取代樣板中的 |strpos）
+        $web_bg = isset($web_all_config['web_bg']) ? (string) $web_all_config['web_bg'] : '';
+        $xoopsTpl->assign('web_bg_uploaded', false !== strpos($web_bg, "bg_{$WebID}_"));
     }
 
     // return $web_all_config;

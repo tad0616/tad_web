@@ -49,7 +49,7 @@
                             <{foreach from=$setup.options key=title item=value}>
                                 <div class="form-check form-check-inline checkbox-inline">
                                     <label class="form-check-label" for="<{$setup.name}>_<{$value|default:''}>">
-                                        <input class="form-check-input" type="checkbox" name="<{$setup.name}>[]" id="<{$setup.name}>_<{$value|default:''}>" value="<{$value|default:''}>" <{if $value|in_array:$setup.value}>checked<{/if}>>
+                                        <input class="form-check-input" type="checkbox" name="<{$setup.name}>[]" id="<{$setup.name}>_<{$value|default:''}>" value="<{$value|default:''}>" <{if isset($setup.value_map[$value])}>checked<{/if}>>
                                         <{$title|default:''}>
                                     </label>
                                 </div>

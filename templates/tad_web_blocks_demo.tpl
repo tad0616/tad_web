@@ -3,15 +3,7 @@
     <{if $block.plugin=="xoops"}>
         <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_title.tpl"}>
 
-        <{if $xoops_version < 20511}>
-            <{include file="$xoops_rootpath/modules/tad_web/templates/block.tpl"}>
-        <{else}>
-            <{if isset($block.options)}>
-                <{xoBlock id=$block.BlockName options=$block.options}>
-            <{else}>
-                <{xoBlock id=$block.BlockName}>
-            <{/if}>
-        <{/if}>
+        <{include file="$xoops_rootpath/modules/tad_web/templates/xoblock.tpl"}>
 
     <{elseif $block.plugin=="custom"}>
         <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_custom.tpl"}>

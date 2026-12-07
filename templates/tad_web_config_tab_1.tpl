@@ -118,7 +118,7 @@
             <{/if}>
             <div class="col-md-4">
                 <label class="checkbox">
-                    <input type="checkbox" name="login_method[]" value="<{$openid|default:''}>" <{if $openid|in_array:$login_config}>checked<{/if}>><{$title|default:''}>
+                    <input type="checkbox" name="login_method[]" value="<{$openid|default:''}>" <{if isset($login_config_map[$openid])}>checked<{/if}>><{$title|default:''}>
                 </label>
             </div>
             <{assign var="i" value=$i+1}>
