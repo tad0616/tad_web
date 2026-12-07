@@ -159,7 +159,7 @@ class Power
 
         if (isset($powers[$def_col_name])) {
             if (!empty($def_col_sn)) {
-                return $powers[$def_col_name][$def_col_sn];
+                return isset($powers[$def_col_name][$def_col_sn]) ? $powers[$def_col_name][$def_col_sn] : '';
             } else {
                 return $powers[$def_col_name];
             }

@@ -1,5 +1,5 @@
 <?php
-if (!defined(_EZCLASS)) {
+if (!defined('_EZCLASS')) {
     define('_EZCLASS', 'https://class.tn.edu.tw');
 }
 $blocksArr['list_news']['name'] = _MD_TCW_NEWS_BLOCK_LIST;

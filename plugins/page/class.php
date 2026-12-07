@@ -31,7 +31,7 @@ class tad_web_page
     //所有文章
     public function list_all($CateID = '', $limit = null, $mode = 'assign', $tag = '', $show_count = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $MyWebs;
+        global $xoopsDB, $xoopsTpl, $TadUpFiles, $MyWebs, $isMyWeb;
 
         $power = $this->Power->check_power("read", "CateID", $CateID, 'page');
         if (!$power) {
@@ -121,7 +121,7 @@ class tad_web_page
             }
 
             if (!empty($CateID) and !empty($cate_arr)) {
-                if ('1' != $cate_arr[$CateID]['CateEnable']) {
+                if (!isset($cate_arr[$CateID]) || '1' != $cate_arr[$CateID]['CateEnable']) {
                     continue;
                 }
             }
@@ -139,7 +139,7 @@ class tad_web_page
             $main_data[$i]['show_count'] = $show_count;
             $this->WebCate->set_WebID($WebID);
 
-            $main_data[$i]['cate']     = $cate_arr[$CateID];
+            $main_data[$i]['cate']     = isset($cate_arr[$CateID]) ? $cate_arr[$CateID] : '';
             $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>{$Webs[$WebID]}</a>";
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
@@ -571,8 +571,8 @@ class tad_web_page
         $prev = $DefPageSort - 1;
         $next = $DefPageSort + 1;
 
-        $main['prev'] = $all[$prev];
-        $main['next'] = $all[$next];
+        $main['prev'] = isset($all[$prev]) ? $all[$prev] : [];
+        $main['next'] = isset($all[$next]) ? $all[$next] : [];
 
         return $main;
     }

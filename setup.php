@@ -6,7 +6,7 @@ use XoopsModules\Tadtools\Utility;
 
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
-if (!empty($WebID) and ($isMyWeb or $_SESSION['tad_web_adm'])) {
+if (!empty($WebID) and ($isMyWeb or !empty($_SESSION['tad_web_adm']))) {
     $GLOBALS['xoopsOption']['template_main'] = 'tad_web_plugin_setup.tpl';
 } else {
     redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
@@ -53,7 +53,7 @@ function plugin_setup($WebID, $plugin)
 {
     global $xoopsTpl, $isMyWeb, $MyWebs, $xoopsUser, $xoopsConfig;
 
-    if (!$_SESSION['tad_web_adm']) {
+    if (empty($_SESSION['tad_web_adm'])) {
         if (!$isMyWeb and $MyWebs) {
             redirect_header($_SERVER['PHP_SELF'] . "?op=WebID={$MyWebs[0]}&op=setup", 3, _MD_TCW_AUTO_TO_HOME);
         } elseif ((!$xoopsUser or empty($WebID) or empty($MyWebs))) {

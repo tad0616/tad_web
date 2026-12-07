@@ -369,8 +369,10 @@ class tad_web_video
         } elseif ('https://youtu.be/' === substr($ytURL, 0, 17)) {
             return substr($ytURL, 17);
         } else {
-            parse_str(parse_url($ytURL, PHP_URL_QUERY), $params);
-            return $params['v'];
+            $query  = parse_url((string) $ytURL, PHP_URL_QUERY);
+            $params = [];
+            parse_str(is_string($query) ? $query : '', $params);
+            return isset($params['v']) ? $params['v'] : '';
         }
     }
 

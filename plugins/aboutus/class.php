@@ -192,6 +192,7 @@ class tad_web_aboutus
 
         $students1   = $students2   = '';
         $class_total = $class_boy = $class_girl = 0;
+        $all_main    = [];
 
         // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
         // $TadUpFiles->set_dir('subdir', $subdir);
@@ -452,6 +453,7 @@ class tad_web_aboutus
 
         $students1   = $students2   = '';
         $class_total = $class_boy = $class_girl = 0;
+        $all_main    = [];
 
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
             //以下會產生這些變數： `MemID`, `MemName`, `MemNickName`, `MemSex`, `MemUnicode`, `MemBirthday`, `MemUrl`, `MemClassOrgan`, `MemExpertises`, `uid`, `MemUname`, `MemPasswd`,`WebID`, `MemNum`, `MemSort`, `MemEnable`, `top`, `left`
@@ -572,7 +574,7 @@ class tad_web_aboutus
             return;
         }
 
-        if (!$_SESSION['tad_web_adm'] and !$isMyWeb and empty($_SESSION['LoginMemID'])) {
+        if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginMemID'])) {
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
         } elseif (!empty($_SESSION['LoginMemID']) and $MemID != $_SESSION['LoginMemID']) {
             redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&MemID={$_SESSION['LoginMemID']}&op=show_stu", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
@@ -584,7 +586,8 @@ class tad_web_aboutus
 
         $mem                   = get_tad_web_mems($MemID);
         $class_mem             = get_tad_web_link_mems($MemID, $DefCateID);
-        $class_mem['AboutMem'] = nl2br($class_mem['AboutMem']);
+        $class_mem             = is_array($class_mem) ? $class_mem : [];
+        $class_mem['AboutMem'] = nl2br(isset($class_mem['AboutMem']) ? (string) $class_mem['AboutMem'] : '');
 
         // die(var_export($class_mem));
         $TadUpFiles->set_col('MemID', $MemID, 1);
@@ -641,7 +644,7 @@ class tad_web_aboutus
 
                 $mem_upload_date = '';
 
-                if ($mem_upload_content['UploadDate']) {
+                if (!empty($mem_upload_content['UploadDate'])) {
                     $mem_upload_date = sprintf(_MD_TCW_ABOUTUS_UPLOADED, $mem_upload_content['UploadDate']);
                 }
                 $mem_upload_content['mem_upload_date']               = $mem_upload_date;
@@ -657,7 +660,7 @@ class tad_web_aboutus
 
                 $mem_upload_date = '';
 
-                if ($mem_upload_content['UploadDate']) {
+                if (!empty($mem_upload_content['UploadDate'])) {
                     $mem_upload_date = sprintf(_MD_TCW_ABOUTUS_UPLOADED, $mem_upload_content['UploadDate']);
                 }
                 $mem_upload_content['mem_upload_date']                = $mem_upload_date;
@@ -1496,7 +1499,7 @@ class tad_web_aboutus
             return;
         }
 
-        if (!$_SESSION['tad_web_adm'] and !$isMyWeb and empty($_SESSION['LoginParentID'])) {
+        if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginParentID'])) {
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
         } elseif (!empty($_SESSION['LoginParentID']) and $ParentID != $_SESSION['LoginParentID']) {
             redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&ParentID={$_SESSION['LoginParentID']}&op=show_parent", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
@@ -1510,7 +1513,8 @@ class tad_web_aboutus
 
         $mem                   = get_tad_web_mems($_SESSION['LoginParentMemID']);
         $class_mem             = get_tad_web_link_mems($_SESSION['LoginParentMemID'], $DefCateID);
-        $class_mem['AboutMem'] = nl2br($class_mem['AboutMem']);
+        $class_mem             = is_array($class_mem) ? $class_mem : [];
+        $class_mem['AboutMem'] = nl2br(isset($class_mem['AboutMem']) ? (string) $class_mem['AboutMem'] : '');
 
         // die(var_export($class_mem));
         $TadUpFiles->set_col('ParentID', $ParentID, 1);
@@ -1544,7 +1548,7 @@ class tad_web_aboutus
 
                 $mem_upload_date = '';
 
-                if ($mem_upload_content['UploadDate']) {
+                if (!empty($mem_upload_content['UploadDate'])) {
                     $mem_upload_date = sprintf(_MD_TCW_ABOUTUS_UPLOADED, $mem_upload_content['UploadDate']);
                 }
                 $mem_upload_content['mem_upload_date']                = $mem_upload_date;

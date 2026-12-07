@@ -3,6 +3,7 @@ use XoopsModules\Tad_web\WebCate;
 
 // if (!isset($_SESSION['page_cates'])) {
 $arr[_MD_TCW_PAGE_ALLCATE] = 'all';
+$WebID = isset($WebID) ? (int) $WebID : 0;
 if ($WebID) {
     $WebCate = new WebCate($WebID, 'page', 'tad_web_page');
     $tad_web_cate_arr = $WebCate->get_tad_web_cate_arr();

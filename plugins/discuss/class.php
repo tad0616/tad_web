@@ -146,7 +146,7 @@ class tad_web_discuss
 
             $main_data[$i]['show_re_num'] = $show_re_num;
             $main_data[$i]['LastTime']    = $LastTime;
-            if (!$xoopsUser and !$_SESSION['LoginMemID'] and !$_SESSION['LoginParentID']) {
+            if (!$xoopsUser and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
                 if ($MemID) {
                     $main_data[$i]['MemName'] = ('1' != $this->aboutus_setup['mem_fullname']) ? mb_substr($MemName, 0, 1, _CHARSET) . _MD_TCW_SOMEBODY : $MemName;
                 } elseif ($ParentID) {
@@ -255,7 +255,7 @@ class tad_web_discuss
         $xoopsTpl->assign('DiscussContent', $this->bubble($DiscussContent . $DiscussFiles));
         $xoopsTpl->assign('DiscussDate', $DiscussDate);
         $xoopsTpl->assign('LastTime', $LastTime);
-        if (!$xoopsUser and !$_SESSION['LoginMemID'] and !$_SESSION['LoginParentID']) {
+        if (!$xoopsUser and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
             if ($MemID) {
                 $MemName = ('1' != $this->aboutus_setup['mem_fullname']) ? mb_substr($MemName, 0, 1, _CHARSET) . _MD_TCW_SOMEBODY : $MemName;
             } elseif ($ParentID) {
@@ -270,8 +270,8 @@ class tad_web_discuss
         $xoopsTpl->assign('DiscussID', $DiscussID);
         $xoopsTpl->assign('DiscussInfo', sprintf(_MD_TCW_INFO, $MemName, $DiscussDate, $DiscussCounter));
         $xoopsTpl->assign('re', $this->get_re($DiscussID));
-        $xoopsTpl->assign('LoginMemID', $_SESSION['LoginMemID']);
-        $xoopsTpl->assign('LoginParentID', $_SESSION['LoginParentID']);
+        $xoopsTpl->assign('LoginMemID', isset($_SESSION['LoginMemID']) ? $_SESSION['LoginMemID'] : '');
+        $xoopsTpl->assign('LoginParentID', isset($_SESSION['LoginParentID']) ? $_SESSION['LoginParentID'] : '');
 
         $xoopsTpl->assign('xoops_pagetitle', $DiscussTitle);
         $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($DiscussContent), 0, 300));
@@ -316,7 +316,7 @@ class tad_web_discuss
     {
         global $xoTheme, $xoopsUser, $isMyWeb, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
 
-        if (!$_SESSION['tad_web_adm'] and !$isMyWeb and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
+        if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
             redirect_header('index.php', 3, _MD_TCW_LOGIN_TO_POST);
         }
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
@@ -351,7 +351,7 @@ class tad_web_discuss
 
             //設定「uid」欄位預設值
             $uid = (!isset($DBV['uid'])) ? 0 : $DBV['uid'];
-            if ($_SESSION['LoginMemID']) {
+            if (!empty($_SESSION['LoginMemID'])) {
                 //設定「MemID」欄位預設值
                 $MemID = (!isset($DBV['MemID'])) ? $_SESSION['LoginMemID'] : $DBV['MemID'];
 
@@ -360,7 +360,7 @@ class tad_web_discuss
 
                 //設定「LoginMemName」欄位預設值
                 $MemName = (!isset($DBV['MemName'])) ? $_SESSION['LoginMemName'] : $DBV['MemName'];
-            } elseif ($_SESSION['LoginParentID']) {
+            } elseif (!empty($_SESSION['LoginParentID'])) {
                 //設定「MemID」欄位預設值
                 $MemID = (!isset($DBV['MemID'])) ? 0 : $DBV['MemID'];
 
@@ -473,13 +473,13 @@ class tad_web_discuss
             $MemID    = 0;
             $ParentID = 0;
             $MemName  = $xoopsUser->name();
-        } elseif ($_SESSION['LoginMemID']) {
+        } elseif (!empty($_SESSION['LoginMemID'])) {
             $uid      = 0;
             $ParentID = 0;
             $MemID    = $_SESSION['LoginMemID'];
             $MemName  = $_SESSION['LoginMemName'];
             $WebID    = $_SESSION['LoginWebID'];
-        } elseif ($_SESSION['LoginParentID']) {
+        } elseif (!empty($_SESSION['LoginParentID'])) {
             $uid      = 0;
             $MemID    = 0;
             $ParentID = $_SESSION['LoginParentID'];
@@ -709,7 +709,7 @@ class tad_web_discuss
             return true;
         } elseif (!empty($DiscussWebID) and $isMyWeb) {
             return true;
-        } elseif ($_SESSION['tad_web_adm']) {
+        } elseif (!empty($_SESSION['tad_web_adm'])) {
             return true;
         }
 
@@ -783,7 +783,7 @@ class tad_web_discuss
             // $DiscussContent = str_replace(".png]", ".png' hspace=2 align='absmiddle'>", $DiscussContent);
 
             $DiscussContent = $this->bubble($DiscussContent . $DiscussFiles);
-            if (!$xoopsUser and !$_SESSION['LoginMemID'] and !$_SESSION['LoginParentID']) {
+            if (!$xoopsUser and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
                 if ($MemID) {
                     $MemName = ('1' != $this->aboutus_setup['mem_fullname']) ? mb_substr($MemName, 0, 1, _CHARSET) . _MD_TCW_SOMEBODY : $MemName;
                 } elseif ($ParentID) {

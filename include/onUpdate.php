@@ -11,14 +11,17 @@ if (!class_exists('XoopsModules\Tad_web\Update')) {
 }
 function xoops_module_update_tad_web($module, $old_version)
 {
-    global $xoopsDB;
+    global $xoopsDB, $xoopsUser;
     require_once XOOPS_ROOT_PATH . '/modules/tad_web/function.php';
-    define('_EZCLASS', 'https://class.tn.edu.tw');
-    $is_ezclass = XOOPS_URL == _EZCLASS ? true : false;
-    define('_IS_EZCLASS', $is_ezclass);
+    defined('_EZCLASS') || define('_EZCLASS', 'https://class.tn.edu.tw');
+    defined('_IS_EZCLASS') || define('_IS_EZCLASS', XOOPS_URL == _EZCLASS);
 
     Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web");
     Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web/my_webs_data");
+    // 清除「我的網站」快取（舊版管理員檢視他站時會寫入錯誤的清單）
+    foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/my_webs_data/*.json') as $my_webs_data_file) {
+        is_file($my_webs_data_file) && unlink($my_webs_data_file);
+    }
     Utility::mk_dir(XOOPS_ROOT_PATH . '/uploads/tad_web');
     //重新產生外掛設定
     get_dir_plugins('force');

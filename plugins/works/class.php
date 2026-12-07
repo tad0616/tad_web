@@ -126,6 +126,7 @@ class tad_web_works
 
         $cate = $this->WebCate->get_tad_web_cate_arr(null, null, 'works');
 
+        $WorksID = '';
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
             //以下會產生這些變數： $WorksID , $WorkName , $WorksDesc , $WorksDate , $WorksPlace , $uid , $WebID , $WorksCount
             foreach ($all as $k => $v) {
@@ -628,8 +629,11 @@ class tad_web_works
                 $i++;
             }
         } else {
-            $data                  = $xoopsDB->fetchArray($result);
-            $data['list_del_file'] = $TadUpFiles->list_del_file(true, true, explode(',', $data['all_files_sn']), false, false);
+            $data = $xoopsDB->fetchArray($result);
+            if (!is_array($data)) {
+                return [];
+            }
+            $data['list_del_file'] = $TadUpFiles->list_del_file(true, true, explode(',', (string) $data['all_files_sn']), false, false);
         }
 
         return $data;

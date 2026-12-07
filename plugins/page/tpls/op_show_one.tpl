@@ -26,7 +26,7 @@
 <{$files|default:''}>
 
 <div class="row" id="page_tool">
-    <{if $prev_next.next.PageID|default:false}>
+    <{if $prev_next.prev.PageID|default:false}>
     <div class="col-md-6 text-left text-start d-grid gap-2"><a href="page.php?WebID=<{$WebID|default:''}>&PageID=<{$prev_next.prev.PageID}>" class="btn btn-secondary btn-block"><i class="fa fa-chevron-left"></i> <{$prev_next.prev.PageTitle}></a></div>
     <{/if}>
     <{if $prev_next.next.PageID|default:false}>

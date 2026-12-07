@@ -125,7 +125,7 @@ function list_all_class()
         }
     }
     $xoopsTpl->assign('data_count', $data_count);
-    $xoopsTpl->assign('data_count_sum', array_sum($data_count));
+    $xoopsTpl->assign('data_count_sum', array_sum(array_map(function ($n) { return is_numeric($n) ? (int) $n : 0; }, $data_count)));
 }
 
 function view_notice($NoticeID = '')

@@ -28,9 +28,9 @@ if (!function_exists('tad_web_value_map')) {
     }
 }
 
-define('_EZCLASS', 'https://class.tn.edu.tw');
-$is_ezclass = (XOOPS_URL == _EZCLASS) ? true : false;
-define('_IS_EZCLASS', $is_ezclass);
+defined('_EZCLASS') || define('_EZCLASS', 'https://class.tn.edu.tw');
+defined('_IS_EZCLASS') || define('_IS_EZCLASS', XOOPS_URL == _EZCLASS);
+$is_ezclass = _IS_EZCLASS;
 
 $TadUpFiles = new TadUpFiles('tad_web');
 
@@ -56,7 +56,7 @@ if ($xoopsUser) {
     $MyWebs = TadWebTools::MyWebID('all');
 
     //目前瀏覽的是否是我的班級？
-    $isMyWeb = ($_SESSION['tad_web_adm']) ? true : in_array($WebID, $MyWebs);
+    $isMyWeb = (!empty($_SESSION['tad_web_adm'])) ? true : in_array($WebID, $MyWebs);
 } else {
     $LoginMemID       = isset($_SESSION['LoginMemID']) ? $_SESSION['LoginMemID'] : null;
     $LoginMemName     = isset($_SESSION['LoginMemName']) ? $_SESSION['LoginMemName'] : null;
@@ -78,7 +78,7 @@ $BlockPositionTitle = ['block1' => _MD_TCW_TOP_CENTER_BLOCK, 'block2' => _MD_TCW
 function clear_block_cache($WebID)
 {
     $web_blocks_file = XOOPS_VAR_PATH . "/tad_web/$WebID/web_blocks.json";
-    unlink($web_blocks_file);
+    is_file($web_blocks_file) && unlink($web_blocks_file);
     clear_power_cache($WebID);
 }
 
@@ -86,7 +86,7 @@ function clear_block_cache($WebID)
 function clear_plugin_setup($WebID, $plugin)
 {
     $plugin_setup_values_file = XOOPS_VAR_PATH . "/tad_web/$WebID/$plugin/setup_values.json";
-    unlink($plugin_setup_values_file);
+    is_file($plugin_setup_values_file) && unlink($plugin_setup_values_file);
 }
 
 // 清除小幫手設定的儲存值
@@ -123,7 +123,7 @@ function clear_my_webs_data($WebID)
     global $xoopsUser;
     if ($xoopsUser) {
 
-        $uid = ($_SESSION['tad_web_adm'] && isset($_SESSION['tad_web'][$WebID]['WebOwnerUid'])) ? $_SESSION['tad_web'][$WebID]['WebOwnerUid'] : $xoopsUser->uid();
+        $uid = (!empty($_SESSION['tad_web_adm']) && isset($_SESSION['tad_web'][$WebID]['WebOwnerUid'])) ? $_SESSION['tad_web'][$WebID]['WebOwnerUid'] : $xoopsUser->uid();
 
         $my_webs_data_file = XOOPS_VAR_PATH . "/tad_web/my_webs_data/$uid.json";
         if (file_exists($my_webs_data_file)) {
@@ -176,7 +176,7 @@ function get_dir_blocks($mode = '')
     if (file_exists($dir_blocks_file) and '' == $mode) {
         $Config = get_json_file($dir_blocks_file);
     } else {
-        unlink($dir_blocks_file);
+        is_file($dir_blocks_file) && unlink($dir_blocks_file);
         $Config  = [];
         $plugins = get_dir_plugins();
 
@@ -199,7 +199,7 @@ function get_dir_blocks($mode = '')
 //寫入 json 設定檔
 function put_json_file($file, $array)
 {
-    unlink($file);
+    is_file($file) && unlink($file);
     $json = json_encode($array, JSON_UNESCAPED_UNICODE);
     file_put_contents($file, $json);
 }
@@ -423,7 +423,7 @@ function save_web_config($ConfigName, $ConfigValue, $WebID)
     Utility::query($sql, 'ssi', [(string) $ConfigName, (string) $ConfigValue, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $file = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/web_config.php";
-    unlink($file);
+    is_file($file) && unlink($file);
     clear_tad_web_config($WebID);
 }
 
@@ -813,7 +813,7 @@ function get_tad_web($WebID = '', $enable = false, $use_session = true)
         return $_SESSION['tad_web'][$WebID];
     }
 
-    $andEnable = ($enable and !$isMyWeb and !$_SESSION['tad_web_adm']) ? "AND `WebEnable`='1'" : '';
+    $andEnable = ($enable and !$isMyWeb and empty($_SESSION['tad_web_adm'])) ? "AND `WebEnable`='1'" : '';
 
     $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebID`=? ' . $andEnable;
     $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -1304,7 +1304,7 @@ function get_web_cate_arr()
             continue;
         }
         $all['other_web_url']               = isset($other_web_url_arr[$WebID]) ? $other_web_url_arr[$WebID] : '';
-        $all['isMyWeb']                     = ($_SESSION['tad_web_adm']) ? true : in_array($WebID, $MyWebs);
+        $all['isMyWeb']                     = (!empty($_SESSION['tad_web_adm'])) ? true : in_array($WebID, $MyWebs);
         $data_arr[$CateID][$WebID]          = $all;
         $data_arr[$CateID]['WebID'][$WebID] = $WebID;
     }
@@ -1784,7 +1784,7 @@ function delete_tad_web($WebID = '')
     unset($_SESSION['tad_web'][$WebID]);
 
     $file = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/web_config.php";
-    unlink($file);
+    is_file($file) && unlink($file);
 
     $TadUpFiles->set_col('WebOwner', $WebID);
     $TadUpFiles->del_files();
@@ -1944,6 +1944,7 @@ function is_assistant($WebID, $plugin = '', $DefCateID = '', $DefColName = '', $
             }
             $mems[$CateID][$ColName][$ColSN] = $mem;
         }
+        Utility::mk_dir(dirname($assistant_cache_file));
         file_put_contents($assistant_cache_file, json_encode($mems, 256));
     }
     if (isset($mems[$DefCateID][$DefColName][$DefColSN])) {
@@ -1962,7 +1963,7 @@ function isCanEdit($WebID = null, $plugin = '', $CateID = '', $ColName = '', $Co
 
     if (!empty($WebID) and $isMyWeb) {
         return true;
-    } elseif ($_SESSION['tad_web_adm']) {
+    } elseif (!empty($_SESSION['tad_web_adm'])) {
         return true;
     } elseif ($ColName and $ColSN) {
         $mem = is_assistant($WebID, $plugin, $CateID, $ColName, $ColSN);

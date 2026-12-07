@@ -391,7 +391,7 @@ class WebCate
             $data['counter'] = isset($counter[$CateID]) ? $counter[$CateID] : 0;
             $arr[$CateID]    = $data;
             // $arr[$CateID]['power'] = $this->Power->get_power('read', 'CateID', $CateID, $plugin);
-            $arr[$CateID]['power'] = $cates_power[$CateID];
+            $arr[$CateID]['power'] = isset($cates_power[$CateID]) ? $cates_power[$CateID] : '';
         }
 
         // 避免「關於我們」的下拉選單重複
@@ -423,7 +423,7 @@ class WebCate
                 // $arr[$CateID]['assistant'] = get_assistant($this->WebID, $CateID, $this->ColName);
                 // $arr[$CateID]['power'] = $this->Power->get_power('read', 'CateID', $CateID);
 
-                $arr[$CateID]['power'] = $cates_power[$CateID];
+                $arr[$CateID]['power'] = isset($cates_power[$CateID]) ? $cates_power[$CateID] : '';
             }
         }
         // Utility::dd($arr);

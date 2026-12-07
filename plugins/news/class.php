@@ -623,8 +623,8 @@ class tad_web_news
         $prev = $DefNewsSort - 1;
         $next = $DefNewsSort + 1;
 
-        $main['prev'] = $all[$prev];
-        $main['next'] = $all[$next];
+        $main['prev'] = isset($all[$prev]) ? $all[$prev] : [];
+        $main['next'] = isset($all[$next]) ? $all[$next] : [];
 
         return $main;
     }

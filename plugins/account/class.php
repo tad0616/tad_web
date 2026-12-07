@@ -102,6 +102,7 @@ class tad_web_account
         // $total   = $PageBar['total'];
 
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $bar    = '';
 
         $main_data = [];
 
@@ -152,6 +153,7 @@ class tad_web_account
             }
             $i++;
         }
+        $total = $i;
 
         if ($AccountTotal > 0) {
             $AccountTotal = "<span class='text-primary' style='font-size:2em;'>{$AccountTotal}</span>";
@@ -344,7 +346,7 @@ class tad_web_account
         $xoopsTpl->assign('upform', $upform);
 
         // $tags_form = $this->tags->tags_menu("AccountID", $AccountID);
-        $xoopsTpl->assign('tags_form', $tags_form);
+        $xoopsTpl->assign('tags_form', '');
     }
 
     //新增資料到tad_web_account中

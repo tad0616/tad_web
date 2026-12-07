@@ -12,7 +12,7 @@ use XoopsModules\Tad_web\WebCate;
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
 
-if ('enable_my_web' === $_REQUEST['op']) {
+if ('enable_my_web' === Request::getString('op')) {
     $xoopsOption['template_main'] = 'tad_web_config.tpl';
 } else {
     if (!empty($WebID) and $isMyWeb) {
@@ -504,7 +504,7 @@ function enable_my_web($WebID)
 {
     global $xoopsDB;
     $MyWebs  = TadWebTools::MyWebID('0');
-    $isMyWeb = ($_SESSION['tad_web_adm']) ? true : in_array($WebID, $MyWebs);
+    $isMyWeb = (!empty($_SESSION['tad_web_adm'])) ? true : in_array($WebID, $MyWebs);
     if (empty($WebID) or !$isMyWeb) {
         redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOT_OWNER);
     }

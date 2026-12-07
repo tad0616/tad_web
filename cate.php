@@ -70,7 +70,7 @@ function list_all_cate($WebID = '', $ColName = '', $table = '')
     $WebCate->set_WebID($WebID);
     $cate = $WebCate->get_tad_web_cate_arr(true, null, $ColName);
     // Utility::test($cate, 'cate', 'dd');
-    $cate_menu_form = $WebCate->cate_menu($cate['CateID'], 'form', true, false, true, false, false);
+    $cate_menu_form = $WebCate->cate_menu('', 'form', true, false, true, false, false);
     $xoopsTpl->assign('cate_menu_form', $cate_menu_form);
 
     // Utility::dd($cate);

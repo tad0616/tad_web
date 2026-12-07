@@ -65,7 +65,7 @@ require_once __DIR__ . '/footer.php';
 function tad_web_notice_form($NoticeID = '')
 {
     global $xoopsDB, $xoopsTpl;
-    if (!$_SESSION['tad_web_adm']) {
+    if (empty($_SESSION['tad_web_adm'])) {
         redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
     }
 
@@ -124,7 +124,7 @@ function tad_web_notice_form($NoticeID = '')
 function insert_tad_web_notice()
 {
     global $xoopsDB;
-    if (!$_SESSION['tad_web_adm']) {
+    if (empty($_SESSION['tad_web_adm'])) {
         redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
     }
 
@@ -155,7 +155,7 @@ function insert_tad_web_notice()
 function update_tad_web_notice($NoticeID = '')
 {
     global $xoopsDB;
-    if (!$_SESSION['tad_web_adm']) {
+    if (empty($_SESSION['tad_web_adm'])) {
         redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
     }
 
@@ -188,7 +188,7 @@ function update_tad_web_notice($NoticeID = '')
 function delete_tad_web_notice($NoticeID = '')
 {
     global $xoopsDB;
-    if (!$_SESSION['tad_web_adm']) {
+    if (empty($_SESSION['tad_web_adm'])) {
         redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
     }
 

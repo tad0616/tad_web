@@ -6,6 +6,7 @@ use XoopsModules\Tad_login\Tools as TadLoginTools;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
+use Xmf\Request;
 
 $xoTheme->addStylesheet('modules/tad_web/css/module.css');
 $xoTheme->addStylesheet('modules/tadtools/css/xoops.css');
@@ -140,6 +141,7 @@ function tad_web_my_menu($defaltWebID)
     //未登入
     if (!$xoopsUser and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
     } else {
+        $defaltWebName = '';
         if (!empty($_SESSION['LoginMemID'])) {
             $user_kind   = 'mem';
             $user_name   = $_SESSION['LoginMemName'];
@@ -185,12 +187,21 @@ function tad_web_my_menu($defaltWebID)
             $MyWebID   = TadWebTools::MyWebID('1');
 
             $showDefWebID = $defaltWebID;
-            $uid          = $_SESSION['tad_web_adm'] ? get_web_uid($showDefWebID) : $xoopsUser->uid();
+            $is_tad_web_adm = !empty($_SESSION['tad_web_adm']);
+            $get_WebID      = Request::getInt('WebID');
+            $uid            = $is_tad_web_adm ? get_web_uid($showDefWebID) : $xoopsUser->uid();
+
+            // 預設值，避免未進入下方判斷時產生未定義變數
+            $webs             = [];
+            $size             = $quota             = $defalt_used_size             = $percentage             = '';
+            $progress_color   = '';
+            $defaltWebName    = $defaltWebTitle    = '';
+            $back_home        = '';
 
             $my_webs_data_file = XOOPS_VAR_PATH . "/tad_web/my_webs_data/$uid.json";
 
-            if ($_SESSION['tad_web_adm']) {
-                $MyWebID[$_GET['WebID']] = $_GET['WebID'];
+            if ($is_tad_web_adm && $get_WebID > 0) {
+                $MyWebID[$get_WebID] = $get_WebID;
             }
 
             $AllMyWebID = implode(',', $MyWebID);
@@ -198,13 +209,19 @@ function tad_web_my_menu($defaltWebID)
                 // redirect_header(XOOPS_URL, 3, "{$user_name} 名下無任何班網，請重新申請或換個方式登入。");
             }
 
-            $MyWebID = $_SESSION['tad_web_adm'] ? $_GET['WebID'] : $defaltWebID;
+            $MyWebID = $is_tad_web_adm ? $get_WebID : $defaltWebID;
             Utility::test($my_webs_data_file, 'MyWebID', 'dd');
             if ($MyWebID) {
-                if (file_exists($my_webs_data_file)) {
+                // 管理員檢視他站時，清單混有管理員自己的網站，不讀寫該站長的快取，避免污染站長的「我的網站」清單
+                $use_webs_cache = !$is_tad_web_adm;
+                if ($use_webs_cache && file_exists($my_webs_data_file)) {
                     $webs = get_json_file($my_webs_data_file);
+                    $webs = is_array($webs) ? $webs : [];
                     Utility::test($webs, 'webs', 'dd');
-                } elseif (!empty($AllMyWebID)) {
+                }
+                // 快取不存在，或快取中缺少自己名下的網站（快取過期）時，重新查詢
+                if (!empty($AllMyWebID) && (!$use_webs_cache || !file_exists($my_webs_data_file) || (!isset($webs[$MyWebID]) && in_array((int) $MyWebID, array_map('intval', explode(',', $AllMyWebID)), true)))) {
+                    $webs = [];
                     $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebID` IN (' . $AllMyWebID . ') ORDER BY `WebSort`';
                     $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
                     $i      = $defalt_used_size      = 0;
@@ -228,18 +245,20 @@ function tad_web_my_menu($defaltWebID)
 
                         $i++;
                     }
-                    file_put_contents($my_webs_data_file, json_encode($webs, 256));
+                    if ($use_webs_cache) {
+                        file_put_contents($my_webs_data_file, json_encode($webs, 256));
+                    }
                 }
 
                 if (!empty($showDefWebID)) {
                     $defaltWebID = $showDefWebID;
                 }
 
-                $defaltWebID = $_SESSION['tad_web_adm'] ? $_GET['WebID'] : $defaltWebID;
+                $defaltWebID = $is_tad_web_adm ? $get_WebID : $defaltWebID;
 
-                $defaltWebTitle   = $webs[$defaltWebID]['title'];
-                $defaltWebName    = $webs[$defaltWebID]['name'];
-                $defalt_used_size = (int) $webs[$defaltWebID]['used_size'];
+                $defaltWebTitle   = isset($webs[$defaltWebID]['title']) ? $webs[$defaltWebID]['title'] : '';
+                $defaltWebName    = isset($webs[$defaltWebID]['name']) ? $webs[$defaltWebID]['name'] : '';
+                $defalt_used_size = isset($webs[$defaltWebID]['used_size']) ? (int) $webs[$defaltWebID]['used_size'] : 0;
 
                 $back_home = empty($defaltWebName) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, $defaltWebName);
 
@@ -252,7 +271,7 @@ function tad_web_my_menu($defaltWebID)
 
                 $size = size2mb($defalt_used_size);
 
-                $percentage = round($size / $quota, 2) * 100;
+                $percentage = $quota > 0 ? round($size / $quota, 2) * 100 : 0;
 
                 if ($percentage <= 70) {
                     $progress_color = 'success';
@@ -304,6 +323,7 @@ function tad_web_my_menu($defaltWebID)
             $xoopsTpl->assign('closed_webs', $closed_webs);
         }
 
+        $menu_var = [];
         if (!empty($defaltWebID)) {
             if (!file_exists(XOOPS_ROOT_PATH . "/uploads/tad_web/{$defaltWebID}/menu_var.php")) {
                 mk_menu_var_file($defaltWebID);

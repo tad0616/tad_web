@@ -234,7 +234,7 @@ class tad_web_action
         if ($gphoto_link != '') {
             $fancybox = new FancyBox('.fancybox_ActionID', 640, 480);
             $fancybox->render(false, null, false);
-            list($url, $key) = explode('?key=', $gphoto_link);
+            list($url, $key) = array_pad(explode('?key=', $gphoto_link, 2), 2, '');
             $pics = $this->tad_gphotos_list($ActionID, $url, $key);
         } else {
             $pics = $TadUpFiles->show_files('upfile', null, null, null, null, null, null, null, $this->setup['auto_play_images']); //是否縮圖,顯示模式 filename、small,顯示描述,顯示下載次數

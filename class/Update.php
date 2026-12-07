@@ -164,7 +164,7 @@ class Update
     {
         global $xoopsDB;
 
-        unlink(XOOPS_ROOT_PATH . '/modules/tad_web/menu.php');
+        is_file(XOOPS_ROOT_PATH . '/modules/tad_web/menu.php') && unlink(XOOPS_ROOT_PATH . '/modules/tad_web/menu.php');
         Utility::delete_directory(XOOPS_ROOT_PATH . '/modules/tad_web/plugins/menu');
 
         $sql = 'DROP TABLE IF EXISTS ' . $xoopsDB->prefix('tad_web_menu');

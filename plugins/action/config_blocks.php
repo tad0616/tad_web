@@ -1,6 +1,7 @@
 <?php
 use XoopsModules\Tadtools\Utility;
 global $xoopsDB;
+$WebID = isset($WebID) ? (int) $WebID : 0;
 $sql = 'SELECT `ActionID`, `ActionName`, `ActionDate` FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `WebID`=? ORDER BY `ActionDate` DESC';
 $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 $action_id_arr[_MD_TCW_ACTION_BLOCK_SLIDE_RAND] = '';
