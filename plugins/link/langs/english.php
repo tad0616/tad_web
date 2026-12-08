@@ -3,6 +3,7 @@ define('_MD_TCW_LINK', 'Links');
 define('_MD_TCW_LINK_ADD', 'Add Website');
 define('_MD_TCW_LINK_SHORT', 'Website');
 define('_MD_TCW_LINKURL', 'Links URL');
+define('_MD_TCW_LINK_URL_INVALID', 'The link URL must start with http:// or https://');
 define('_MD_TCW_LINKID', 'Number');
 define('_MD_TCW_LINKTITLE', 'Site name');
 define('_MD_TCW_LINKDESC', 'Description');

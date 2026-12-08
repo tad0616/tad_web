@@ -141,6 +141,10 @@ class tad_web_link
             $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
+            // 舊資料可能存有非 http／https 的連結，輸出前先排除
+            if (!preg_match('/^https?:\/\//i', (string) $LinkUrl)) {
+                $main_data[$i]['LinkUrl'] = '';
+            }
             $main_data[$i]['LinkShortUrl'] = xoops_substr($LinkUrl, 0, 100, '...');
             $LinkDesc = nl2br(xoops_substr(strip_tags($LinkDesc), 0, 150));
             $main_data[$i]['LinkDesc'] = $LinkDesc;
@@ -290,7 +294,7 @@ class tad_web_link
 
         $LinkTitle = (string) ($_POST['LinkTitle'] ?? '');
         $LinkDesc = (string) ($_POST['LinkDesc'] ?? '');
-        $LinkUrl = (string) ($_POST['LinkUrl'] ?? '');
+        $LinkUrl = $this->valid_link_url((string) ($_POST['LinkUrl'] ?? ''));
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name = (string) ($_POST['tag_name'] ?? '');
         $LinkCounter = (int) ($_POST['LinkCounter'] ?? 0);
@@ -313,6 +317,20 @@ class tad_web_link
         return $LinkID;
     }
 
+    //檢查網站連結只允許 http／https，未寫協定時自動補上 https://
+    private function valid_link_url(string $LinkUrl, $LinkID = '')
+    {
+        $LinkUrl = trim($LinkUrl);
+        if ('' !== $LinkUrl && !preg_match('/^[a-z][a-z0-9+.\-]*:/i', $LinkUrl)) {
+            $LinkUrl = 'https://' . ltrim($LinkUrl, '/');
+        }
+        if (!preg_match('/^https?:\/\/[^\s"\'<>]+$/i', $LinkUrl)) {
+            $back = empty($LinkID) ? '' : '&LinkID=' . (int) $LinkID;
+            redirect_header("link.php?WebID={$this->WebID}&op=edit_form{$back}", 3, _MD_TCW_LINK_URL_INVALID);
+        }
+        return $LinkUrl;
+    }
+
     //更新tad_web_link某一筆資料
     public function update($LinkID = '')
     {
@@ -326,7 +344,7 @@ class tad_web_link
 
         $LinkTitle = (string) ($_POST['LinkTitle'] ?? '');
         $LinkDesc = (string) ($_POST['LinkDesc'] ?? '');
-        $LinkUrl = (string) ($_POST['LinkUrl'] ?? '');
+        $LinkUrl = $this->valid_link_url((string) ($_POST['LinkUrl'] ?? ''), $LinkID);
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name = (string) ($_POST['tag_name'] ?? '');
         $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'link');

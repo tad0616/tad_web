@@ -35,7 +35,7 @@
                 <{$smarty.const._MD_TCW_LINKURL}>
             </label>
             <div class="col-md-8">
-                <input type="text" name="LinkUrl" value="<{$LinkUrl|default:''}>" id="LinkUrl" class="form-control validate[required]" placeholder="<{$smarty.const._MD_TCW_LINKURL}>">
+                <input type="text" name="LinkUrl" value="<{$LinkUrl|default:''|escape:'html'}>" id="LinkUrl" class="form-control validate[required]" placeholder="<{$smarty.const._MD_TCW_LINKURL}>">
             </div>
             <div class="col-md-2">
                 <button type="button" class="btn btn-success" id="LinkGet"><{$smarty.const._MD_TCW_LINK_AUTO_GET}></button>

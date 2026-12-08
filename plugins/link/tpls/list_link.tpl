@@ -17,7 +17,7 @@
                     <{if isset($link.cate.CateID)}>
                         <span class="badge badge-success bg-success"><a href="link.php?WebID=<{$link.WebID}>&CateID=<{$link.cate.CateID}>" style="color: #FFFFFF;"><{$link.cate.CateName|escape:'html'}></a></span>
                     <{/if}>
-                    <a href="<{$link.LinkUrl}>" target="_blank"><{$link.LinkTitle}></a>
+                    <a href="<{$link.LinkUrl|escape:'html'}>" target="_blank"><{$link.LinkTitle}></a>
 
                     <{*if $link.isMyWeb or $link.isAssistant*}>
                     <{*if $link.isCanEdit*}>
@@ -28,7 +28,7 @@
 
                     <{if $link.hide_link!='1'}>
                         <div style="margin: 6px 0px;">
-                            <a href="<{$link.LinkUrl}>" target="_blank"><{$link.LinkShortUrl}></a>
+                            <a href="<{$link.LinkUrl|escape:'html'}>" target="_blank"><{$link.LinkShortUrl|escape:'html'}></a>
                         </div>
                     <{/if}>
 
