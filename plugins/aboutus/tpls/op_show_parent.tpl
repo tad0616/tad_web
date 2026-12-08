@@ -1,12 +1,12 @@
 <h2>
-    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
 </h2>
 
 <div style="font-size: 2em; margin: 30px auto;">
     <{if isset($mem_column_map.MemNum)}>
         <label class="badge badge-primary bg-primary"><{$class_mem.MemNum}></label>
     <{/if}>
-    <{$mem.MemName}>
+    <{$mem.MemName|escape:'html'}>
     <{if isset($mem_column_map.MemUnicode)}>
         (<{$mem.MemUnicode}>)
     <{/if}>
@@ -16,7 +16,7 @@
 <form action="aboutus.php?WebID=<{$WebID|default:''}>" method="post" enctype="multipart/form-data" role="form" class="form-horizontal">
     <div class="row">
         <div class="col-md-3">
-            <img src="<{$pic|default:''}>" alt="<{$mem.MemName}><{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship}>" class="img-fluid img-rounded">
+            <img src="<{$pic|default:''}>" alt="<{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship}>" class="img-fluid img-rounded">
             <br>
             <input type="file" name="upfile[]"  maxlength="1" accept="gif|jpg|png|GIF|JPG|PNG">
         </div>
@@ -32,7 +32,7 @@
 
             <div class="form-group row mb-3">
                 <label class="col-md-4 col-form-label text-sm-right text-sm-end control-label">
-                    <{$smarty.const._MD_TCW_ABOUTUS_YOUR_ARE}><{$mem.MemName}><{$smarty.const._MD_TCW_ABOUTUS_S}>
+                    <{$smarty.const._MD_TCW_ABOUTUS_YOUR_ARE}><{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_S}>
                 </label>
                 <div class="col-md-8">
                     <input type="text" name="Reationship"  class="form-control" value="<{$parent.Reationship}>">
@@ -62,7 +62,7 @@
 </form>
 
 <{if $stud_scores.main_data|default:false}>
-    <h2><{$mem.MemName}><{$smarty.const._MD_TCW_ABOUTUS_UPLOADED_WORKS}></h2>
+    <h2><{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_UPLOADED_WORKS}></h2>
     <table class="table">
         <tr>
             <th><{$smarty.const._MD_TCW_WORKS_NAME}></th>

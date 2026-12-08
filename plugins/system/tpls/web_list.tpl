@@ -4,7 +4,7 @@
 
     <select size=5 title="Select Web" onChange="location.href=this.value" class="form-control form-select">
         <{foreach from=$bc.webs item=web}>
-            <option value="<{$web.url}>" <{if $bc.DefWebID == $web.WebID}>selected="selected"<{/if}>><{if $web.name|default:false}><{$web.name}><{else}><{$web.title}><{/if}> <{if $web.title!==$web.name and $web.name!=''}>(<{$web.title}>)<{/if}></option>
+            <option value="<{$web.url}>" <{if $bc.DefWebID == $web.WebID}>selected="selected"<{/if}>><{if $web.name|default:false}><{$web.name|escape:'html'}><{else}><{$web.title|escape:'html'}><{/if}> <{if $web.title!==$web.name and $web.name!=''}>(<{$web.title|escape:'html'}>)<{/if}></option>
         <{/foreach}>
     </select>
 <{/if}>

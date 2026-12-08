@@ -1,14 +1,14 @@
 <{if $homework_data|default:false}>
     <{if $web_display_mode=='index' and $homework_data|default:false}>
         <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-            <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$homework.PluginTitle|default:''}>"></a>
+            <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$homework.PluginTitle|default:''|escape:'html'}>"></a>
         <{else}>
-            <h3><a href="<{$xoops_url}>/modules/tad_web/homework.php"><{$homework.PluginTitle|default:''}></a></h3>
+            <h3><a href="<{$xoops_url}>/modules/tad_web/homework.php"><{$homework.PluginTitle|default:''|escape:'html'}></a></h3>
         <{/if}>
     <{elseif $web_display_mode=='index_plugin'}>
-        <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$homework.PluginTitle|default:''}></h2>
+        <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$homework.PluginTitle|default:''|escape:'html'}></h2>
         <{elseif $web_display_mode=='home_plugin'}>
-        <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$homework.PluginTitle|default:''}></h2>
+        <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$homework.PluginTitle|default:''|escape:'html'}></h2>
     <{/if}>
 
     <{if $WebID|default:false}>
@@ -106,7 +106,7 @@
             <{foreach  from=$homework_data item=homework}>
                 <tr>
                     <td>
-                        <a href="homework.php?WebID=<{$homework.WebID}>&HomeworkID=<{$homework.HomeworkID}>"><{$homework.WebName}> <{$homework.toCal}> (<{$homework.Week}>) <{$smarty.const._MD_TCW_HOMEWORK}></a>
+                        <a href="homework.php?WebID=<{$homework.WebID}>&HomeworkID=<{$homework.HomeworkID}>"><{$homework.WebName|escape:'html'}> <{$homework.toCal}> (<{$homework.Week}>) <{$smarty.const._MD_TCW_HOMEWORK}></a>
                         <{*if $homework.isCanEdit*}>
                         <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($homework.cate.CateID) && isset($smarty.session.isAssistant.homework) && $homework.cate.CateID == $smarty.session.isAssistant.homework)}>
                             <a href="javascript:delete_homework_func(<{$homework.HomeworkID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>

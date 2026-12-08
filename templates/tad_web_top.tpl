@@ -6,7 +6,7 @@
             <li class="list-group-item">
                 <span class="badge badge-success bg-success"><{$rank|default:''}></span>
                 <span class="badge badge-success bg-success"><{$i|default:''}></span>
-                <a href="<{$xoops_url}>/modules/tad_web/index.php?WebID=<{$WebID|default:''}>" target="_blank"><{$WebNames.$WebID}> (<{$WebTitles.$WebID}>)</a>
+                <a href="<{$xoops_url}>/modules/tad_web/index.php?WebID=<{$WebID|default:''}>" target="_blank"><{$WebNames.$WebID|escape:'html'}> (<{$WebTitles.$WebID|escape:'html'}>)</a>
             </li>
         <{/if}>
         <{assign var="i" value=$i+1}>
@@ -21,7 +21,7 @@
             <li class="list-group-item">
                 <span class="badge badge-success bg-success"><{$top.count}></span>
                 <span class="badge badge-success bg-success"><{$rank|default:''}></span>
-                <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.dirname}>.php?WebID=<{$top.WebID}>" target="_blank"><{$top.WebName}> (<{$top.WebTitle}>)</a>
+                <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.dirname}>.php?WebID=<{$top.WebID}>" target="_blank"><{$top.WebName|escape:'html'}> (<{$top.WebTitle|escape:'html'}>)</a>
             </li>
         <{/foreach}>
     </ul>

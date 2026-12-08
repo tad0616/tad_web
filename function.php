@@ -6,6 +6,29 @@ use XoopsModules\Tad_web\Tools as TadWebTools;
 
 require_once __DIR__ . '/include/token.php';
 
+// 交給佈景的選單（佈景直接輸出 title，依 XOOPS 慣例須先跳脫），遞迴處理子選單
+if (!function_exists('tad_web_escape_menu_titles')) {
+    function tad_web_escape_menu_titles($menu)
+    {
+        if (!is_array($menu)) {
+            return $menu;
+        }
+        foreach ($menu as $k => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            if (isset($item['title']) && is_string($item['title'])) {
+                $menu[$k]['title'] = htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8');
+            }
+            if (isset($item['submenu']) && is_array($item['submenu'])) {
+                $menu[$k]['submenu'] = tad_web_escape_menu_titles($item['submenu']);
+            }
+        }
+
+        return $menu;
+    }
+}
+
 // 將清單（陣列或以分隔符號串接的字串）轉成「值 => true」的對照表，供樣板以 isset() 判斷，
 // 取代樣板中的 |in_array（Smarty 4 會對未註冊的 PHP 函式修飾器發出棄用通知）
 if (!function_exists('tad_web_value_map')) {
@@ -1275,7 +1298,7 @@ function get_tad_web_cate_menu_options($default_CateID = '0')
     $option = '';
     while (list($CateID, $CateName) = $xoopsDB->fetchRow($result)) {
         $selected = ($CateID == $default_CateID) ? 'selected = "selected"' : '';
-        $option .= "<option value='{$CateID}' $selected>{$CateName}</option>";
+        $option .= "<option value='" . (int) $CateID . "' $selected>" . htmlspecialchars((string) $CateName, ENT_QUOTES, 'UTF-8') . '</option>';
     }
 
     return $option;

@@ -51,7 +51,7 @@ $xoopsTpl->assign('plugin_menu_var', $plugin_menu_var);
 // 整理後的檔，會隨著簡化選單而架構有所不同
 if (!empty($Web)) {
     Utility::test($menu_var, 'var', 'dd');
-    $xoopsTpl->assign('menu_var', $menu_var);
+    $xoopsTpl->assign('menu_var', tad_web_escape_menu_titles($menu_var));
 }
 
 $xoopsTpl->assign('isMyWeb', $isMyWeb);
@@ -63,12 +63,12 @@ Utility::test(_DISPLAY_MODE, 'test', 'dd');
 $xoopsTpl->assign('web_display_mode', _DISPLAY_MODE);
 
 if ($WebID and _DISPLAY_MODE === 'home') {
-    $xoopsTpl->assign('xoops_pagetitle', $WebTitle);
-    $xoopsTpl->assign('xoops_sitename', $WebName);
+    $xoopsTpl->assign('xoops_pagetitle', htmlspecialchars((string) ($WebTitle), ENT_QUOTES, 'UTF-8'));
+    $xoopsTpl->assign('xoops_sitename', htmlspecialchars((string) ($WebName), ENT_QUOTES, 'UTF-8'));
     $xoopsTpl->assign('logo_img', XOOPS_URL . "/uploads/tad_web/{$WebID}/header_480.png");
-    $xoopsTpl->assign('fb_description', $WebName);
+    $xoopsTpl->assign('fb_description', htmlspecialchars((string) ($WebName), ENT_QUOTES, 'UTF-8', false));
 } elseif ($WebID and _DISPLAY_MODE !== 'home') {
-    $xoopsTpl->assign('xoops_sitename', $WebName);
+    $xoopsTpl->assign('xoops_sitename', htmlspecialchars((string) ($WebName), ENT_QUOTES, 'UTF-8'));
     $xoopsTpl->assign('logo_img', XOOPS_URL . "/uploads/tad_web/{$WebID}/header_480.png");
 }
 
@@ -146,7 +146,7 @@ function tad_web_my_menu($defaltWebID)
             $user_kind   = 'mem';
             $user_name   = $_SESSION['LoginMemName'] ?? null;
             $defaltWebID = $_SESSION['LoginWebID'] ?? null;
-            $back_home   = empty($WebTitle) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, $WebTitle);
+            $back_home   = empty($WebTitle) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, htmlspecialchars((string) $WebTitle, ENT_QUOTES, 'UTF-8'));
             // $add_power = ['discuss'];
             $add_power = [];
             //小幫手
@@ -167,7 +167,7 @@ function tad_web_my_menu($defaltWebID)
             $user_kind   = 'parent';
             $user_name   = $_SESSION['LoginParentName'] ?? null;
             $defaltWebID = $_SESSION['LoginWebID'] ?? null;
-            $back_home   = empty($WebTitle) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, $WebTitle);
+            $back_home   = empty($WebTitle) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, htmlspecialchars((string) $WebTitle, ENT_QUOTES, 'UTF-8'));
             $add_power   = ['discuss']; //小幫手
             if (!isset($_SESSION['isAssistant'])) {
                 $sql    = 'SELECT `CateID`, `plugin` FROM `' . $xoopsDB->prefix('tad_web_cate_assistant') . '` WHERE `AssistantType` = ? AND `AssistantID` = ?';
@@ -260,7 +260,7 @@ function tad_web_my_menu($defaltWebID)
                 $defaltWebName    = isset($webs[$defaltWebID]['name']) ? $webs[$defaltWebID]['name'] : '';
                 $defalt_used_size = isset($webs[$defaltWebID]['used_size']) ? (int) $webs[$defaltWebID]['used_size'] : 0;
 
-                $back_home = empty($defaltWebName) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, $defaltWebName);
+                $back_home = empty($defaltWebName) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, htmlspecialchars((string) $defaltWebName, ENT_QUOTES, 'UTF-8'));
 
                 if (!defined('_SHOW_UNABLE')) {
                     define('_SHOW_UNABLE', '1');
@@ -288,7 +288,7 @@ function tad_web_my_menu($defaltWebID)
             $xoopsTpl->assign('percentage', $percentage);
             $xoopsTpl->assign('progress_color', $progress_color);
             $xoopsTpl->assign('webs', $webs);
-            $xoopsTpl->assign('adm_defaltWebName', sprintf(_MD_TCW_ADM_DEFALTWEBNAME, $defaltWebName));
+            $xoopsTpl->assign('adm_defaltWebName', sprintf(_MD_TCW_ADM_DEFALTWEBNAME, htmlspecialchars((string) $defaltWebName, ENT_QUOTES, 'UTF-8')));
 
             if (isset($_SESSION['isAssistant'])) {
                 $xoopsTpl->assign('isAssistant', $_SESSION['isAssistant']);
@@ -333,7 +333,7 @@ function tad_web_my_menu($defaltWebID)
         Utility::test($menu_var, 'menu_var', 'dd');
         Utility::test($add_power, 'add_power', 'dd');
         $xoopsTpl->assign('user_kind', $user_kind);
-        $xoopsTpl->assign('say_hi', sprintf(_MD_TCW_HI, $user_name));
+        $xoopsTpl->assign('say_hi', sprintf(_MD_TCW_HI, htmlspecialchars((string) $user_name, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('back_home', $back_home);
         $xoopsTpl->assign('defaltWebID', $defaltWebID);
         $xoopsTpl->assign('menu_plugins', $menu_var);

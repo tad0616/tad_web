@@ -22,7 +22,7 @@
                                 <option value="<{$now_year|default:''}>" <{if $op=="new_class"}>selected<{/if}>><{$now_year|default:''}></option>
                                 <option value="<{$next_year|default:''}>"><{$next_year|default:''}></option>
                             </select>
-                            <input type="text" name="newCateName" value="<{$now_cate.CateName}>" class="form-control">
+                            <input type="text" name="newCateName" value="<{$now_cate.CateName|escape:'html'}>" class="form-control">
                         </div>
                     </div>
                 </div>
@@ -57,7 +57,7 @@
                     <div class="col-md-9">
                         <div class="form-check form-check-inline checkbox-inline">
                             <label class="form-check-label" for="hide_class">
-                                <input class="form-check-input" id="hide_class" type="checkbox" name="hide_class" value='1' <{if $hide_class==$CateID}>checked<{/if}>>
+                                <input class="form-check-input" id="hide_class" type="checkbox" name="hide_class" value='1' <{if isset($hide_class) && $hide_class==$CateID}>checked<{/if}>>
                                 <{$smarty.const._MD_TCW_ABOUTUS_HIDE_CLASS_DESC}>
                             </label>
                         </div>
@@ -73,7 +73,7 @@
                             <select name="form_CateID" class="form-control form-select">
                                 <option value=""><{$smarty.const._MD_TCW_STUDENT_NO_COPY}></option>
                                 <{foreach from=$old_cate item=cate}>
-                                <option value="<{$cate.CateID}>"><{$cate.CateNameMem}></option>
+                                <option value="<{$cate.CateID}>"><{$cate.CateNameMem|escape:'html'}></option>
                                 <{/foreach}>
                             </select>
                         </div>
@@ -116,7 +116,7 @@
                 <tr id="CateID_<{$cate.CateID}>" <{if $cate.CateEnable!=1}>style="background: #cfcfcf;"<{/if}>>
                     <td>
                         <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;margin:0px 4px;" alt="<{$smarty.const._TAD_SORTABLE}>" title="<{$smarty.const._TAD_SORTABLE}>">
-                        <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+                        <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
                         <{if $cate.CateEnable!=1}>
                         <a href="javascript:del_class(<{$cate.CateID}>)" class="btn btn-sm btn-xs btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
                         <{/if}>

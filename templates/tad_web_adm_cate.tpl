@@ -10,7 +10,7 @@
                     <{$smarty.const._MA_TADWEB_CATENAME}>
                 </label>
                 <div class="col-md-3">
-                    <input type="text" name="CateName" id="CateName" class="form-control validate[required]" value="<{$CateName|default:''}>" placeholder="<{$smarty.const._MA_TADWEB_CATENAME}>">
+                    <input type="text" name="CateName" id="CateName" class="form-control validate[required]" value="<{$CateName|default:''|escape:'html'}>" placeholder="<{$smarty.const._MA_TADWEB_CATENAME}>">
                 </div>
                 <div class="col-md-8">
                     <input type='hidden' name="CateID" value="<{$CateID|default:''}>">
@@ -78,7 +78,7 @@
                                 <select id="repository<{$i|default:''}>" size="12" multiple="multiple" tmt:linkedselect="true" class="form-control" style="height: 200px;">
                                     <{foreach from=$cate.repository item=opt}>
                                     <{if $opt.WebID|default:false}>
-                                        <option value="<{$opt.WebID}>"><{$opt.WebOwner}> (<{$opt.WebTitle}>)</option>
+                                        <option value="<{$opt.WebID}>"><{$opt.WebOwner|escape:'html'}> (<{$opt.WebTitle|escape:'html'}>)</option>
                                     <{/if}>
                                     <{/foreach}>
                                 </select>
@@ -100,7 +100,7 @@
                                 <select id="destination<{$i|default:''}>" size="12" multiple="multiple" tmt:linkedselect="true" class="form-control" style="height: 200px;">
                                     <{foreach from=$cate.destination item=opt}>
                                     <{if $opt.WebID|default:false}>
-                                        <option value="<{$opt.WebID}>"><{$opt.WebOwner}> (<{$opt.WebTitle}>)</option>
+                                        <option value="<{$opt.WebID}>"><{$opt.WebOwner|escape:'html'}> (<{$opt.WebTitle|escape:'html'}>)</option>
                                     <{/if}>
                                     <{/foreach}>
                                 </select>

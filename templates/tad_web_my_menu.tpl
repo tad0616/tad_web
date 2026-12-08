@@ -92,7 +92,7 @@
                                 <td>
                                     <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
                                         <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
-                                        <{$plugin.title}>
+                                        <{$plugin.title|escape:'html'}>
                                     </a>
                                 </td>
 
@@ -135,7 +135,7 @@
                                 <td>
                                     <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
                                         <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
-                                        <{$plugin.title}>
+                                        <{$plugin.title|escape:'html'}>
                                     </a>
                                 </td>
 
@@ -171,7 +171,7 @@
                 <{if $webs|default:false}>
                     <select class="form-control form-select" title="Select Web" onChange="location.href=this.value">
                         <{foreach from=$webs item=web}>
-                            <option value="<{$web.url}>" <{if $web.WebID==$WebID}>selected<{/if}>><{$web.title}> (<{$web.name}>)</option>
+                            <option value="<{$web.url}>" <{if $web.WebID==$WebID}>selected<{/if}>><{$web.title|escape:'html'}> (<{$web.name|escape:'html'}>)</option>
                         <{/foreach}>
                     </select>
                 <{/if}>
@@ -198,7 +198,7 @@
                                     <td>
                                         <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
                                         <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
-                                        <{$plugin.title}>
+                                        <{$plugin.title|escape:'html'}>
                                         </a>
                                     </td>
 
@@ -235,7 +235,7 @@
                                 <tr style="background-color: #dfdfdf;">
                                     <td style="background-color: #dfdfdf; color:#5f5f5f;">
                                         <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
-                                        <{$plugin.title}>
+                                        <{$plugin.title|escape:'html'}>
                                     </td>
                                     <td colspan=4 style="background-color: #dfdfdf;">
                                         <a href="<{$xoops_url}>/modules/tad_web/config.php?WebID=<{$plugin.WebID}>&dirname=<{$plugin.dirname}>&op=enabe_plugin&<{$tad_web_token_query|default:''}>" class="btn btn-primary btn-sm btn-xs"><{$smarty.const._MD_TCW_ENABLE_PLUGIN}></a>
@@ -249,7 +249,7 @@
                 <div class="progress progress-striped">
                     <div class="progress-bar progress-bar-<{$progress_color|default:''}>" role="progressbar" data-transitiongoal="<{$percentage|default:''}>"></div>
                 </div>
-                <span title="<{$defaltWebID|default:''}>"><{$defaltWebName|default:''}></span><{$smarty.const._MD_TCW_USED_SPACE}><{$size|default:''}>MB/<{$quota|default:''}>MB (<a href="index.php?op=check_quota&WebID=<{$defaltWebID|default:''}>"><{$percentage|default:''}>%</a>)
+                <span title="<{$defaltWebID|default:''}>"><{$defaltWebName|default:''|escape:'html'}></span><{$smarty.const._MD_TCW_USED_SPACE}><{$size|default:''}>MB/<{$quota|default:''}>MB (<a href="index.php?op=check_quota&WebID=<{$defaltWebID|default:''}>"><{$percentage|default:''}>%</a>)
                 <{if $_IS_EZCLASS|default:false && $percentage|default:0 > 95}>
                     <div style="font-size: 0.7rem; color:rgb(180, 76, 76)">若空間已滿，請來信 tad@tn.edu.tw 並附上班網網址 <{$xoops_url}>/<{$WebID|default:''}>，我們將為您擴充空間。</div>
                 <{/if}>
@@ -258,7 +258,7 @@
             <div class="d-grid gap-2">
                 <{if $closed_webs|default:false}>
                     <{foreach from=$closed_webs item=web}>
-                        <a href="<{$web.url}>" class="btn btn-secondary w-100"><{$smarty.const._MD_TCW_ENABLE}> <{$web.name}></a>
+                        <a href="<{$web.url}>" class="btn btn-secondary w-100"><{$smarty.const._MD_TCW_ENABLE}> <{$web.name|escape:'html'}></a>
                     <{/foreach}>
                 <{/if}>
 

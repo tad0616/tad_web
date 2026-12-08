@@ -1,13 +1,13 @@
 <{if $web_display_mode=='index' and $discuss_data|default:false}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$discuss.PluginTitle|default:''}>"></a>
+        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$discuss.PluginTitle|default:''|escape:'html'}>"></a>
     <{else}>
-        <h3><a href="<{$xoops_url}>/modules/tad_web/discuss.php"><{$discuss.PluginTitle|default:''}></a></h3>
+        <h3><a href="<{$xoops_url}>/modules/tad_web/discuss.php"><{$discuss.PluginTitle|default:''|escape:'html'}></a></h3>
     <{/if}>
 <{elseif $web_display_mode=='index_plugin'}>
-    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$discuss.PluginTitle|default:''}></h2>
+    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$discuss.PluginTitle|default:''|escape:'html'}></h2>
 <{elseif $web_display_mode=='home_plugin'}>
-    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$discuss.PluginTitle|default:''}></h2>
+    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$discuss.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 <{if $discuss_data|default:false}>
@@ -44,7 +44,7 @@
                         <td style="text-align:center;"><{$discuss.LastTime}></td>
                         <td>
                             <{if isset($discuss.cate.CateID)}>
-                                <span class="badge badge-success bg-success"><a href="discuss.php?WebID=<{$discuss.WebID}>&CateID=<{$discuss.cate.CateID}>" style="color: #FFFFFF;"><{$discuss.cate.CateName}></a></span>
+                                <span class="badge badge-success bg-success"><a href="discuss.php?WebID=<{$discuss.WebID}>&CateID=<{$discuss.cate.CateID}>" style="color: #FFFFFF;"><{$discuss.cate.CateName|escape:'html'}></a></span>
                             <{/if}>
                             <a href="discuss.php?WebID=<{$discuss.WebID}>&DiscussID=<{$discuss.DiscussID}>"><{$discuss.DiscussTitle}></a>
                             <{$discuss.show_re_num}>
@@ -54,7 +54,7 @@
                                 <a href="discuss.php?WebID=<{$discuss.WebID}>&op=edit_form&DiscussID=<{$discuss.DiscussID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                             <{/if}>
                         </td>
-                        <td style="text-align:center;"><{$discuss.MemName}></td>
+                        <td style="text-align:center;"><{$discuss.MemName|escape:'html'}></td>
                         <td style="text-align:center;"><{$discuss.DiscussCounter}></td>
                         <{if $web_display_mode=="index" or $web_display_mode=="index_plugin"}>
                             <td style="text-align:center;" class="common_team_content">

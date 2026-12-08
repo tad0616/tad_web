@@ -1,5 +1,5 @@
 <h3>
-    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
     <{$setup_stud|default:''}>
 </h3>
 
@@ -12,13 +12,13 @@
                     <{$show_files|default:''}>
                 </label>
                 <div class="col-md-8">
-                    <h2><{$MemName|default:''}></h2>
+                    <h2><{$MemName|default:''|escape:'html'}></h2>
                     <input type="file" name="upfile[]"  maxlength="1" accept="gif|jpg|png|GIF|JPG|PNG">
                 </div>
             </div>
 
             <{if $LoginMemID|default:false}>
-                <input type="hidden" name="MemName" value="<{$MemName|default:''}>">
+                <input type="hidden" name="MemName" value="<{$MemName|default:''|escape:'html'}>">
                 <input type="hidden" name="MemSex" value="<{$MemSex|default:''}>">
                 <input type="hidden" name="MemEnable" value="<{$MemEnable|default:''}>">
             <{else}>
@@ -29,7 +29,7 @@
                             <{$smarty.const._MD_TCW_MEM_NAME}>
                         </label>
                         <div class="col-md-9">
-                            <input type="text" name="MemName" value="<{$MemName|default:''}>" id="MemName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_NAME}>">
+                            <input type="text" name="MemName" value="<{$MemName|default:''|escape:'html'}>" id="MemName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_NAME}>">
                         </div>
                     </div>
 
@@ -112,7 +112,7 @@
                         <{$smarty.const._MD_TCW_MEM_NICKNAME}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="MemNickName" value="<{$MemNickName|default:''}>" id="MemNickName" class="form-control" placeholder="<{$smarty.const._MD_TCW_MEM_NICKNAME}>">
+                        <input type="text" name="MemNickName" value="<{$MemNickName|default:''|escape:'html'}>" id="MemNickName" class="form-control" placeholder="<{$smarty.const._MD_TCW_MEM_NICKNAME}>">
                     </div>
                 </div>
             <{/if}>
@@ -205,7 +205,7 @@
                         <{if isset($mem_column_map.MemNum)}>
                             <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemNum}></a></td>
                         <{/if}>
-                        <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemName}></a></td>
+                        <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemName|escape:'html'}></a></td>
                         <{if isset($mem_column_map.MemUnicode)}>
                             <td style="text-align: center;<{if $stud.MemID==$MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=edit_stu"><{$stud.MemUnicode}></a></td>
                         <{/if}>

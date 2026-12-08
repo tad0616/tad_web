@@ -104,8 +104,8 @@ class tad_web_calendar
         $xoopsTpl->assign('CalendarID', $CalendarID);
         $xoopsTpl->assign('CalendarInfo', sprintf(_MD_TCW_INFO, $uid_name, $CalendarDate, $CalendarCount));
 
-        $xoopsTpl->assign('xoops_pagetitle', $CalendarName);
-        $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($CalendarDesc), 0, 300));
+        $xoopsTpl->assign('xoops_pagetitle', htmlspecialchars((string) ($CalendarName), ENT_QUOTES, 'UTF-8'));
+        $xoopsTpl->assign('fb_description', htmlspecialchars((string) (xoops_substr(strip_tags($CalendarDesc), 0, 300)), ENT_QUOTES, 'UTF-8', false));
 
         $SweetAlert = tad_web_sweet_alert();
         $SweetAlert->render('delete_calendar_func', "calendar.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&CalendarID=", 'CalendarID');

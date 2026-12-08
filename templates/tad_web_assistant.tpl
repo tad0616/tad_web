@@ -43,7 +43,7 @@
                 <td>
                     <select name="MemID" class="form-control form-select" id="MemID" title="Mem ID">
                         <{foreach from=$AllMems item=mem}>
-                            <option value="<{$mem.MemID}>">(<{$mem.MemNum}>) <{$mem.MemName}></option>
+                            <option value="<{$mem.MemID}>">(<{$mem.MemNum}>) <{$mem.MemName|escape:'html'}></option>
                         <{/foreach}>
                     </select>
                 </td>
@@ -52,7 +52,7 @@
                         <option value=""><{$smarty.const._MD_TCW_CATE_PLUGIN_TITLE}></option>
                         <{foreach from=$plugin_menu_var key=plugin_name item=plugin_data}>
                             <{if $plugin_data.assistant|default:''=="1"}>
-                                <option value="<{$plugin_name|default:''}>" <{if $plugin_name==$plugin}>selected<{/if}>><{$plugin_data.title}></option>
+                                <option value="<{$plugin_name|default:''}>" <{if $plugin_name==$plugin}>selected<{/if}>><{$plugin_data.title|escape:'html'}></option>
                             <{/if}>
                         <{/foreach}>
                     </select>
@@ -72,13 +72,13 @@
                 <{foreach from=$all_assistant item=assistant}>
                     <tr>
                         <td <{if $assistant.ColName==$plugin|default:''}>style="background-color:#F0F7AF;"<{/if}>>
-                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&op=show_stu&CateID=<{$assistant.mem.CateID}>&MemID=<{$assistant.AssistantID}>">(<{$assistant.mem.MemNum}>) <{$assistant.mem.MemName}></a>
+                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&op=show_stu&CateID=<{$assistant.mem.CateID}>&MemID=<{$assistant.AssistantID}>">(<{$assistant.mem.MemNum}>) <{$assistant.mem.MemName|escape:'html'}></a>
                         </td>
                         <td <{if $assistant.ColName==$plugin|default:''}>style="background-color:#F0F7AF;"<{/if}>>
-                            <a href="<{$assistant.plugin.url}>"><{$assistant.plugin.title}></a>
+                            <a href="<{$assistant.plugin.url}>"><{$assistant.plugin.title|escape:'html'}></a>
                         </td>
                         <td <{if $assistant.ColName==$plugin|default:''}>style="background-color:#F0F7AF;"<{/if}>>
-                            <{$assistant.CateName}>
+                            <{$assistant.CateName|escape:'html'}>
                         </td>
                         <td <{if $assistant.ColName==$plugin|default:''}>style="background-color:#F0F7AF;"<{/if}>>
                             <a href="javascript:delete_assistant_func('<{$assistant.CateID}>');" class="btn btn-danger btn-sm btn-xs"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>

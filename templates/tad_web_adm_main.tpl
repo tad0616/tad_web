@@ -6,7 +6,7 @@
                     <{$smarty.const._MA_TCW_TEAMNAME}>
                 </label>
                 <div class="col-sm-10">
-                    <input type="text" name="WebName" placeholder="<{$smarty.const.WebName}>" value="<{$WebName|default:''}>" id="WebName" class="form-control validate[required]">
+                    <input type="text" name="WebName" placeholder="<{$smarty.const.WebName}>" value="<{$WebName|default:''|escape:'html'}>" id="WebName" class="form-control validate[required]">
                 </div>
             </div>
             <{if $cate_menu|default:false}>
@@ -33,7 +33,7 @@
                     </select>
                 </div>
                 <div class="col-sm-8">
-                    <input type="text" name="WebTitle" value="<{$WebTitle|default:''}>" id="WebTitle" class="validate[required] form-control">
+                    <input type="text" name="WebTitle" value="<{$WebTitle|default:''|escape:'html'}>" id="WebTitle" class="validate[required] form-control">
                 </div>
             </div>
 
@@ -95,7 +95,7 @@
                 <tr><th><{$smarty.const._MA_TADWEB_PLUGIN_TITLE}></th><th><{$smarty.const._MA_TADWEB_PLUGIN_TOTAL}></th></tr>
                 <{foreach from=$plugins item=plugin}>
                 <tr>
-                    <td><a href="../<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.PluginTitle}></a></td>
+                    <td><a href="../<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.PluginTitle|escape:'html'}></a></td>
                     <td style="text-align: center;"><a href="../<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.total}></a></td>
                 </tr>
                 <{/foreach}>
@@ -142,7 +142,7 @@
                 <select name="CateID" id="CateID" title="Select Cate" class="form-control form-select" onchange="location.href='main.php?CateID='+this.value">
                     <option value="" <{if $CateID==""}>selected="selected"<{/if}>><{$smarty.const._MA_TCW_SELECT_CATE}></option>
                     <{foreach from=$cate item=the_cate}>
-                    <option value="<{$the_cate.CateID}>" <{if $CateID==$the_cate.CateID}>selected="selected"<{/if}>><{$the_cate.CateName}></option>
+                    <option value="<{$the_cate.CateID}>" <{if $CateID==$the_cate.CateID}>selected="selected"<{/if}>><{$the_cate.CateName|escape:'html'}></option>
                     <{/foreach}>
                 </select>
                 </div>
@@ -178,14 +178,14 @@
                     <a href="main.php?WebID=<{$class.WebID}>&op=save_webs_able&able=1&<{$tad_web_token_query|default:''}>"><img src="../images/show0.gif" alt="<{$smarty.const._TAD_UNABLE}>"></a>
                     <{/if}>
 
-                    <a href="../index.php?WebID=<{$class.WebID}>" target="_blank"><{$class.WebName}></a>
+                    <a href="../index.php?WebID=<{$class.WebID}>" target="_blank"><{$class.WebName|escape:'html'}></a>
                     </td>
                     <td style="width: 300px;">
-                    <input type="text" name="webTitle[<{$class.WebID}>]" value="<{$class.WebTitle}>" class="form-control">
-                    <input type="hidden" name="old_webTitle[<{$class.WebID}>]" value="<{$class.WebTitle}>">
+                    <input type="text" name="webTitle[<{$class.WebID}>]" value="<{$class.WebTitle|escape:'html'}>" class="form-control">
+                    <input type="hidden" name="old_webTitle[<{$class.WebID}>]" value="<{$class.WebTitle|escape:'html'}>">
                     </td>
                     <td>
-                    <{$class.WebOwner}> (<{$class.uname}>)
+                    <{$class.WebOwner|escape:'html'}> (<{$class.uname}>)
                     </td>
                     <td>
                     <{if $class.admin_arr|default:false}>

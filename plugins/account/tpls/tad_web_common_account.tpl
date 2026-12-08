@@ -1,7 +1,7 @@
 <{if $web_display_mode=='home_plugin'}>
     <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a>
-        <{if $cate.CateName|default:false}><a href="account.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
-        <{$account.PluginTitle|default:''}></h2>
+        <{if $cate.CateName|default:false}><a href="account.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
+        <{$account.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 <{if $account_data|default:false}>

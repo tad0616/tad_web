@@ -8,7 +8,7 @@
                     <h2 class="accordion-header" id="heading<{$page.CateID}>">
                         <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<{$page.CateID}>" aria-expanded="false" aria-controls="heading<{$page.CateID}>">
                             <span class="badge bg-info"><{$page.CateAmount}></span>
-                            <{$page.CateName}>
+                            <{$page.CateName|escape:'html'}>
                         </button>
                     </h2>
 

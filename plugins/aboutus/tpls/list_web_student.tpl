@@ -6,10 +6,10 @@
         </div>
     <{/if}>
     <div class="col-md-<{if $bc.class_pic_thumb|default:false}>8<{else}>12<{/if}>">
-        <{if $bc.cate.CateName|default:false}><h3><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$bc.CateID}>"><{$bc.cate.CateName}></a></h3><{/if}>
+        <{if $bc.cate.CateName|default:false}><h3><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$bc.CateID}>"><{$bc.cate.CateName|escape:'html'}></a></h3><{/if}>
         <div class="my-border">
             <div>
-                <{$bc.teacher_name}><{$smarty.const._TAD_FOR}><{$bc.WebOwner}>
+                <{$bc.teacher_name}><{$smarty.const._TAD_FOR}><{$bc.WebOwner|escape:'html'}>
             </div>
             <div>
                 <{$bc.student_amount}><{$smarty.const._TAD_FOR}> <{$smarty.const._MD_TCW_TOTAL}>

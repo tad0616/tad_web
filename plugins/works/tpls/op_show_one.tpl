@@ -4,7 +4,7 @@
     <li class="breadcrumb-item"><a href="works.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_WORKS}></a></li>
     <{if isset($cate.CateID)}>
         <li class="breadcrumb-item">
-            <{if $cate.CateName|default:false}><a href="works.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+            <{if $cate.CateName|default:false}><a href="works.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
         </li>
     <{/if}>
     <li class="breadcrumb-item"><{$WorksInfo|default:''}></li>
@@ -53,13 +53,13 @@
                 <{$smarty.const._MD_TCW_WORKS_AUTHOR}>
             </label>
             <label class="col-md-2 col-form-label text-sm-right text-sm-end control-label">
-                <{$LoginMemName|default:''}>
+                <{$LoginMemName|default:''|escape:'html'}>
             </label>
         </div>
 
         <div class="text-center">
             <!--作品編號-->
-            <input type="hidden" name="LoginMemName" value="<{$LoginMemName|default:''}>">
+            <input type="hidden" name="LoginMemName" value="<{$LoginMemName|default:''|escape:'html'}>">
             <input type="hidden" name="LoginMemID" value="<{$LoginMemID|default:''}>">
             <input type="hidden" name="WorksID" value="<{$WorksID|default:''}>">
             <input type="hidden" name="WebID" value="<{$WebID|default:''}>">

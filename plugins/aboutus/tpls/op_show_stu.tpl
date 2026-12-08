@@ -1,12 +1,12 @@
 <h2>
-    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
 </h2>
 
 <div style="font-size: 2em; margin: 30px auto;">
     <{if isset($mem_column_map.MemNum)}>
         <label class="badge badge-primary bg-primary"><{$class_mem.MemNum}></label>
     <{/if}>
-    <{$mem.MemName}>
+    <{$mem.MemName|escape:'html'}>
     <{if isset($mem_column_map.MemUnicode)}>
         (<{$mem.MemUnicode}>)
     <{/if}>
@@ -47,7 +47,7 @@
                     <div class="row">
                         <label class="col-sm-3"><{$smarty.const._MD_TCW_MEM_NICKNAME}></label>
                         <div class="col-sm-9">
-                            <{$mem.MemNickName}>
+                            <{$mem.MemNickName|escape:'html'}>
                         </div>
                     </div>
                 <{/if}>
@@ -74,7 +74,7 @@
             </div>
 
             <div class="col-md-4 text-center">
-                <img src="<{$pic|default:''}>" alt="<{$mem.MemName}>" class="img-fluid rounded">
+                <img src="<{$pic|default:''}>" alt="<{$mem.MemName|escape:'html'}>" class="img-fluid rounded">
             </div>
         </div>
 
@@ -115,7 +115,7 @@
                     <{if isset($mem_column_map.MemNum)}>
                         <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemNum}></a></td>
                     <{/if}>
-                    <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a></td>
+                    <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a></td>
                     <{if isset($mem_column_map.MemUnicode)}>
                         <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemUnicode}></a></td>
                     <{/if}>

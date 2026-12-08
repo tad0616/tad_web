@@ -9,7 +9,7 @@
                     <{$smarty.const._MD_TCW_WEB_NAME_SETUP}>
                 </label>
                 <div class="col-md-8">
-                    <input type="text" name="WebName" value="<{$WebName|default:''}>" id="WebName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_CLASS_WEB_NAME}>">
+                    <input type="text" name="WebName" value="<{$WebName|default:''|escape:'html'}>" id="WebName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_CLASS_WEB_NAME}>">
                 </div>
             </div>
 
@@ -18,7 +18,7 @@
                     <{$smarty.const._MD_TCW_UPDATE_MY_NAME}>
                 </label>
                 <div class="col-md-8">
-                    <input type="text" name="WebOwner" value="<{$WebOwner|default:''}>" id="WebOwner" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_UPDATE_MY_NAME}>">
+                    <input type="text" name="WebOwner" value="<{$WebOwner|default:''|escape:'html'}>" id="WebOwner" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_UPDATE_MY_NAME}>">
                 </div>
             </div>
 

@@ -1,5 +1,5 @@
 <h3>
-    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
     <{$edit_student|default:''}>
 </h3>
 <{if $students|default:false}>
@@ -21,11 +21,11 @@
         <{foreach from=$students item=stud}>
             <tr>
                 <td style="text-align: center;"><{$stud.MemNum}></td>
-                <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a></td>
+                <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a></td>
                 <td style="text-align: center;"><{$stud.MemUnicode}></td>
                 <td style="text-align: center;"><{$stud.MemBirthday}></td>
                 <td style="text-align: center;"><{$stud.MemSex}></td>
-                <td><{$stud.MemNickName}></td>
+                <td><{$stud.MemNickName|escape:'html'}></td>
                 <td><{$stud.MemUname}></td>
                 <td><{$stud.MemPasswd}></td>
                 <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&MemID=<{$stud.MemID}>&op=edit_stu" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a></td>

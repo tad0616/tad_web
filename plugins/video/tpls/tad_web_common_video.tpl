@@ -1,13 +1,13 @@
 <{if $web_display_mode=='index' and $video_data|default:false}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$video.PluginTitle|default:''}>"></a>
+        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$video.PluginTitle|default:''|escape:'html'}>"></a>
     <{else}>
-        <h3><a href="<{$xoops_url}>/modules/tad_web/video.php"><{$video.PluginTitle|default:''}></a></h3>
+        <h3><a href="<{$xoops_url}>/modules/tad_web/video.php"><{$video.PluginTitle|default:''|escape:'html'}></a></h3>
     <{/if}>
 <{elseif $web_display_mode=='index_plugin'}>
-    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$video.PluginTitle|default:''}></h2>
+    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$video.PluginTitle|default:''|escape:'html'}></h2>
 <{elseif $web_display_mode=='home_plugin'}>
-    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$video.PluginTitle|default:''}></h2>
+    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$video.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 
@@ -55,7 +55,7 @@
                             <span class="badge badge-warning bg-warning"><{$smarty.foreach.v.iteration}></span>
                             <{$video.VideoDate}>
                             <{if isset($video.cate.CateID)}>
-                                <span class="badge badge-success bg-success"><a href="video.php?WebID=<{$video.WebID}>&CateID=<{$video.cate.CateID}>" style="color: #FFFFFF;"><{$video.cate.CateName}></a></span>
+                                <span class="badge badge-success bg-success"><a href="video.php?WebID=<{$video.WebID}>&CateID=<{$video.cate.CateID}>" style="color: #FFFFFF;"><{$video.cate.CateName|escape:'html'}></a></span>
                             <{/if}>
                             <a href="video.php?WebID=<{$video.WebID}>&VideoID=<{$video.VideoID}>" style="font-size: 120%; margin-bottom: 10px;"><{$video.VideoName}></a>
                             <{*if $video.isMyWeb or $video.isAssistant*}>

@@ -1,13 +1,13 @@
 <{if $web_display_mode=='index' and $data}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$aboutus.PluginTitle|default:''}>"></a>
+        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$aboutus.PluginTitle|default:''|escape:'html'}>"></a>
     <{else}>
-        <h3><a href="<{$xoops_url}>/modules/tad_web/aboutus.php"><{$aboutus.PluginTitle|default:''}></a></h3>
+        <h3><a href="<{$xoops_url}>/modules/tad_web/aboutus.php"><{$aboutus.PluginTitle|default:''|escape:'html'}></a></h3>
     <{/if}>
 <{elseif $web_display_mode=='index_plugin'}>
-    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$aboutus.PluginTitle|default:''}></h2>
+    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$aboutus.PluginTitle|default:''|escape:'html'}></h2>
 <{elseif $web_display_mode=='home_plugin'}>
-    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$aboutus.PluginTitle|default:''}></h2>
+    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$aboutus.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 <{if $WebID|default:""=="" and $data|default:false}>
@@ -34,7 +34,7 @@
             <div id="tad_web_cate_tabs" class="mb-3">
                 <ul>
                     <{foreach from=$tad_web_cate key=i item=cate}>
-                        <li><a href="<{$xoops_url}>/modules/tad_web/plugins/aboutus/get_webs.php?CateID=<{$cate.CateID}>"><{$cate.CateName}></a></li>
+                        <li><a href="<{$xoops_url}>/modules/tad_web/plugins/aboutus/get_webs.php?CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a></li>
                     <{/foreach}>
                 </ul>
             </div>

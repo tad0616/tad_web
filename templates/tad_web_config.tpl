@@ -10,7 +10,7 @@
                 <{foreach from=$plugins item=plugin}>
                     <tr>
                         <td>
-                            <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.PluginTitle}></a>
+                            <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.PluginTitle|escape:'html'}></a>
                         </td>
                         <td style="text-align: center;">
                             <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.total}></a>

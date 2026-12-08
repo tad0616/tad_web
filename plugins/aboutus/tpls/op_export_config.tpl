@@ -7,7 +7,7 @@
         <div class="col-sm-10">
             <{foreach from=$aboutus.cates item=cate}>
                 <label class="radio">
-                    <input type="radio" name="aboutus['CateID']" value="<{$cate.CateID}>"><{$cate.CateName}>
+                    <input type="radio" name="aboutus['CateID']" value="<{$cate.CateID}>"><{$cate.CateName|escape:'html'}>
                 </label>
             <{/foreach}>
         </div>
@@ -16,12 +16,12 @@
     <{foreach from=$config_plugin_arr item=plugin}>
         <div class="form-group row mb-3">
             <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label">
-                <{$plugin.title}>
+                <{$plugin.title|escape:'html'}>
             </label>
             <div class="col-sm-10">
                 <{foreach from=$plugin.cates item=cate}>
                     <label class="checkbox">
-                        <input type="checkbox" name="<{$plugin.dirname}>['CateID'][]" value="<{$cate.CateID}>"><{$cate.CateName}>
+                        <input type="checkbox" name="<{$plugin.dirname}>['CateID'][]" value="<{$cate.CateID}>"><{$cate.CateName|escape:'html'}>
                     </label>
                     <div>
                         <{foreach from=$plugin.content item=content}>

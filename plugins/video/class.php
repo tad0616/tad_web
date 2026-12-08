@@ -138,7 +138,7 @@ class tad_web_video
             $this->WebCate->set_WebID($WebID);
 
             $main_data[$i]['cate'] = isset($cate[$CateID]) ? $cate[$CateID] : '';
-            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>{$Webs[$WebID]}</a>";
+            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
             if (empty($VideoPlace)) {
@@ -218,8 +218,8 @@ class tad_web_video
         $xoopsTpl->assign('VideoID', $VideoID);
         $xoopsTpl->assign('VideoInfo', sprintf(_MD_TCW_INFO, $uid_name, $VideoDate, $VideoCount));
 
-        $xoopsTpl->assign('xoops_pagetitle', $VideoName);
-        $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($VideoDesc), 0, 300));
+        $xoopsTpl->assign('xoops_pagetitle', htmlspecialchars((string) ($VideoName), ENT_QUOTES, 'UTF-8'));
+        $xoopsTpl->assign('fb_description', htmlspecialchars((string) (xoops_substr(strip_tags($VideoDesc), 0, 300)), ENT_QUOTES, 'UTF-8', false));
 
         //取得單一分類資料
         $cate = $this->WebCate->get_tad_web_cate($CateID);

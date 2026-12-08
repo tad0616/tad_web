@@ -123,7 +123,7 @@ class tad_web_schedule
             $this->WebCate->set_WebID($WebID);
 
             $main_data[$i]['cate'] = isset($cate[$CateID]) ? $cate[$CateID] : '';
-            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>{$Webs[$WebID]}</a>";
+            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
             $main_data[$i]['schedule'] = $this->get_one_schedule($ScheduleID);
@@ -188,7 +188,7 @@ class tad_web_schedule
 
         $assistant = is_assistant($this->WebID, 'schedule', $CateID, 'ScheduleID', $ScheduleID);
         $isAssistant = !empty($assistant) ? true : false;
-        $uid_name = $isAssistant ? "{$uid_name} <a href='#' title='由{$assistant['MemName']}代理發布'><i class='fa fa-male'></i></a>" : $uid_name;
+        $uid_name = $isAssistant ? "{$uid_name} <a href='#' title='由" . htmlspecialchars((string) $assistant['MemName'], ENT_QUOTES, 'UTF-8') . "代理發布'><i class='fa fa-male'></i></a>" : $uid_name;
         $xoopsTpl->assign('isAssistant', $isAssistant);
         $xoopsTpl->assign('isCanEdit', isCanEdit($this->WebID, 'schedule', $CateID, 'ScheduleID', $ScheduleID));
 
@@ -200,8 +200,8 @@ class tad_web_schedule
         $xoopsTpl->assign('ScheduleID', $ScheduleID);
         $xoopsTpl->assign('ScheduleInfo', sprintf(_MD_TCW_INFO, $uid_name, $ScheduleTime, $ScheduleCount));
 
-        $xoopsTpl->assign('xoops_pagetitle', $ScheduleName);
-        $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($ScheduleName), 0, 300));
+        $xoopsTpl->assign('xoops_pagetitle', htmlspecialchars((string) ($ScheduleName), ENT_QUOTES, 'UTF-8'));
+        $xoopsTpl->assign('fb_description', htmlspecialchars((string) (xoops_substr(strip_tags($ScheduleName), 0, 300)), ENT_QUOTES, 'UTF-8', false));
         //取得單一分類資料
         $cate = $this->WebCate->get_tad_web_cate($CateID);
         if ($CateID and '1' != ($cate['CateEnable'] ?? '')) {

@@ -1,13 +1,13 @@
 <{if $web_display_mode=='index' and $file_data|default:false}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$files.PluginTitle|default:''}>"></a>
+        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$files.PluginTitle|default:''|escape:'html'}>"></a>
     <{else}>
-        <h3><a href="<{$xoops_url}>/modules/tad_web/files.php"><{$files.PluginTitle|default:''}></a></h3>
+        <h3><a href="<{$xoops_url}>/modules/tad_web/files.php"><{$files.PluginTitle|default:''|escape:'html'}></a></h3>
     <{/if}>
 <{elseif $web_display_mode=='index_plugin'}>
-    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$files.PluginTitle|default:''}></h2>
+    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$files.PluginTitle|default:''|escape:'html'}></h2>
 <{elseif $web_display_mode=='home_plugin'}>
-    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$files.PluginTitle|default:''}></h2>
+    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$files.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 <{if $file_data|default:false}>
@@ -26,7 +26,7 @@
                 <td>
                     <div style="word-wrap:break-word;">
                         <{if isset($file.cate.CateID)}>
-                            <span class="badge badge-success bg-success"><a href="files.php?WebID=<{$file.WebID}>&CateID=<{$file.cate.CateID}>" style="color: #FFFFFF;"><{$file.cate.CateName}></a></span>
+                            <span class="badge badge-success bg-success"><a href="files.php?WebID=<{$file.WebID}>&CateID=<{$file.cate.CateID}>" style="color: #FFFFFF;"><{$file.cate.CateName|escape:'html'}></a></span>
                         <{/if}>
                         <{$file.showurl}>
                         <{*if $file.isCanEdit*}>

@@ -4,7 +4,7 @@
     <li class="breadcrumb-item"><a href="video.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_VIDEO}></a></li>
     <{if isset($cate.CateID)}>
         <li class="breadcrumb-item">
-            <{if $cate.CateName|default:false}><a href="video.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+            <{if $cate.CateName|default:false}><a href="video.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
         </li>
     <{/if}>
     <li class="breadcrumb-item"><{$VideoInfo|default:''}></li>

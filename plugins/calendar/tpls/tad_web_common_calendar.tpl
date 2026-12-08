@@ -1,7 +1,7 @@
 <{if $web_display_mode=='index' and $calendar_data|default:false}>
-    <h3><a href="<{$xoops_url}>/modules/tad_web/calendar.php"><{$calendar.PluginTitle|default:''}></a></h3>
+    <h3><a href="<{$xoops_url}>/modules/tad_web/calendar.php"><{$calendar.PluginTitle|default:''|escape:'html'}></a></h3>
 <{elseif $web_display_mode=='index_plugin'}>
-    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$calendar.PluginTitle|default:''}></h2>
+    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$calendar.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 <div id="calendar"></div>

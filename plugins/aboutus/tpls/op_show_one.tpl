@@ -10,7 +10,7 @@
         <{$cate_menu|default:''}>
 
         <div class="my-border">
-            <div><{$teacher_name|default:''}><{$smarty.const._TAD_FOR}><{$WebOwner|default:''}></div>
+            <div><{$teacher_name|default:''}><{$smarty.const._TAD_FOR}><{$WebOwner|default:''|escape:'html'}></div>
             <div>
                 <{$student_amount|default:''}><{$smarty.const._TAD_FOR}> <{$smarty.const._MD_TCW_TOTAL}>
                 <{$class_total|default:''}> <{$smarty.const._MD_TCW_PEOPLE}>
@@ -127,16 +127,16 @@
                         <{/if}>
                         <div>
                         <{if $isMyWeb|default:false}>
-                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
+                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a>
                         <{else}>
-                            <{$stud.MemName}>
+                            <{$stud.MemName|escape:'html'}>
                         <{/if}>
                         </div>
                         <div style="clear: both;"></div>
                     </td>
                     <td style="text-align: center;"><{$stud.MemSexTitle}></td>
                     <{if isset($mem_column_map.MemNickName)}>
-                        <td style="text-align: center;"><{$stud.MemNickName}></td>
+                        <td style="text-align: center;"><{$stud.MemNickName|escape:'html'}></td>
                     <{/if}>
                     <{if isset($mem_column_map.MemExpertises)}>
                         <td style="text-align: center;"><{$stud.MemExpertises}></td>
@@ -166,7 +166,7 @@
                 <div class="row">
                     <div class="col-md-2">
                         <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu">
-                        <img src="<{$stud.pic}>" alt="<{$stud.MemName}>" class="img-fluid rounded">
+                        <img src="<{$stud.pic}>" alt="<{$stud.MemName|escape:'html'}>" class="img-fluid rounded">
                         </a>
                     </div>
                     <div class="col-md-3">
@@ -180,10 +180,10 @@
                         <div style="margin: 2px;">
                             <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_NAME}></span>
                             <{if $isMyWeb|default:false}>
-                                <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
+                                <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a>
                                 <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&MemID=<{$stud.MemID}>&op=edit_stu" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a>
                             <{else}>
-                                <{$stud.MemName}>
+                                <{$stud.MemName|escape:'html'}>
                             <{/if}>
                         </div>
 
@@ -195,7 +195,7 @@
                         <{if isset($mem_column_map.MemNickName) and $stud.MemNickName}>
                             <div style="margin: 2px;">
                                 <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_NICKNAME}></span>
-                                <{$stud.MemNickName}>
+                                <{$stud.MemNickName|escape:'html'}>
                             </div>
                         <{/if}>
 

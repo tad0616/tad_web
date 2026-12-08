@@ -4,7 +4,7 @@
     <li class="breadcrumb-item"><a href="discuss.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_DISCUSS}></a></li>
     <{if isset($cate.CateID)}>
         <li class="breadcrumb-item">
-            <{if $cate.CateName|default:false}><a href="discuss.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+            <{if $cate.CateName|default:false}><a href="discuss.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
         </li>
     <{/if}>
     <li class="breadcrumb-item"><{$DiscussInfo|default:''}></li>
@@ -31,9 +31,9 @@
 
     <div class="row">
         <div class="col-md-3 col-lg-2  text-center">
-            <img src="<{$pic|default:''}>" alt="<{$MemName|default:''}>" style="max-width: 100%;" class="rounded img-polaroid">
+            <img src="<{$pic|default:''}>" alt="<{$MemName|default:''|escape:'html'}>" style="max-width: 100%;" class="rounded img-polaroid">
             <div style="line-height:1.5em;">
-                <div><{$MemName|default:''}></div>
+                <div><{$MemName|default:''|escape:'html'}></div>
                 <div style="font-size: 62.5%; background: #1d649b; color: #fff; border-radius: 3px;"><{$DiscussDate|default:''}></div>
             </div>
 

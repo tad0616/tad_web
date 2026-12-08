@@ -43,7 +43,7 @@
                 }
             });
         </script>
-        <a href="index.php?WebID=<{$WebID|default:''}>"><img src="<{$xoops_url}>/uploads/tad_web/<{$WebID|default:''}>/header.png" alt="Web Title:<{$WebTitle|default:''}>" id="head_bg" class="img-rounded img-fluid img-resopnsive" style="margin-bottom: 10px;width:100%;"><span class="sr-only visually-hidden"><{$WebTitle|default:''}></span></a>
+        <a href="index.php?WebID=<{$WebID|default:''}>"><img src="<{$xoops_url}>/uploads/tad_web/<{$WebID|default:''}>/header.png" alt="Web Title:<{$WebTitle|default:''|escape:'html'}>" id="head_bg" class="img-rounded img-fluid img-resopnsive" style="margin-bottom: 10px;width:100%;"><span class="sr-only visually-hidden"><{$WebTitle|default:''|escape:'html'}></span></a>
     <{/if}>
 <{/if}>
 

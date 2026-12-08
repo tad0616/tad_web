@@ -1,13 +1,13 @@
 <{if $web_display_mode=='index' and $works_data|default:false}>
     <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$works.PluginTitle|default:''}>"></a>
+        <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$works.PluginTitle|default:''|escape:'html'}>"></a>
     <{else}>
-        <h3><a href="<{$xoops_url}>/modules/tad_web/works.php"><{$works.PluginTitle|default:''}></a></h3>
+        <h3><a href="<{$xoops_url}>/modules/tad_web/works.php"><{$works.PluginTitle|default:''|escape:'html'}></a></h3>
     <{/if}>
 <{elseif $web_display_mode=='index_plugin'}>
-    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$works.PluginTitle|default:''}></h2>
+    <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$works.PluginTitle|default:''|escape:'html'}></h2>
 <{elseif $web_display_mode=='home_plugin'}>
-    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$works.PluginTitle|default:''}></h2>
+    <h2><a href="index.php?WebID=<{$WebID|default:''}>"><i class="fa fa-home"></i></a> <{$works.PluginTitle|default:''|escape:'html'}></h2>
 <{/if}>
 
 <{if $works_data|default:false}>
@@ -35,7 +35,7 @@
                 <td style="text-align:center;"><{$work.WorksDate}></td>
                 <td>
                     <{if isset($work.cate.CateID)}>
-                        <span class="badge badge-success bg-success"><a href="works.php?WebID=<{$work.WebID}>&CateID=<{$work.cate.CateID}>" style="color: #FFFFFF;"><{$work.cate.CateName}></a></span>
+                        <span class="badge badge-success bg-success"><a href="works.php?WebID=<{$work.WebID}>&CateID=<{$work.cate.CateID}>" style="color: #FFFFFF;"><{$work.cate.CateName|escape:'html'}></a></span>
                     <{/if}>
                     <a href='works.php?WebID=<{$work.WebID}>&WorksID=<{$work.WorksID}>'><{$work.WorkName}></a>
                     <{if $work.hide|default:false}><span class="badge badge-danger bg-danger"><{$work.hide}></span><{/if}>

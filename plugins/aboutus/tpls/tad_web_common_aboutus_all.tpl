@@ -14,7 +14,7 @@
         <{/if}>
 
         <div class="col-md-6">
-            <a href="<{$xoops_url}>/<{$webs.WebID}>"><{$webs.WebTitle}></a>
+            <a href="<{$xoops_url}>/<{$webs.WebID}>"><{$webs.WebTitle|escape:'html'}></a>
         </div>
 
         <{assign var="i" value=$i+1}>

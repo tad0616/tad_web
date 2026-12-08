@@ -20,7 +20,7 @@
                 </h3>
                 <div class="my-border list_new" style="min-height: 100px; overflow: auto; line-height: 1.8; ">
                     <{if isset($news.cate.CateID)}>
-                        <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$WebID|default:''}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName}></a></span>
+                        <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$WebID|default:''}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName|escape:'html'}></a></span>
                     <{/if}>
                     <{$news.NewsContent}>
                     <{if $news.more|default:false}>
@@ -46,12 +46,12 @@
     <{else}>
         <{if $web_display_mode=='index' and $news_data|default:false}>
             <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-                <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$news.PluginTitle|default:''}>"></a>
+                <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$news.PluginTitle|default:''|escape:'html'}>"></a>
             <{else}>
-                <h3><a href="<{$xoops_url}>/modules/tad_web/news.php"><{$news.PluginTitle|default:''}></a></h3>
+                <h3><a href="<{$xoops_url}>/modules/tad_web/news.php"><{$news.PluginTitle|default:''|escape:'html'}></a></h3>
             <{/if}>
         <{elseif $web_display_mode=='index_plugin'}>
-            <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$news.PluginTitle|default:''}></h2>
+            <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$news.PluginTitle|default:''|escape:'html'}></h2>
         <{/if}>
 
         <table class="footable table common_table">
@@ -78,7 +78,7 @@
                     <td style="text-align:center;"><{$news.Date}></td>
                     <td>
                         <{if isset($news.cate.CateID)}>
-                            <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$news.WebID}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName}></a></span>
+                            <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$news.WebID}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName|escape:'html'}></a></span>
                         <{/if}>
                         <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle}></a>
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>

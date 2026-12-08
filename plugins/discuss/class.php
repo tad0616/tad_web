@@ -136,7 +136,7 @@ class tad_web_discuss
             $this->WebCate->set_WebID($WebID);
 
             $main_data[$i]['cate']     = isset($cate[$CateID]) ? $cate[$CateID] : '';
-            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>{$Webs[$WebID]}</a>";
+            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
 
@@ -273,8 +273,8 @@ class tad_web_discuss
         $xoopsTpl->assign('LoginMemID', isset($_SESSION['LoginMemID']) ? $_SESSION['LoginMemID'] : '');
         $xoopsTpl->assign('LoginParentID', isset($_SESSION['LoginParentID']) ? $_SESSION['LoginParentID'] : '');
 
-        $xoopsTpl->assign('xoops_pagetitle', $DiscussTitle);
-        $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($DiscussContent), 0, 300));
+        $xoopsTpl->assign('xoops_pagetitle', htmlspecialchars((string) ($DiscussTitle), ENT_QUOTES, 'UTF-8'));
+        $xoopsTpl->assign('fb_description', htmlspecialchars((string) (xoops_substr(strip_tags($DiscussContent), 0, 300)), ENT_QUOTES, 'UTF-8', false));
 
         //取得單一分類資料
         $cate = $this->WebCate->get_tad_web_cate($CateID);
@@ -792,13 +792,14 @@ class tad_web_discuss
                     $MemName = $MemName;
                 }
             }
+            $safeMemName = htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8');
             $re_data .= "
             <hr>
             <div class='row'>
                 <div class='col-md-2  text-center'>
-                    <img src='$pic' alt='{$MemName}" . _MD_TCW_DISCUSS_REPLY . "' style='max-width: 100%;' class='img-rounded img-polaroid rounded'>
+                    <img src='$pic' alt='{$safeMemName}" . _MD_TCW_DISCUSS_REPLY . "' style='max-width: 100%;' class='img-rounded img-polaroid rounded'>
                     <div style='line-height:1.5em;'>
-                      <div>{$MemName}</div>
+                      <div>{$safeMemName}</div>
                       <div style='font-size: 62.5%; background: #1d649b; color: #fff; border-radius: 3px;'>$DiscussDate</div>
                     </div>
                 </div>

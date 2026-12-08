@@ -16,7 +16,7 @@
     </script>
 
     <h2>
-        <a href="<{$plugin_arr.PluginDirname}>.php?WebID=<{$WebID|default:''}>"><{$plugin_arr.PluginTitle}></a>
+        <a href="<{$plugin_arr.PluginDirname}>.php?WebID=<{$WebID|default:''}>"><{$plugin_arr.PluginTitle|escape:'html'}></a>
         <{$smarty.const._MD_TCW_PLUGIN_TOOLS}>
     </h2>
 
@@ -131,7 +131,7 @@
 <{/if}>
 
 <h2>
-    <a href="<{$plugin_arr.PluginDirname}>.php?WebID=<{$WebID|default:''}>"><{$plugin_arr.PluginTitle}></a>
+    <a href="<{$plugin_arr.PluginDirname}>.php?WebID=<{$WebID|default:''}>"><{$plugin_arr.PluginTitle|escape:'html'}></a>
     <{$smarty.const._MD_TCW_BLOCK_TOOLS}>
 </h2>
 

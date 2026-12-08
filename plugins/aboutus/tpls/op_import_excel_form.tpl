@@ -1,5 +1,5 @@
 <h3>
-    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+    <{if $cate.CateName|default:false}><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
     <{$edit_student|default:''}></h3>
 <div class="my-border">
     <form action="aboutus.php?WebID=<{$WebID|default:''}>" method="post" enctype="multipart/form-data">

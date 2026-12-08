@@ -141,7 +141,7 @@ class tad_web_page
             $this->WebCate->set_WebID($WebID);
 
             $main_data[$i]['cate']     = isset($cate_arr[$CateID]) ? $cate_arr[$CateID] : '';
-            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>{$Webs[$WebID]}</a>";
+            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
 
@@ -230,7 +230,7 @@ class tad_web_page
 
         $assistant   = is_assistant($this->WebID, 'page', $CateID, 'PageID', $PageID);
         $isAssistant = !empty($assistant) ? true : false;
-        $uid_name    = $isAssistant ? "{$uid_name} <a href='#' title='由{$assistant['MemName']}代理發布'><i class='fa fa-male'></i></a>" : $uid_name;
+        $uid_name    = $isAssistant ? "{$uid_name} <a href='#' title='由" . htmlspecialchars((string) $assistant['MemName'], ENT_QUOTES, 'UTF-8') . "代理發布'><i class='fa fa-male'></i></a>" : $uid_name;
         $xoopsTpl->assign('isAssistant', $isAssistant);
         $xoopsTpl->assign('isCanEdit', isCanEdit($this->WebID, 'page', $CateID, 'PageID', $PageID));
 
@@ -249,8 +249,8 @@ class tad_web_page
         $xoopsTpl->assign('PageInfo', sprintf(_MD_TCW_INFO, $uid_name, $PageDate, $PageCount));
         $xoopsTpl->assign('PageCSS', $PageCSS);
 
-        $xoopsTpl->assign('xoops_pagetitle', $PageTitle);
-        $xoopsTpl->assign('fb_description', xoops_substr(strip_tags($PageContent), 0, 300));
+        $xoopsTpl->assign('xoops_pagetitle', htmlspecialchars((string) ($PageTitle), ENT_QUOTES, 'UTF-8'));
+        $xoopsTpl->assign('fb_description', htmlspecialchars((string) (xoops_substr(strip_tags($PageContent), 0, 300)), ENT_QUOTES, 'UTF-8', false));
 
         //取得單一分類資料
         $cate = $this->WebCate->get_tad_web_cate($CateID);

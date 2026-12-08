@@ -4,7 +4,7 @@
     <li class="breadcrumb-item"><a href="works.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_WORKS}></a></li>
     <{if isset($cate.CateID)}>
         <li class="breadcrumb-item">
-            <{if $cate.CateName|default:false}><a href="works.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName}></a><{/if}>
+            <{if $cate.CateName|default:false}><a href="works.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>"><{$cate.CateName|escape:'html'}></a><{/if}>
         </li>
         <{/if}>
     <li class="breadcrumb-item"><{$WorksInfo|default:''}></li>
@@ -17,12 +17,12 @@
     <{foreach from=$all_upload_content item=work}>
         <div class="row">
             <div class="col-md-6">
-                <div style="font-size: 2em;"><{$work.MemName}> @ <{$work.UploadDate}></div>
+                <div style="font-size: 2em;"><{$work.MemName|escape:'html'}> @ <{$work.UploadDate}></div>
             </div>
             <div class="col-md-6">
                 <div class="form-group row mb-3">
                     <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
-                        <{$work.MemName}><{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>
+                        <{$work.MemName|escape:'html'}><{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>
                     </label>
                     <div class="col-md-9">
                         <input type="text" name="WorkScore[<{$work.MemID}>]" class="form-control" value="<{$work.WorkScore}>" placeholder="<{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>">

@@ -62,7 +62,7 @@ function list_top()
                 $top[$j]['WebTitle'] = $WebTitle;
                 $top[$j]['WebID'] = $WebID;
 
-                $king_rank[$WebID] += $count * $pluginConfig['top_score'];
+                $king_rank[$WebID] = ($king_rank[$WebID] ?? 0) + ($count * $pluginConfig['top_score']);
                 $WebNames[$WebID] = $WebName;
                 $WebTitles[$WebID] = $WebTitle;
                 $j++;
@@ -88,7 +88,7 @@ function list_top()
         $top[$j]['WebTitle'] = $WebTitle;
         $top[$j]['WebID'] = $WebID;
 
-        $king_rank[$WebID] += $count;
+        $king_rank[$WebID] = ($king_rank[$WebID] ?? 0) + ($count);
         $WebNames[$WebID] = $WebName;
         $WebTitles[$WebID] = $WebTitle;
         // $king[$WebID]['WebName'] = $WebName;
@@ -112,7 +112,7 @@ function list_top()
         $top[$j]['WebTitle'] = $WebTitle;
         $top[$j]['WebID'] = $WebID;
 
-        $king_rank[$WebID] += round($count / 500, 0);
+        $king_rank[$WebID] = ($king_rank[$WebID] ?? 0) + (round($count / 500, 0));
         $WebNames[$WebID] = $WebName;
         $WebTitles[$WebID] = $WebTitle;
         // $king[$WebID]['WebName'] = $WebName;
@@ -136,7 +136,7 @@ function list_top()
         $top[$j]['WebTitle'] = $WebTitle;
         $top[$j]['WebID'] = $WebID;
 
-        $king_rank[$WebID] += (0 == $ShareFrom) ? $count * 2 : $count;
+        $king_rank[$WebID] = ($king_rank[$WebID] ?? 0) + ((0 == $ShareFrom) ? $count * 2 : $count);
         $WebNames[$WebID] = $WebName;
         $WebTitles[$WebID] = $WebTitle;
         // $king[$WebID]['WebName'] = $WebName;

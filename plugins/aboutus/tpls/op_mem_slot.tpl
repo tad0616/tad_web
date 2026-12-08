@@ -1,4 +1,4 @@
-<h2><{$cate.CateName}><{$smarty.const._MD_TCW_ABOUTUS_SLOT}></h2>
+<h2><{$cate.CateName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_SLOT}></h2>
 <{if $all_mems|default:false}>
     <style type="text/css" media="screen">
         #slot td{
@@ -85,9 +85,9 @@
                         <div>
                             <{if $isMyWeb|default:false}>
                                 <{$stud.MemNum}>
-                                <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
+                                <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a>
                             <{else}>
-                                <{$stud.MemName}>
+                                <{$stud.MemName|escape:'html'}>
                             <{/if}>
                         </div>
                     </td>

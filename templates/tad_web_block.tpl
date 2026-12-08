@@ -182,7 +182,7 @@
         <div class="alert alert-info">
             <ul>
                 <{foreach from=$use_share_web item=web}>
-                <li><a href="index.php?WebID=<{$web.WebID}>" target="_blank"><{$web.WebTitle}></a></li>
+                <li><a href="index.php?WebID=<{$web.WebID}>" target="_blank"><{$web.WebTitle|escape:'html'}></a></li>
                 <{/foreach}>
             </ul>
         </div>

@@ -138,7 +138,7 @@ class tad_web_link
             $this->WebCate->set_WebID($WebID);
 
             $main_data[$i]['cate'] = isset($cate[$CateID]) ? $cate[$CateID] : '';
-            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>{$Webs[$WebID]}</a>";
+            $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
             $main_data[$i]['LinkShortUrl'] = xoops_substr($LinkUrl, 0, 100, '...');

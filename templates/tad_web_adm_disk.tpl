@@ -48,15 +48,15 @@
                             <img src="../images/show0.gif" alt="<{$smarty.const._TAD_UNABLE}>">
                         <{/if}>
 
-                        <a href="../index.php?WebID=<{$WebID|default:''}>" target="_blank"><{$class.WebName}></a>
+                        <a href="../index.php?WebID=<{$WebID|default:''}>" target="_blank"><{$class.WebName|escape:'html'}></a>
                         </td>
 
                         <td>
-                            <a href="../index.php?WebID=<{$WebID|default:''}>" target="_blank"><{$class.WebTitle}></a>
+                            <a href="../index.php?WebID=<{$WebID|default:''}>" target="_blank"><{$class.WebTitle|escape:'html'}></a>
                         </td>
 
                         <td>
-                            <{$class.WebOwner}> (<{$class.uname}>)
+                            <{$class.WebOwner|escape:'html'}> (<{$class.uname}>)
                         </td>
 
                         <td>

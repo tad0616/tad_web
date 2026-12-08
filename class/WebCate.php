@@ -123,7 +123,7 @@ class WebCate
         <div class=\"row\" style=\"margin-bottom: 10px;\">
             $label
             <div id='cate_menu' class=\"col-sm-{$menu_col_md}\">
-                <p class='form-control-static text-info'>{$cate['CateName']}</p>
+                <p class='form-control-static text-info'>" . htmlspecialchars((string) ($cate['CateName'] ?? ''), ENT_QUOTES, 'UTF-8') . "</p>
                 <input type='hidden' name='CateID' value='{$CateID}'>
             </div>
         </div>
@@ -147,7 +147,7 @@ class WebCate
                 $$k = $v;
             }
             $selected = ($defCateID == $CateID or $defCateID == '') ? 'selected' : '';
-            $option .= "<option value='{$CateID}' $selected>{$CateName}</option>";
+            $option .= "<option value='" . (int) $CateID . "' $selected>" . htmlspecialchars((string) $CateName, ENT_QUOTES, 'UTF-8') . '</option>';
         }
 
         // 避免「關於我們」的下拉選單重複
@@ -160,7 +160,7 @@ class WebCate
                     $$k = $v;
                 }
                 $selected = ($defCateID == $CateID) ? 'selected' : '';
-                $option .= "<option value='{$CateID}' $selected>{$CateName}</option>";
+                $option .= "<option value='" . (int) $CateID . "' $selected>" . htmlspecialchars((string) $CateName, ENT_QUOTES, 'UTF-8') . '</option>';
             }
         }
 

@@ -110,8 +110,8 @@
 
     <div class="my-border">
 
-        <{$LoginMemName|default:''}>
-        <{if $LoginMemNickName|default:''!=""}> (<{$LoginMemNickName|default:''}>) <{/if}>
+        <{$LoginMemName|default:''|escape:'html'}>
+        <{if $LoginMemNickName|default:''!=""}> (<{$LoginMemNickName|default:''|escape:'html'}>) <{/if}>
         <{$smarty.const._MD_TCW_HELLO}>
 
         <div class="row">
@@ -131,14 +131,14 @@
         });
     </script>
     <{if $block.DefWebID|default:false}>
-        <h3><{$block.WebTitle}><small><{$smarty.const._MB_TCW_MENU}></small></h3>
+        <h3><{$block.WebTitle|escape:'html'}><small><{$smarty.const._MB_TCW_MENU}></small></h3>
     <{/if}>
     <{if $block.defaltWebID|default:false}>
 
         <{if $block.web_num > 1}>
             <select class="form-control form-select" onChange="location.href=this.value" title="Select Web">
                 <{foreach from=$block.webs item=web}>
-                <option value="<{$web.url}>" <{if $web.WebID==$WebID|default:''}>selected<{/if}>><{$web.title}> (<{$web.name}>)</option>
+                <option value="<{$web.url}>" <{if $web.WebID==$WebID|default:''}>selected<{/if}>><{$web.title|escape:'html'}> (<{$web.name|escape:'html'}>)</option>
                 <{/foreach}>
             </select>
         <{/if}>
@@ -174,7 +174,7 @@
                             <td>
                                 <a href="<{$xoops_url}>/modules/tad_web/<{$plugin.url}>">
                                     <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
-                                    <{$plugin.title}>
+                                    <{$plugin.title|escape:'html'}>
                                 </a>
                             </td>
 
@@ -206,7 +206,7 @@
                         <tr style="background-color: #dfdfdf;">
                             <td style="background-color: #dfdfdf; color:#5f5f5f;">
                                 <i class="<{if $plugin.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$plugin.icon}>"></i>
-                                <{$plugin.title}>
+                                <{$plugin.title|escape:'html'}>
                             </td>
                             <td colspan=3 style="background-color: #dfdfdf;">
                                 <a href="<{$xoops_url}>/modules/tad_web/config.php?WebID=<{$plugin.WebID}>&dirname=<{$plugin.dirname}>&op=enabe_plugin&<{$block.token_query|default:''}>" class="btn btn-primary btn-sm"><{$smarty.const._MB_TCW_ENABLE_PLUGIN}></a>
@@ -227,7 +227,7 @@
     <div class="d-grid gap-2">
         <{if $block.closed_webs|default:false}>
             <{foreach from=$block.closed_webs item=web}>
-                <a href="<{$web.url}>" class="btn btn-secondary w-100"><{$smarty.const._MB_TCW_ENABLE}> <{$web.name}></a>
+                <a href="<{$web.url}>" class="btn btn-secondary w-100"><{$smarty.const._MB_TCW_ENABLE}> <{$web.name|escape:'html'}></a>
             <{/foreach}>
         <{/if}>
 

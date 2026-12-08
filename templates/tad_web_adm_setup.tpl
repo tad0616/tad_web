@@ -28,7 +28,7 @@
                         <td><{$plugin.dirname}></td>
                         <td><{$plugin.config.name}></td>
                         <td>
-                            <input type="text" name="plugin_name[<{$plugin.dirname}>]" value="<{if $plugin.db.PluginTitle|default:false}><{$plugin.db.PluginTitle}><{else}><{$plugin.config.name}><{/if}>" class="form-control" style="width: 120px;">
+                            <input type="text" name="plugin_name[<{$plugin.dirname}>]" value="<{if $plugin.db.PluginTitle|default:false}><{$plugin.db.PluginTitle|escape:'html'}><{else}><{$plugin.config.name}><{/if}>" class="form-control" style="width: 120px;">
                         </td>
                         <td>
                             <{if $plugin.config.common==1}>

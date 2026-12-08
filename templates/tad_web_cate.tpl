@@ -51,7 +51,7 @@
     });
 </script>
 
-<h2><a href="<{$plugin.url}>"><{$plugin.title}></a><{$smarty.const._MD_TCW_CATE_TOOLS}></h2>
+<h2><a href="<{$plugin.url}>"><{$plugin.title|escape:'html'}></a><{$smarty.const._MD_TCW_CATE_TOOLS}></h2>
 
 <{if $cate_arr|default:false}>
     <form action="cate.php" method="post" id="myForm" enctype="multipart/form-data" role="form" class="form-horizontal">
@@ -61,7 +61,7 @@
         <{if $isMyWeb|default:false and $WebID|default:false}>
             <div class="form-group row mb-3">
                 <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label">
-                    <{$plugin.title}><{$smarty.const._MD_TCW_NEW_CATE}>
+                    <{$plugin.title|escape:'html'}><{$smarty.const._MD_TCW_NEW_CATE}>
                 </label>
                 <div class="col-md-4">
                     <input type="text" name="newCateName" id="newCateName" class="form-control">
@@ -88,7 +88,7 @@
                             <{/if}>
 
                             <{if $cate.assistant.MemName|default:false}>
-                                <i class="fa fa-male" alt="<{$cate.assistant.MemName}>" title="<{$cate.assistant.MemName}>"></i>
+                                <i class="fa fa-male" alt="<{$cate.assistant.MemName|escape:'html'}>" title="<{$cate.assistant.MemName|escape:'html'}>"></i>
                             <{/if}>
 
                             <{if $cate.ColName=="aboutus"}>
@@ -106,7 +106,7 @@
                             <{/if}>
 
                             <div>
-                                <a href="<{$ColName|default:''}>.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>" <{if $cate.ColName=="aboutus"}>style="color: #a0062c;"<{/if}>><{$cate.CateName}></a>
+                                <a href="<{$ColName|default:''}>.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>" <{if $cate.ColName=="aboutus"}>style="color: #a0062c;"<{/if}>><{$cate.CateName|escape:'html'}></a>
                             </div>
                         </label>
 
@@ -142,11 +142,11 @@
 
 
                         <div class="col-md-4">
-                            <input type="text" name="newName[<{$cate.CateID}>]" value="<{$cate.CateName}>" id="new_name_col<{$cate.CateID}>" class="validate[required] form-control new_name_col" style="display: none;">
+                            <input type="text" name="newName[<{$cate.CateID}>]" value="<{$cate.CateName|escape:'html'}>" id="new_name_col<{$cate.CateID}>" class="validate[required] form-control new_name_col" style="display: none;">
                             <select name="move2[<{$cate.CateID}>]" id="move2<{$cate.CateID}>" class="form-control move2" style="display: none;">
                                 <{foreach from=$cate_arr item=other}>
                                     <{if $other.CateID!=$cate.CateID}>
-                                        <option value="<{$other.CateID}>"><{$other.CateName}></option>
+                                        <option value="<{$other.CateID}>"><{$other.CateName|escape:'html'}></option>
                                     <{/if}>
                                 <{/foreach}>
                             </select>
@@ -160,7 +160,7 @@
 
                             <select name="MemID[<{$cate.CateID}>]" id="set_assistant<{$cate.CateID}>" class="form-control set_assistant" style="display: none;">
                                 <{foreach from=$students item=mem}>
-                                    <option value="<{$mem.MemID}>" <{if $cate.assistant.MemID|default:''==$mem.MemID}>selected<{/if}>><{$mem.CateName}>(<{$mem.MemSort}>)<{$mem.MemName}></option>
+                                    <option value="<{$mem.MemID}>" <{if $cate.assistant.MemID|default:''==$mem.MemID}>selected<{/if}>><{$mem.CateName|escape:'html'}>(<{$mem.MemSort}>)<{$mem.MemName|escape:'html'}></option>
                                 <{/foreach}>
                             </select>
 
@@ -185,7 +185,7 @@
     </form>
 <{else}>
     <div class="jumbotron bg-light p-5 rounded-lg m-3">
-        <h2><a href="<{$plugin.url}>"><{$plugin.title}></a><{$smarty.const._MD_TCW_CATE_NONE}></h2>
+        <h2><a href="<{$plugin.url}>"><{$plugin.title|escape:'html'}></a><{$smarty.const._MD_TCW_CATE_NONE}></h2>
         <{if $isMyWeb|default:false and $WebID|default:false}>
             <form action="cate.php" method="post" id="myForm" enctype="multipart/form-data" role="form" class="form-horizontal">
                 <div class="form-group row mb-3">

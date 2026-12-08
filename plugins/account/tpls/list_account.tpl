@@ -5,7 +5,7 @@
         <{foreach from=$bc.cate_menu item=account}>
             <li  class="list-group-item">
                 <span class="badge badge-success bg-success"><{$account.PageCount|default:0}></span>
-                <a href='account.php?WebID=<{$account.WebID}>&CateID=<{$account.CateID}>'><{$account.CateName}></a>
+                <a href='account.php?WebID=<{$account.WebID}>&CateID=<{$account.CateID}>'><{$account.CateName|escape:'html'}></a>
             </li>
         <{/foreach}>
     </ul>

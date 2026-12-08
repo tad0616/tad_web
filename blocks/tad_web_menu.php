@@ -63,7 +63,7 @@ function tad_web_menu($options)
 
             $block['web_num']     = $i;
             $block['WebTitle']    = $defaltWebTitle;
-            $block['back_home']   = empty($defaltWebName) ? _MB_TCW_HOME : sprintf(_MB_TCW_TO_MY_WEB, $defaltWebName);
+            $block['back_home']   = empty($defaltWebName) ? _MB_TCW_HOME : sprintf(_MB_TCW_TO_MY_WEB, htmlspecialchars((string) $defaltWebName, ENT_QUOTES, 'UTF-8'));
             $block['defaltWebID'] = $defaltWebID;
 
             if (! defined('_SHOW_UNABLE')) {
@@ -132,7 +132,7 @@ function tad_web_menu($options)
         $block['LoginMemName']     = $_SESSION['LoginMemName'] ?? null;
         $block['LoginMemNickName'] = $_SESSION['LoginMemNickName'] ?? null;
         $block['LoginWebID']       = $_SESSION['LoginWebID'] ?? null;
-        $block['say_hi']           = sprintf(_MD_TCW_HI, $_SESSION['LoginMemName'] ?? '');
+        $block['say_hi']           = sprintf(_MD_TCW_HI, htmlspecialchars((string) ($_SESSION['LoginMemName'] ?? ''), ENT_QUOTES, 'UTF-8'));
 
         return $block;
     } else {

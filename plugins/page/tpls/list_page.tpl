@@ -19,7 +19,7 @@
     <{foreach from=$bc.cate_arr item=cate}>
         <{assign var="cid" value=$cate.CateID}>
         <{if $bc.cate_data.$cid|default:false}>
-            <h3><a href="page.php?WebID=<{$WebID|default:''}>&CateID=<{$cid|default:''}>"><{$cate.CateName}></a>
+            <h3><a href="page.php?WebID=<{$WebID|default:''}>&CateID=<{$cid|default:''}>"><{$cate.CateName|escape:'html'}></a>
             <{if $bc.list_pages_title!='1'}>
                 <small> (<{$bc.cate_size.$cid}>) </small>
             <{/if}></h3>
