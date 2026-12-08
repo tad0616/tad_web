@@ -378,6 +378,24 @@ function get_web_roles($defWebID = '', $defRole = '')
     return $users;
 }
 
+//網站配色設定可寫入的設定名稱
+function tad_web_color_config_names()
+{
+    return [
+        'navbar_bg_top', 'navbar_color', 'navbar_hover', 'navbar_color_hover',
+        'bg_color', 'container_bg_color',
+        'center_text_color', 'center_link_color', 'center_hover_color', 'center_header_color', 'center_border_color',
+        'side_bg_color', 'side_text_color', 'side_link_color', 'side_hover_color', 'side_header_color', 'side_border_color',
+    ];
+}
+
+//檢查是否為合法的 CSS 顏色值（#色碼、顏色名稱、rgb()／hsl()），空字串視為清除
+function tad_web_valid_color($color)
+{
+    $color = trim((string) $color);
+    return '' === $color || 1 === preg_match('/^(#[0-9a-f]{3,8}|[a-z]{3,20}|(rgb|hsl)a?\([0-9.,%\s\/]+\))$/i', $color);
+}
+
 //取得所有網站設定值
 function get_web_all_config($WebID = '')
 {
@@ -428,6 +446,15 @@ function get_web_all_config($WebID = '')
         }
 
         file_put_contents($tad_web_config_file, json_encode($tad_web_config, 256));
+    }
+
+    // 舊資料可能存有不合法的顏色值，輸出到佈景前先排除
+    if (is_array($tad_web_config)) {
+        foreach (tad_web_color_config_names() as $colorName) {
+            if (isset($tad_web_config[$colorName]) && !tad_web_valid_color($tad_web_config[$colorName])) {
+                $tad_web_config[$colorName] = '';
+            }
+        }
     }
 
     return $tad_web_config;

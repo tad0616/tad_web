@@ -66,7 +66,7 @@
     <hr>
 
     <div style="width:100px; height:96px; display:inline-block; margin:4px;">
-        <label style="width: 80px; height: 80px; background: <{$bg_color|default:''}>; border: 1px solid gray; background-size: contain;" id="none" class="bg_thumb">
+        <label style="width: 80px; height: 80px; background: <{$bg_color|default:''|escape:'html'}>; border: 1px solid gray; background-size: contain;" id="none" class="bg_thumb">
         </label>
 
         <label class="del_img_box" style="font-size: 0.65rem; width:100%; overflow: hidden; line-height: 1rem;height: 1rem; white-space: nowrap;" id="del_img">

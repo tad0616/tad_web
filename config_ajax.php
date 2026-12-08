@@ -68,13 +68,7 @@ switch ($op) {
 
     //儲存設定值
     case 'save_color':
-        $allowedColorCols = [
-            'navbar_bg_top', 'navbar_color', 'navbar_hover', 'navbar_color_hover',
-            'bg_color', 'container_bg_color',
-            'center_text_color', 'center_link_color', 'center_hover_color', 'center_header_color', 'center_border_color',
-            'side_bg_color', 'side_text_color', 'side_link_color', 'side_hover_color', 'side_header_color', 'side_border_color',
-        ];
-        if (in_array($col_name, $allowedColorCols, true)) {
+        if (in_array($col_name, tad_web_color_config_names(), true) && tad_web_valid_color($col_val)) {
             save_web_config($col_name, $col_val, $WebID);
         }
         exit;
