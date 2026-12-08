@@ -440,7 +440,7 @@ class tad_web_aboutus
         if (!$isMyWeb and $MyWebs) {
             redirect_header($_SERVER['PHP_SELF'] . "?op=WebID={$MyWebs[0]}&op=edit_form", 3, _MD_TCW_AUTO_TO_HOME);
         } elseif (!$xoopsUser or empty($this->WebID) or empty($MyWebs) or empty($DefCateID)) {
-            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
         get_quota($this->WebID);
         // $Web = get_tad_web($this->WebID);
@@ -577,9 +577,9 @@ class tad_web_aboutus
         }
 
         if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginMemID'])) {
-            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         } elseif (!empty($_SESSION['LoginMemID']) and $MemID != $_SESSION['LoginMemID']) {
-            redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&MemID={$_SESSION['LoginMemID']}&op=show_stu", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&MemID={$_SESSION['LoginMemID']}&op=show_stu", 3, _MD_TCW_NOT_OWNER);
         }
         // 學生必須屬於此網站，避免跨站讀取個資
         if (!$this->is_my_mem($MemID)) {
@@ -1372,7 +1372,7 @@ class tad_web_aboutus
         $parent = get_tad_web_parent($ParentID, $code);
         // die(var_export($parent));
         if (empty($parent['ParentID'])) {
-            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
         $mem     = get_tad_web_mems($parent['MemID']);
         $today   = date('Y-m-d H:i:s');
@@ -1408,7 +1408,7 @@ class tad_web_aboutus
         }
         $parent = get_tad_web_parent($ParentID, $code);
         if (empty($parent['ParentID'])) {
-            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
         // 不把驗證碼指派到樣板
         unset($parent['code']);
@@ -1456,7 +1456,7 @@ class tad_web_aboutus
         global $xoopsTpl;
         $parent = get_tad_web_parent($ParentID, $code);
         if (empty($parent['ParentID'])) {
-            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
         $xoopsTpl->assign('parent', $parent);
         $xoopsTpl->assign('result', $result);
@@ -1504,9 +1504,9 @@ class tad_web_aboutus
         }
 
         if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginParentID'])) {
-            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         } elseif (!empty($_SESSION['LoginParentID']) and $ParentID != $_SESSION['LoginParentID']) {
-            redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&ParentID={$_SESSION['LoginParentID']}&op=show_parent", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}&CateID={$DefCateID}&ParentID={$_SESSION['LoginParentID']}&op=show_parent", 3, _MD_TCW_NOT_OWNER);
         }
 
         $parent = get_tad_web_parent($ParentID);
@@ -1573,7 +1573,7 @@ class tad_web_aboutus
         }
 
         if (empty($_SESSION['LoginParentID']) or $ParentID != $_SESSION['LoginParentID']) {
-            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
+            redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
 
         $Reationship = (string) ($_POST['Reationship'] ?? '');
