@@ -50,7 +50,7 @@
             </td>
             <td><input type="text" class="form-control" name="Subject[<{$i|default:''}>]" value="<{$subject.Subject}>" onChange="$('#Subject_demo_<{$i|default:''}>').html(this.value);"></td>
             <td><input type="text" class="form-control" name="Teacher[<{$i|default:''}>]" value="<{$subject.Teacher}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_MAIN_TEACHER}>" onChange="$('#Teacher_demo_<{$i|default:''}>').html(this.value);"></td>
-            <td><input type="text" class="form-control" name="Link[<{$i|default:''}>]" value="<{$subject.Link}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_LINK_DESC}>"></td>
+            <td><input type="text" class="form-control" name="Link[<{$i|default:''}>]" value="<{$subject.Link|default:''}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_LINK_DESC}>"></td>
             <td><input type="text" class="form-control color" name="color[<{$i|default:''}>]" value="<{$subject.color}>" data-text="true" data-hex="true" style="width:90px; display: inline-block;" onChange="change_color('#demo_<{$i|default:''}>','color',this.value);"></td>
             <td><input type="text" class="form-control color" name="bg_color[<{$i|default:''}>]" value="<{$subject.bg_color}>" data-text="true" data-hex="true" style="width:90px; display: inline-block;" onChange="change_color('#demo_<{$i|default:''}>','background-color',this.value);"></td>
           </tr>

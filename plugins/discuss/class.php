@@ -705,7 +705,7 @@ class tad_web_discuss
     {
         global $isMyWeb;
 
-        if (!empty($col_name) and $_SESSION[$col_name] == $col_sn) {
+        if (!empty($col_name) and isset($_SESSION[$col_name]) and $_SESSION[$col_name] == $col_sn) {
             return true;
         } elseif (!empty($DiscussWebID) and $isMyWeb) {
             return true;
