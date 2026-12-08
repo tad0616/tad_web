@@ -1436,7 +1436,7 @@ function output_head_file($WebID)
         $bg_top   = round($head_top * $rate, 0);
 
         //背景圖
-        imagecopyresampled($im, $bg_im, 0, 0, 0, $bg_top, $width, $bg_height, $bg_width, $bg_height);
+        imagecopyresampled($im, $bg_im, 0, 0, 0, (int) round((float) $bg_top), (int) round((float) $width), (int) round((float) $bg_height), (int) round((float) $bg_width), (int) round((float) $bg_height));
     }
 
     $logo_filename = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/logo/{$web_logo}";
@@ -1473,7 +1473,7 @@ function output_head_file($WebID)
 
         //logo圖
         if ($logo_im !== false) {
-            imagecopyresampled($im, $logo_im, $logo_left, $logo_top, 0, 0, $logo_width, $logo_height, $logo_width, $logo_height);
+            imagecopyresampled($im, $logo_im, (int) round((float) $logo_left), (int) round((float) $logo_top), 0, 0, (int) round((float) $logo_width), (int) round((float) $logo_height), (int) round((float) $logo_width), (int) round((float) $logo_height));
         }
     }
 
@@ -1547,7 +1547,7 @@ function output_head_file_480($WebID)
 
         //背景圖
         if ($bg_im !== false) {
-            imagecopyresampled($im, $bg_im, 0, 0, 0, 0, $new_bg_width, $new_bg_height, $bg_width, $bg_height);
+            imagecopyresampled($im, $bg_im, 0, 0, 0, 0, (int) round((float) $new_bg_width), (int) round((float) $new_bg_height), (int) round((float) $bg_width), (int) round((float) $bg_height));
         }
     }
 
@@ -1592,7 +1592,7 @@ function output_head_file_480($WebID)
             $logo_top  = ($height - $new_logo_height) / 2;
 
             //logo圖
-            imagecopyresampled($im, $logo_im, $logo_left, $logo_top, 0, 0, $new_logo_width, $new_logo_height, $logo_width, $logo_height);
+            imagecopyresampled($im, $logo_im, (int) round((float) $logo_left), (int) round((float) $logo_top), 0, 0, (int) round((float) $new_logo_width), (int) round((float) $new_logo_height), (int) round((float) $logo_width), (int) round((float) $logo_height));
         }
     }
 
