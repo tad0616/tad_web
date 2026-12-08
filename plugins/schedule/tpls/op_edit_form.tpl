@@ -41,7 +41,7 @@
         <div class="form-group row mb-3">
             <label class="col-md-2 col-form-label text-sm-right text-sm-end control-label"><{$smarty.const._MD_TCW_SCHEDULENAME}></label>
             <div class="col-md-10">
-                <input type="text" name="ScheduleName" value="<{$ScheduleName|default:''}>" id="ScheduleName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_SCHEDULENAME}>">
+                <input type="text" name="ScheduleName" value="<{$ScheduleName|default:''|escape:'html'}>" id="ScheduleName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_SCHEDULENAME}>">
             </div>
         </div>
 
@@ -51,7 +51,7 @@
                     <div class="alert alert-warning">
                         <ul id="catalog">
                             <{foreach from=$schedule_subjects item=subject}>
-                                <li style="cursor: move; text-align: center; color: <{$subject.color}>; background-color: <{$subject.bg_color}>;"><{$subject.Subject}></li>
+                                <li style="cursor: move; text-align: center; color: <{$subject.color|escape:'html'}>; background-color: <{$subject.bg_color|escape:'html'}>;"><{$subject.Subject|escape:'html'}></li>
                             <{/foreach}>
                             <li style="cursor: move; color: #CDCDCD; background-color: #FFFFFF;"><{$smarty.const._MD_TCW_SCHEDULE_BLANK}></li>
                         </ul>

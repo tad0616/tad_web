@@ -4,7 +4,7 @@
     });
 </script>
 
-<h2><{$PageTitle|default:''}></h2>
+<h2><{$PageTitle|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="page.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_PAGE}></a></li>
@@ -27,10 +27,10 @@
 
 <div class="row" id="page_tool">
     <{if $prev_next.prev.PageID|default:false}>
-    <div class="col-md-6 text-left text-start d-grid gap-2"><a href="page.php?WebID=<{$WebID|default:''}>&PageID=<{$prev_next.prev.PageID}>" class="btn btn-secondary btn-block"><i class="fa fa-chevron-left"></i> <{$prev_next.prev.PageTitle}></a></div>
+    <div class="col-md-6 text-left text-start d-grid gap-2"><a href="page.php?WebID=<{$WebID|default:''}>&PageID=<{$prev_next.prev.PageID}>" class="btn btn-secondary btn-block"><i class="fa fa-chevron-left"></i> <{$prev_next.prev.PageTitle|escape:'html'}></a></div>
     <{/if}>
     <{if $prev_next.next.PageID|default:false}>
-    <div class="col-md-6 text-right text-end d-grid gap-2"><a href="page.php?WebID=<{$WebID|default:''}>&PageID=<{$prev_next.next.PageID}>" class="btn btn-secondary btn-block"><{$prev_next.next.PageTitle}> <i class="fa fa-chevron-right"></i></a></div>
+    <div class="col-md-6 text-right text-end d-grid gap-2"><a href="page.php?WebID=<{$WebID|default:''}>&PageID=<{$prev_next.next.PageID}>" class="btn btn-secondary btn-block"><{$prev_next.next.PageTitle|escape:'html'}> <i class="fa fa-chevron-right"></i></a></div>
     <{/if}>
 </div>
 

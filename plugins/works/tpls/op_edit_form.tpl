@@ -22,14 +22,14 @@
         <!--作品名稱-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <input type="text" name="WorkName" value="<{$WorkName|default:''}>" id="WorkName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_WORKS_NAME}>">
+                <input type="text" name="WorkName" value="<{$WorkName|default:''|escape:'html'}>" id="WorkName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_WORKS_NAME}>">
             </div>
         </div>
 
         <!--作品說明-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <textarea name="WorkDesc"  rows=4 id="WorkDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_WORKS_DESC}>"><{$WorkDesc|default:''}></textarea>
+                <textarea name="WorkDesc"  rows=4 id="WorkDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_WORKS_DESC}>"><{$WorkDesc|default:''|escape:'html'}></textarea>
             </div>
         </div>
 

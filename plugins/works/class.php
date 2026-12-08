@@ -264,7 +264,7 @@ class tad_web_works
         $WorksDate = str_replace(' 00:00:00', '', $WorksDate);
 
         $xoopsTpl->assign('WorksDate', $WorksDate);
-        $xoopsTpl->assign('WorkDesc', nl2br($WorkDesc));
+        $xoopsTpl->assign('WorkDesc', nl2br(htmlspecialchars((string) $WorkDesc, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('uid_name', $uid_name);
         $xoopsTpl->assign('WorksInfo', sprintf(_MD_TCW_INFO, $uid_name, $WorksDate, $WorksCount));
 
@@ -662,7 +662,7 @@ class tad_web_works
         $WorksDate = str_replace(' 00:00:00', '', $WorksDate);
 
         $xoopsTpl->assign('WorksDate', $WorksDate);
-        $xoopsTpl->assign('WorkDesc', nl2br($WorkDesc));
+        $xoopsTpl->assign('WorkDesc', nl2br(htmlspecialchars((string) $WorkDesc, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('uid_name', $uid_name);
 
         $xoopsTpl->assign('WorksInfo', sprintf(_MD_TCW_INFO, $uid_name, $WorksDate, $WorksCount));

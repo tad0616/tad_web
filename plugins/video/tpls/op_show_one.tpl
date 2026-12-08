@@ -1,4 +1,4 @@
-<h2><{$VideoName|default:''}></h2>
+<h2><{$VideoName|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="video.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_VIDEO}></a></li>
@@ -13,7 +13,7 @@
     <{/if}>
 </ol>
 
-<div class="embed-responsive embed-responsive-16by9 ratio ratio-4x3"><iframe title="show_one_video" class="embed-responsive-item" src="https://www.youtube.com/embed/<{$VideoPlace|default:''}>?feature=oembed" frameborder="0" allowfullscreen></iframe></div>
+<div class="embed-responsive embed-responsive-16by9 ratio ratio-4x3"><iframe title="show_one_video" class="embed-responsive-item" src="https://www.youtube.com/embed/<{$VideoPlace|default:''|escape:'url'}>?feature=oembed" frameborder="0" allowfullscreen></iframe></div>
 
 <div style="line-height: 1.8; margin: 10px auto;">
     <{$VideoDesc|default:''}>

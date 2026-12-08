@@ -396,6 +396,30 @@ function tad_web_valid_color($color)
     return '' === $color || 1 === preg_match('/^(#[0-9a-f]{3,8}|[a-z]{3,20}|(rgb|hsl)a?\([0-9.,%\s\/]+\))$/i', $color);
 }
 
+//只允許 http／https 網址，不合法時回傳空字串（用於輸出前過濾）
+function tad_web_safe_url($url)
+{
+    $url = trim((string) $url);
+    return 1 === preg_match('/^https?:\/\/[^\s"\'<>]+$/i', $url) ? $url : '';
+}
+
+//整理使用者輸入的網址：未寫協定時補上 https://，非 http／https 則清空（用於存入前）
+function tad_web_normalize_url($url)
+{
+    $url = trim((string) $url);
+    if ('' !== $url && !preg_match('/^[a-z][a-z0-9+.\-]*:/i', $url)) {
+        $url = 'https://' . ltrim($url, '/');
+    }
+    return tad_web_safe_url($url);
+}
+
+//YouTube 影片 ID 只允許英數、底線與減號，不合法時回傳空字串
+function tad_web_valid_youtube_id($id)
+{
+    $id = trim((string) $id);
+    return 1 === preg_match('/^[A-Za-z0-9_-]{1,64}$/', $id) ? $id : '';
+}
+
 //取得所有網站設定值
 function get_web_all_config($WebID = '')
 {

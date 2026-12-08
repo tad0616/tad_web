@@ -7,7 +7,7 @@
         <!--頁面名稱-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <input type="text" name="PageTitle" value="<{$PageTitle|default:''}>" id="PageTitle" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_PAGETITLE}>">
+                <input type="text" name="PageTitle" value="<{$PageTitle|default:''|escape:'html'}>" id="PageTitle" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_PAGETITLE}>">
             </div>
         </div>
 

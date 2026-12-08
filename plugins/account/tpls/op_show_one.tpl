@@ -1,4 +1,4 @@
-<h2><{$AccountTitle|default:''}></h2>
+<h2><{$AccountTitle|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item">

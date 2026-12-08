@@ -1,4 +1,4 @@
-<h2><a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$WorksID|default:''}>"><{$WorkName|default:''}></a> <{$smarty.const._MD_TCW_WORKS_WORKS_SCORE_FORM}></h2>
+<h2><a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$WorksID|default:''}>"><{$WorkName|default:''|escape:'html'}></a> <{$smarty.const._MD_TCW_WORKS_WORKS_SCORE_FORM}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="works.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_WORKS}></a></li>
@@ -32,7 +32,7 @@
         </div>
         <div class="row">
             <div class="col-md-6">
-                <{if $work.WorkDesc|default:false}><div class="alert alert-info"><{$work.WorkDesc}></div><{/if}>
+                <{if $work.WorkDesc|default:false}><div class="alert alert-info"><{$work.WorkDesc|escape:'html'|nl2br}></div><{/if}>
                 <{$work.list_del_file}>
             </div>
             <div class="col-md-6">

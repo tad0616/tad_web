@@ -16,7 +16,7 @@
                 <div class="row">
                 <{/if}>
                     <div class="col-md-3 d-grid gap-2">
-                        <a href="schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>" class="btn btn-link w-100"><i class="fa fa-table"></i> <{$act.ScheduleName}>
+                        <a href="schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>" class="btn btn-link w-100"><i class="fa fa-table"></i> <{$act.ScheduleName|escape:'html'}>
                         </a>
                     </div>
                 <{assign var="i" value=$i+1}>
@@ -33,7 +33,7 @@
                 <div style="margin: 8px auto;">
                     <h2>
                         <{if $act.cate|default:false}><a href='schedule.php?WebID=<{$act.WebID}>&CateID=<{$act.CateID}>'><{$act.cate.CateName|escape:'html'}></a><{/if}>
-                        <{if $act.ScheduleName|default:false}><a href='schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>'><{$act.ScheduleName}></a><{/if}>
+                        <{if $act.ScheduleName|default:false}><a href='schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>'><{$act.ScheduleName|escape:'html'}></a><{/if}>
                         <a href="<{$xoops_url}>/modules/tad_web/plugins/schedule/pdf.php?WebID=<{$WebID|default:''}>&ScheduleID=<{$act.ScheduleID}>"  class="text-success"><i class="fa fa-download "></i><span class="sr-only visually-hidden">download pdf</span></a>
                         <small>
                         <{*if $act.isCanEdit*}>

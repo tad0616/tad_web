@@ -57,7 +57,7 @@
                     <{$smarty.const._MD_TCW_FILES_LINK}>
                 </label>
                 <div class="col-md-10">
-                    <input type="text" name="file_link" class="form-control validate[required , custom[url]]" value="<{$file_link|default:''}>" placeholder="<{$smarty.const._MD_TCW_FILES_LINK_DESC}>">
+                    <input type="text" name="file_link" class="form-control validate[required , custom[url]]" value="<{$file_link|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_FILES_LINK_DESC}>">
                 </div>
             </div>
             <div class="form-group row mb-3">
@@ -65,7 +65,7 @@
                     <{$smarty.const._MD_TCW_FILES_DESC}>
                 </label>
                 <div class="col-md-10">
-                    <input type="text" name="file_description" class="form-control validate[required]" value="<{$file_description|default:''}>" placeholder="<{$smarty.const._MD_TCW_FILES_DESC}>">
+                    <input type="text" name="file_description" class="form-control validate[required]" value="<{$file_description|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_FILES_DESC}>">
                 </div>
             </div>
         </div>

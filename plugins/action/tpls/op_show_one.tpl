@@ -1,4 +1,4 @@
-<h2><{$ActionName|default:''}></h2>
+<h2><{$ActionName|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="action.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_ACTION}></a></li>
@@ -19,7 +19,7 @@
     <{/if}>
 
     <{if $ActionPlace|default:false}>
-        <div class="col-md-6"><{$smarty.const._MD_TCW_ACTIONPLACE}><{$smarty.const._TAD_FOR}><{$ActionPlace|default:''}></div>
+        <div class="col-md-6"><{$smarty.const._MD_TCW_ACTIONPLACE}><{$smarty.const._TAD_FOR}><{$ActionPlace|default:''|escape:'html'}></div>
     <{/if}>
 </div>
 

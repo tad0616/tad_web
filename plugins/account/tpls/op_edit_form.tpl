@@ -16,7 +16,7 @@
 
             <!--帳目名稱-->
             <div class="col-md-7">
-                <input type="text" name="AccountTitle" value="<{$AccountTitle|default:''}>" id="AccountTitle" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_ACCOUNT_TITLE}>">
+                <input type="text" name="AccountTitle" value="<{$AccountTitle|default:''|escape:'html'}>" id="AccountTitle" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_ACCOUNT_TITLE}>">
             </div>
         </div>
 
@@ -55,7 +55,7 @@
 
             <div class="col-md-7">
                 <!--帳目說明-->
-                <textarea name="AccountDesc"  rows=3 id="AccountDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_ACCOUNT_DESC}>"><{$AccountDesc|default:''}></textarea>
+                <textarea name="AccountDesc"  rows=3 id="AccountDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_ACCOUNT_DESC}>"><{$AccountDesc|default:''|escape:'html'}></textarea>
             </div>
         </div>
 

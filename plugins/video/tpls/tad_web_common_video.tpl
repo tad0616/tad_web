@@ -40,7 +40,7 @@
                 <tr id="VideoID_<{$video.VideoID}>">
                     <td style="width: 200px;">
                         <a href="video.php?WebID=<{$video.WebID}>&VideoID=<{$video.VideoID}>">
-                            <img src="https://i3.ytimg.com/vi/<{$video.VideoPlace}>/0.jpg" class="img-fluid rounded" style="width: 100%;" alt="<{$video.VideoName}>" title="<{$video.VideoName}>">
+                            <img src="https://i3.ytimg.com/vi/<{$video.VideoPlace|escape:'url'}>/0.jpg" class="img-fluid rounded" style="width: 100%;" alt="<{$video.VideoName|escape:'html'}>" title="<{$video.VideoName|escape:'html'}>">
                         </a>
 
                         <{if $web_display_mode=="index" or $web_display_mode=="index_plugin"}>
@@ -57,7 +57,7 @@
                             <{if isset($video.cate.CateID)}>
                                 <span class="badge badge-success bg-success"><a href="video.php?WebID=<{$video.WebID}>&CateID=<{$video.cate.CateID}>" style="color: #FFFFFF;"><{$video.cate.CateName|escape:'html'}></a></span>
                             <{/if}>
-                            <a href="video.php?WebID=<{$video.WebID}>&VideoID=<{$video.VideoID}>" style="font-size: 120%; margin-bottom: 10px;"><{$video.VideoName}></a>
+                            <a href="video.php?WebID=<{$video.WebID}>&VideoID=<{$video.VideoID}>" style="font-size: 120%; margin-bottom: 10px;"><{$video.VideoName|escape:'html'}></a>
                             <{*if $video.isMyWeb or $video.isAssistant*}>
                             <{*if $video.isCanEdit*}>
                             <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($video.cate.CateID) && isset($smarty.session.isAssistant.video) && $video.cate.CateID == $smarty.session.isAssistant.video)}>
@@ -65,7 +65,7 @@
                                 <a href="video.php?WebID=<{$video.WebID}>&op=edit_form&VideoID=<{$video.VideoID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
                             <{/if}>
                         </p>
-                        <p style="line-height: 1.6;"><{$video.VideoDesc}></p>
+                        <p style="line-height: 1.6;"><{$video.VideoDesc|escape:'html'|nl2br}></p>
                     </td>
                 </tr>
             <{/foreach}>

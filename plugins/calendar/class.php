@@ -98,7 +98,7 @@ class tad_web_calendar
         $xoopsTpl->assign('CalendarName', $CalendarName);
         $xoopsTpl->assign('CalendarType', $CalendarType);
         $xoopsTpl->assign('CalendarDate', $CalendarDate);
-        $xoopsTpl->assign('CalendarDesc', nl2br($CalendarDesc));
+        $xoopsTpl->assign('CalendarDesc', nl2br(htmlspecialchars((string) $CalendarDesc, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('uid_name', $uid_name);
         $xoopsTpl->assign('CalendarCount', $CalendarCount);
         $xoopsTpl->assign('CalendarID', $CalendarID);

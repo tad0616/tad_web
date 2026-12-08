@@ -97,10 +97,11 @@ class Tags
         $tag_all_arr = $this->get_tags();
         foreach ($tag_all_arr as $tag => $count) {
             $checked = (in_array($tag, $tag_arr) and !empty($tag_name)) ? 'checked' : '';
+            $safeTag = htmlspecialchars((string) $tag, ENT_QUOTES, 'UTF-8');
             $tags_select .= "
             <label class='checkbox-inline'>
-                <input type='checkbox' name='tags[]' value='{$tag}' {$checked}>
-                {$tag} <span class='badge badge-info bg-info'>{$count}</span>
+                <input type='checkbox' name='tags[]' value='{$safeTag}' {$checked}>
+                {$safeTag} <span class='badge badge-info bg-info'>{$count}</span>
             </label>";
         }
 
@@ -168,7 +169,7 @@ class Tags
         $list_tags = '';
         if ($tags_arr) {
             foreach ($tags_arr as $tag => $count) {
-                $tags_link[] = "<a href='tag.php?WebID={$this->WebID}&tag={$tag}'>{$tag}</a>";
+                $tags_link[] = "<a href='tag.php?WebID=" . (int) $this->WebID . '&tag=' . rawurlencode((string) $tag) . "'>" . htmlspecialchars((string) $tag, ENT_QUOTES, 'UTF-8') . '</a>';
             }
             $list_tags = implode(' , ', $tags_link);
         }

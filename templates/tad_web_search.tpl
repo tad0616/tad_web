@@ -6,7 +6,7 @@
             <ul class="list-group">
                 <{foreach from=$plugin_data item=result}>
                     <li class="list-group-item">
-                        <a href="<{$result.link}>" target="_blank"><{$result.time}> <{$result.title}></a>
+                        <a href="<{$result.link}>" target="_blank"><{$result.time}> <{$result.title|escape:'html'}></a>
                     </li>
                 <{/foreach}>
             </ul>

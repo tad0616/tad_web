@@ -12,7 +12,7 @@
         <{foreach from=$tags_arr key=tag item=count}>
             <li class="list-group-item">
                 <span class="badge badge-success bg-success"><{$count|default:''}></span>
-                <a href="<{$xoops_url}>/modules/tad_web/tag.php?WebID=<{$WebID|default:''}>&tag=<{$tag|default:''}>"><{$tag|default:''}></a>
+                <a href="<{$xoops_url}>/modules/tad_web/tag.php?WebID=<{$WebID|default:''}>&tag=<{$tag|default:''|escape:'url'}>"><{$tag|default:''|escape:'html'}></a>
             </li>
         <{/foreach}>
     </ul>

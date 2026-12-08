@@ -1,4 +1,4 @@
-<h2><{$HomeworkTitle|default:''}></h2>
+<h2><{$HomeworkTitle|default:''|escape:'html'}></h2>
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="homework.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_HOMEWORK}></a></li>
     <{if isset($cate.CateID)}>

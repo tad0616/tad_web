@@ -46,7 +46,7 @@
         <!--活動名稱-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <input type="text" name="ActionName" value="<{$ActionName|default:''}>" id="ActionName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_ACTIONNAME}>">
+                <input type="text" name="ActionName" value="<{$ActionName|default:''|escape:'html'}>" id="ActionName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_ACTIONNAME}>">
             </div>
         </div>
 
@@ -72,7 +72,7 @@
                 <{$smarty.const._MD_TCW_ACTIONPLACE}>
             </label>
             <div class="col-md-4">
-                <input type="text" name="ActionPlace" class="form-control" value="<{$ActionPlace|default:''}>" id="ActionPlace" >
+                <input type="text" name="ActionPlace" class="form-control" value="<{$ActionPlace|default:''|escape:'html'}>" id="ActionPlace" >
             </div>
         </div>
 

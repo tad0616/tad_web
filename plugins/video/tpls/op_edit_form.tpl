@@ -32,7 +32,7 @@
         <!--影片網址-->
         <div class="form-group row mb-3">
             <div class="col-md-10">
-                <input type="text" name="Youtube" value="<{$Youtube|default:''}>" id="Youtube" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_VIDEOYOUTUBE}>">
+                <input type="text" name="Youtube" value="<{$Youtube|default:''|escape:'html'}>" id="Youtube" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_VIDEOYOUTUBE}>">
             </div>
             <div class="col-md-2">
                 <button type="button" class="btn btn-success" id="LinkGet"><{$smarty.const._MD_TCW_LINK_AUTO_GET}></button>
@@ -43,7 +43,7 @@
         <!--影片名稱-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <input type="text" name="VideoName" value="<{$VideoName|default:''}>" id="VideoName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_VIDEONAME}>">
+                <input type="text" name="VideoName" value="<{$VideoName|default:''|escape:'html'}>" id="VideoName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_VIDEONAME}>">
             </div>
         </div>
 
@@ -51,7 +51,7 @@
         <!--影片說明-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <textarea name="VideoDesc" rows=4 id="VideoDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_VIDEODESC}>"><{$VideoDesc|default:''}></textarea>
+                <textarea name="VideoDesc" rows=4 id="VideoDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_VIDEODESC}>"><{$VideoDesc|default:''|escape:'html'}></textarea>
             </div>
         </div>
 

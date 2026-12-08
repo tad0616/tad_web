@@ -7,7 +7,7 @@
             width: 100%;
             overflow: hidden;
             <{if $bc.config.bg_color|default:false}>
-            background-color: <{$bc.config.bg_color}>;
+            background-color: <{$bc.config.bg_color|escape:'html'}>;
             <{else}>
             background-color: #f0f0f0;
             <{/if}>
@@ -38,17 +38,17 @@
             overflow: hidden;
         }
     </style>
-    <h3><a href="<{$bc.main_data.news_url}>" target="_blank"><{$bc.main_data.title}></a></h3>
+    <h3><a href="<{$bc.main_data.news_url|escape:'html'}>" target="_blank"><{$bc.main_data.title|escape:'html'}></a></h3>
     <div id="marquee-container">
         <div id="marquee-content">
             <{foreach from=$bc.main_data.items key=i item=news}>
                 <span class="marquee-item">
-                    <a href="<{$news.url}>" target="_blank">
+                    <a href="<{$news.url|escape:'html'}>" target="_blank">
                         <{$news.pubDate|default:''}><i class="fa fa-caret-right" aria-hidden="true"></i>
-                        <{$news.title}>
+                        <{$news.title|escape:'html'}>
                     </a>
                     <{if $bc.config.display_rss!='title_only'}>
-                        <div class="marquee-summary"><{$news.summary}></div>
+                        <div class="marquee-summary"><{$news.summary|escape:'html'}></div>
                     <{/if}>
                 </span>
             <{/foreach}>

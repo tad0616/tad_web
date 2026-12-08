@@ -12,7 +12,7 @@
                         <{if isset($news.cate.CateID)}>
                             <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$WebID|default:''}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName|escape:'html'}></a></span>
                         <{/if}>
-                        <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle}></a>
+                        <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                         <{*if $news.isCanEdit*}>
@@ -37,7 +37,7 @@
                 <{if $news.NewsContent|default:false}>
                     <h3>
                         <{$news.Date}>
-                        <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle}></a>
+                        <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                         <{*if $news.isCanEdit*}>
@@ -59,7 +59,7 @@
                     <div class="my-border" style="height: 100px; overflow: auto; line-height: 1.8; ">
                     <h3>
                         <{$news.Date}>
-                        <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle}></a>
+                        <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
                         <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                         <{*if $news.isCanEdit*}>
@@ -81,7 +81,7 @@
         <{if $bc.main_data.0.NewsContent}>
             <h3>
                 <{$bc.main_data.0.Date}>
-                <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$bc.main_data.0.NewsID}>"><{$bc.main_data.0.NewsTitle}></a>
+                <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$bc.main_data.0.NewsID}>"><{$bc.main_data.0.NewsTitle|escape:'html'}></a>
                 <{if $bc.main_data.0.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                 <{*if $bc.main_data.0.isCanEdit*}>
@@ -103,7 +103,7 @@
             <div class="my-border" style="height: 100px; overflow: auto; line-height: 1.8; ">
                 <h3>
                     <{$bc.main_data.0.Date}>
-                    <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$bc.main_data.0.NewsID}>"><{$bc.main_data.0.NewsTitle}></a>
+                    <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$bc.main_data.0.NewsID}>"><{$bc.main_data.0.NewsTitle|escape:'html'}></a>
                     <{if $bc.main_data.0.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                     <{*if $bc.main_data.0.isCanEdit*}>
@@ -127,7 +127,7 @@
                             <{if isset($news.cate.CateID)}>
                                 <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$WebID|default:''}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName|escape:'html'}></a></span>
                             <{/if}>
-                            <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle}></a>
+                            <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
                             <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
 
                             <{*if $news.isCanEdit*}>

@@ -25,7 +25,7 @@
                     <{$account.AccountDate}>
                 </td>
                 <td>
-                    <a href='account.php?WebID=<{$account.WebID}>&AccountID=<{$account.AccountID}>'><{$account.AccountTitle}></a>
+                    <a href='account.php?WebID=<{$account.WebID}>&AccountID=<{$account.AccountID}>'><{$account.AccountTitle|escape:'html'}></a>
                     <{if $account.hide|default:false}><span class="badge badge-danger bg-danger"><{$account.hide}></span><{/if}>
                     <{*if $account.isCanEdit*}>
                     <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($account.cate.CateID) && isset($smarty.session.isAssistant.account) && $account.cate.CateID == $smarty.session.isAssistant.account)}>

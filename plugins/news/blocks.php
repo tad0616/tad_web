@@ -30,7 +30,9 @@ function news_rss($WebID, $config = [])
         $feedData = false;
     } else {
         $feedData = json_decode($response, true);
-        $feedData['news_url'] = str_replace('index.php', 'news.php', $feedData['home_page_url']);
+        $feedData['news_url'] = str_replace('index.php', 'news.php', (string) ($feedData['home_page_url'] ?? ''));
+        $feedData['news_url'] = preg_match('/^https?:\/\/[^\s"\'<>]+$/i', $feedData['news_url']) ? $feedData['news_url'] : '';
+        $feedData['title'] = html_entity_decode((string) ($feedData['title'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $i = 0;
         foreach ($feedData['items'] as $k => $news) {
             if ($i >= 10) {
@@ -39,8 +41,9 @@ function news_rss($WebID, $config = [])
                 $i++;
             }
             $feedData['items'][$k]['pubDate'] = date('Y-m-d', strtotime($news['date_published']));
-            $feedData['items'][$k]['title'] = xoops_substr($news['title'], 0, 60);
-            $feedData['items'][$k]['summary'] = xoops_substr(strip_tags($news['summary']), 0, 180);
+            $feedData['items'][$k]['title'] = xoops_substr(html_entity_decode((string) ($news['title'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 60);
+            $feedData['items'][$k]['url'] = preg_match('/^https?:\/\/[^\s"\'<>]+$/i', (string) ($news['url'] ?? '')) ? $news['url'] : '';
+            $feedData['items'][$k]['summary'] = xoops_substr(html_entity_decode(strip_tags((string) ($news['summary'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 0, 180);
         }
     }
 

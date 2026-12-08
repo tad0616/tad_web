@@ -19,7 +19,7 @@
                                 <a href="page.php?WebID=<{$content.WebID}>&PageID=<{$content.PageID}>">
                                     <{if $content.show_count|default:false=='1'}>
                                         <span class="badge badge-success bg-success"><{$content.PageCount}></span>
-                                    <{/if}><{$content.PageTitle}>
+                                    <{/if}><{$content.PageTitle|escape:'html'}>
                                 </a>
                             </div>
                             <{/foreach}>

@@ -13,12 +13,12 @@
 
             <!--活動名稱-->
             <div class="col-md-7">
-                <input type="text" name="CalendarName" value="<{$CalendarName|default:''}>" id="CalendarName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_CALENDARNAME}>">
+                <input type="text" name="CalendarName" value="<{$CalendarName|default:''|escape:'html'}>" id="CalendarName" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_CALENDARNAME}>">
             </div>
         </div>
 
         <!--活動說明-->
-        <textarea name="CalendarDesc"  rows=4 id="CalendarDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_CALENDARDESC}>"><{$CalendarDesc|default:''}></textarea>
+        <textarea name="CalendarDesc"  rows=4 id="CalendarDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_CALENDARDESC}>"><{$CalendarDesc|default:''|escape:'html'}></textarea>
 
 
         <!--全校活動-->

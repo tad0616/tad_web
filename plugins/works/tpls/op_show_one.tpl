@@ -1,4 +1,4 @@
-<h2><{$WorkName|default:''}></h2>
+<h2><{$WorkName|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="works.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_WORKS}></a></li>

@@ -26,7 +26,7 @@
                     <div>
                         <{foreach from=$plugin.content item=content}>
                             <label class="checkbox">
-                                <input type="checkbox" name="<{$content.ID}>['CateID'][]" value="<{$content.ID}>"><{$content.title}>
+                                <input type="checkbox" name="<{$content.ID}>['CateID'][]" value="<{$content.ID}>"><{$content.title|escape:'html'}>
                             </label>
                         <{/foreach}>
                     </div>

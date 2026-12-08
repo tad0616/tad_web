@@ -232,7 +232,7 @@ class tad_web_account
         $xoopsTpl->assign('AccountDate', $AccountDate);
         $xoopsTpl->assign('AccountIncome', $AccountIncome);
         $xoopsTpl->assign('AccountOutgoings', $AccountOutgoings);
-        $xoopsTpl->assign('AccountDesc', nl2br($AccountDesc));
+        $xoopsTpl->assign('AccountDesc', nl2br(htmlspecialchars((string) $AccountDesc, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('uid_name', $uid_name);
         $xoopsTpl->assign('AccountCount', $AccountCount);
         $xoopsTpl->assign('pics', $pics);

@@ -1,4 +1,4 @@
-<h2><{$CalendarDate|default:''}><{$CalendarName|default:''}></h2>
+<h2><{$CalendarDate|default:''}><{$CalendarName|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="calendar.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_CALENDAR}></a></li>

@@ -141,8 +141,10 @@ class tad_web_video
             $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
+            $VideoPlace = tad_web_valid_youtube_id($VideoPlace);
+            $main_data[$i]['VideoPlace'] = $VideoPlace;
             if (empty($VideoPlace)) {
-                $VideoPlace = $this->tad_web_getYTid($Youtube);
+                $VideoPlace = tad_web_valid_youtube_id($this->tad_web_getYTid($Youtube));
                 if (!empty($VideoPlace)) {
                     $main_data[$i]['VideoPlace'] = $VideoPlace;
                     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_video') . '` SET `VideoPlace` =? WHERE `VideoID` =?';
@@ -211,7 +213,7 @@ class tad_web_video
         $xoopsTpl->assign('VideoName', $VideoName);
         $xoopsTpl->assign('VideoDate', $VideoDate);
         $xoopsTpl->assign('VideoPlace', $VideoPlace);
-        $xoopsTpl->assign('VideoDesc', nl2br($VideoDesc));
+        $xoopsTpl->assign('VideoDesc', nl2br(htmlspecialchars((string) $VideoDesc, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('uid_name', $uid_name);
         $xoopsTpl->assign('VideoCountInfo', sprintf(_MD_TCW_VIDEOCOUNTINFO, $VideoCount));
         $xoopsTpl->assign('VideoSort', $VideoSort);
@@ -335,13 +337,13 @@ class tad_web_video
 
         $VideoName = (string) ($_POST['VideoName'] ?? '');
         $VideoDesc = (string) ($_POST['VideoDesc'] ?? '');
-        $Youtube = (string) ($_POST['Youtube'] ?? '');
+        $Youtube = tad_web_normalize_url($_POST['Youtube'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name = (string) ($_POST['tag_name'] ?? '');
         $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'video');
         $WebID = (int) $this->WebID;
 
-        $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
+        $VideoPlace = tad_web_valid_youtube_id($this->tad_web_getYTid($Youtube));
         $VideoCount = (int) ($_POST['VideoCount'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -389,20 +391,20 @@ class tad_web_video
 
         $VideoName = (string) ($_POST['VideoName'] ?? '');
         $VideoDesc = (string) ($_POST['VideoDesc'] ?? '');
-        $Youtube = (string) ($_POST['Youtube'] ?? '');
+        $Youtube = tad_web_normalize_url($_POST['Youtube'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name = (string) ($_POST['tag_name'] ?? '');
         $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'video');
 
-        $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
+        $VideoPlace = tad_web_valid_youtube_id($this->tad_web_getYTid($Youtube));
         $VideoCount = (int) ($_POST['VideoCount'] ?? 0);
         $VideoSort = (int) ($_POST['VideoSort'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
 
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_video') . '` SET `CateID` = ?, `VideoName` = ?, `VideoDesc` = ?, `VideoDate` = NOW(), `VideoPlace` = ? WHERE `VideoID` = ? AND `WebID` = ?';
-        Utility::query($sql, 'isssii', [$CateID, $VideoName, $VideoDesc, $VideoPlace, $VideoID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_video') . '` SET `CateID` = ?, `VideoName` = ?, `VideoDesc` = ?, `VideoDate` = NOW(), `VideoPlace` = ?, `Youtube` = ? WHERE `VideoID` = ? AND `WebID` = ?';
+        Utility::query($sql, 'issssii', [$CateID, $VideoName, $VideoDesc, $VideoPlace, $Youtube, $VideoID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         check_quota($this->WebID);
         //儲存標籤

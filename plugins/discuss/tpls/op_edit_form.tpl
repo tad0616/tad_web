@@ -25,7 +25,7 @@
             <!--標題-->
             <div class="form-group row mb-3">
                 <div class="col-sm-12">
-                    <input type="text" name="DiscussTitle" value="<{$DiscussTitle|default:''}>" id="DiscussTitle" class="form-control validate[required]" placeholder="<{$smarty.const._MD_TCW_DISCUSSTITLE}>">
+                    <input type="text" name="DiscussTitle" value="<{$DiscussTitle|default:''|escape:'html'}>" id="DiscussTitle" class="form-control validate[required]" placeholder="<{$smarty.const._MD_TCW_DISCUSSTITLE}>">
                 </div>
             </div>
 

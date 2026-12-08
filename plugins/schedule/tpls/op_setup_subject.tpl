@@ -43,16 +43,16 @@
         <{foreach from=$schedule_subjects_arr key=i item=subject}>
           <tr id="item_form<{$i|default:''}>">
             <td><div id="remove<{$i|default:''}>" style="cursor: pointer;" onClick="$('#item_form<{$i|default:''}>').remove();"><i class="fa fa-times text-danger"></i></div></td>
-            <td id="demo_<{$i|default:''}>" style="text-align: center; vertical-align: middle; color: <{$subject.color}>; background-color: <{$subject.bg_color}>;">
-              <div id="Subject_demo_<{$i|default:''}>"><{$subject.Subject}></div>
-              <div id="Teacher_demo_<{$i|default:''}>" style="font-size: 80%;"><{$subject.Teacher}></div>
-              <input type="hidden" name="old_Subject[<{$i|default:''}>]" value="<{$subject.Subject}>">
+            <td id="demo_<{$i|default:''}>" style="text-align: center; vertical-align: middle; color: <{$subject.color|escape:'html'}>; background-color: <{$subject.bg_color|escape:'html'}>;">
+              <div id="Subject_demo_<{$i|default:''}>"><{$subject.Subject|escape:'html'}></div>
+              <div id="Teacher_demo_<{$i|default:''}>" style="font-size: 80%;"><{$subject.Teacher|escape:'html'}></div>
+              <input type="hidden" name="old_Subject[<{$i|default:''}>]" value="<{$subject.Subject|escape:'html'}>">
             </td>
-            <td><input type="text" class="form-control" name="Subject[<{$i|default:''}>]" value="<{$subject.Subject}>" onChange="$('#Subject_demo_<{$i|default:''}>').html(this.value);"></td>
-            <td><input type="text" class="form-control" name="Teacher[<{$i|default:''}>]" value="<{$subject.Teacher}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_MAIN_TEACHER}>" onChange="$('#Teacher_demo_<{$i|default:''}>').html(this.value);"></td>
-            <td><input type="text" class="form-control" name="Link[<{$i|default:''}>]" value="<{$subject.Link|default:''}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_LINK_DESC}>"></td>
-            <td><input type="text" class="form-control color" name="color[<{$i|default:''}>]" value="<{$subject.color}>" data-text="true" data-hex="true" style="width:90px; display: inline-block;" onChange="change_color('#demo_<{$i|default:''}>','color',this.value);"></td>
-            <td><input type="text" class="form-control color" name="bg_color[<{$i|default:''}>]" value="<{$subject.bg_color}>" data-text="true" data-hex="true" style="width:90px; display: inline-block;" onChange="change_color('#demo_<{$i|default:''}>','background-color',this.value);"></td>
+            <td><input type="text" class="form-control" name="Subject[<{$i|default:''}>]" value="<{$subject.Subject|escape:'html'}>" onChange="$('#Subject_demo_<{$i|default:''}>').html(this.value);"></td>
+            <td><input type="text" class="form-control" name="Teacher[<{$i|default:''}>]" value="<{$subject.Teacher|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_MAIN_TEACHER}>" onChange="$('#Teacher_demo_<{$i|default:''}>').html(this.value);"></td>
+            <td><input type="text" class="form-control" name="Link[<{$i|default:''}>]" value="<{$subject.Link|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_SCHEDULE_LINK_DESC}>"></td>
+            <td><input type="text" class="form-control color" name="color[<{$i|default:''}>]" value="<{$subject.color|escape:'html'}>" data-text="true" data-hex="true" style="width:90px; display: inline-block;" onChange="change_color('#demo_<{$i|default:''}>','color',this.value);"></td>
+            <td><input type="text" class="form-control color" name="bg_color[<{$i|default:''}>]" value="<{$subject.bg_color|escape:'html'}>" data-text="true" data-hex="true" style="width:90px; display: inline-block;" onChange="change_color('#demo_<{$i|default:''}>','background-color',this.value);"></td>
           </tr>
         <{/foreach}>
       </tbody>

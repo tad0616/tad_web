@@ -1,4 +1,4 @@
-<h2><{$DiscussTitle|default:''}></h2>
+<h2><{$DiscussTitle|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="discuss.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_DISCUSS}></a></li>
@@ -75,7 +75,7 @@
 
                 <!--回覆編號-->
                 <input type="hidden" name="ReDiscussID" value="<{$DiscussID|default:''}>">
-                <input type="hidden" name="DiscussTitle" value="Re:<{$DiscussTitle|default:''}>" id="DiscussTitle">
+                <input type="hidden" name="DiscussTitle" value="Re:<{$DiscussTitle|default:''|escape:'html'}>" id="DiscussTitle">
                 <input type="hidden" name="op" value="insert">
                 <button type="submit" class="btn btn-primary"><{$smarty.const._MD_TCW_DISCUSS_TO_REPLY}></button>
             </div>

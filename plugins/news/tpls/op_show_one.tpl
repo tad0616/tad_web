@@ -4,7 +4,7 @@
     });
 </script>
 
-<h2><{$NewsTitle|default:''}><{if $NewsEnable!=1}><small>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]</small><{/if}></h2>
+<h2><{$NewsTitle|default:''|escape:'html'}><{if $NewsEnable!=1}><small>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]</small><{/if}></h2>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="news.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_NEWS}></a></li>
@@ -37,10 +37,10 @@
 
 <div class="row" id="News_tool">
     <{if $prev_next.prev.NewsID|default:false}>
-    <div class="col-md-6 text-left text-start d-grid gap-2"><a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$prev_next.prev.NewsID}>" class="btn btn-secondary btn-block"><i class="fa fa-chevron-left"></i> <{$prev_next.prev.NewsTitle}></a></div>
+    <div class="col-md-6 text-left text-start d-grid gap-2"><a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$prev_next.prev.NewsID}>" class="btn btn-secondary btn-block"><i class="fa fa-chevron-left"></i> <{$prev_next.prev.NewsTitle|escape:'html'}></a></div>
     <{/if}>
     <{if $prev_next.next.NewsID|default:false}>
-    <div class="col-md-6 text-right text-end d-grid gap-2"><a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$prev_next.next.NewsID}>" class="btn btn-secondary btn-block"><{$prev_next.next.NewsTitle}> <i class="fa fa-chevron-right"></i></a></div>
+    <div class="col-md-6 text-right text-end d-grid gap-2"><a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$prev_next.next.NewsID}>" class="btn btn-secondary btn-block"><{$prev_next.next.NewsTitle|escape:'html'}> <i class="fa fa-chevron-right"></i></a></div>
     <{/if}>
 </div>
 

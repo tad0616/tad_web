@@ -22,6 +22,10 @@ function xoops_module_update_tad_web($module, $old_version)
     foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/my_webs_data/*.json') as $my_webs_data_file) {
         is_file($my_webs_data_file) && unlink($my_webs_data_file);
     }
+    // 清除各網站區塊內容快取（舊版快取可能含未跳脫的內容標題）
+    foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/*/web_blocks.json') as $web_blocks_file) {
+        is_file($web_blocks_file) && unlink($web_blocks_file);
+    }
     Utility::mk_dir(XOOPS_ROOT_PATH . '/uploads/tad_web');
     //重新產生外掛設定
     get_dir_plugins('force');

@@ -33,7 +33,7 @@
                         <{if isset($discuss.cate.CateID)}>
                             <span class="badge badge-success bg-success"><a href="discuss.php?WebID=<{$discuss.WebID}>&CateID=<{$discuss.cate.CateID}>" style="color: #FFFFFF;"><{$discuss.cate.CateName|escape:'html'}></a></span>
                         <{/if}>
-                        <a href="discuss.php?WebID=<{$discuss.WebID}>&DiscussID=<{$discuss.DiscussID}>"><{$discuss.DiscussTitle}></a>
+                        <a href="discuss.php?WebID=<{$discuss.WebID}>&DiscussID=<{$discuss.DiscussID}>"><{$discuss.DiscussTitle|escape:'html'}></a>
                         <{$discuss.show_re_num}>
                         <{*if $bc.isMineDiscuss*}>
                         <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || ($smarty.session.LoginMemID|default:'' && $discuss.MemID == $smarty.session.LoginMemID|default:'') || ($smarty.session.LoginParentID|default:'' && $discuss.ParentID == $smarty.session.LoginParentID|default:'')}>

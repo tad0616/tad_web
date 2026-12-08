@@ -7,7 +7,7 @@
         <script type="text/javascript">
             var word_list = [
             <{foreach from=$bc.tags_arr key=tag item=count}>
-                {text: "<{$tag|default:''}>", weight: <{$count|default:''}>, link: "<{$xoops_url}>/modules/tad_web/tag.php?WebID=<{$WebID|default:''}>&tag=<{$tag|default:''}>"},
+                {text: "<{$tag|default:''|escape:'javascript'}>", weight: <{$count|default:''}>, link: "<{$xoops_url}>/modules/tad_web/tag.php?WebID=<{$WebID|default:''}>&tag=<{$tag|default:''|escape:'url'}>"},
             <{/foreach}>
             ];
             $(function() {
@@ -20,7 +20,7 @@
             <{foreach from=$bc.tags_arr key=tag item=count}>
                 <li class="list-group-item">
                     <span class="badge badge-success bg-success"><{$count|default:''}></span>
-                    <a href="<{$xoops_url}>/modules/tad_web/tag.php?WebID=<{$WebID|default:''}>&tag=<{$tag|default:''}>"><{$tag|default:''}></a>
+                    <a href="<{$xoops_url}>/modules/tad_web/tag.php?WebID=<{$WebID|default:''}>&tag=<{$tag|default:''|escape:'url'}>"><{$tag|default:''|escape:'html'}></a>
                 </li>
             <{/foreach}>
         </ul>

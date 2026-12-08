@@ -310,11 +310,12 @@ class tad_web_schedule
         foreach ($opt[0] as $tag) {
             $new_tag = str_replace('{', '', $tag);
             $new_tag = str_replace('}', '', $new_tag);
-            $tag_color = isset($colorArr[$new_tag]) ? $colorArr[$new_tag] : '#000000';
-            $tag_bg_color = isset($bg_colortArr[$new_tag]) ? $bg_colortArr[$new_tag] : '#fcfcfc';
+            $tag_color = (isset($colorArr[$new_tag]) && '' !== $colorArr[$new_tag] && tad_web_valid_color($colorArr[$new_tag])) ? $colorArr[$new_tag] : '#000000';
+            $tag_bg_color = (isset($bg_colortArr[$new_tag]) && '' !== $bg_colortArr[$new_tag] && tad_web_valid_color($bg_colortArr[$new_tag])) ? $bg_colortArr[$new_tag] : '#fcfcfc';
 
-            $val = empty($SubjectArr[$new_tag]) ? _MD_TCW_SCHEDULE_BLANK : $SubjectArr[$new_tag];
-            $val = empty($LinkArr[$new_tag]) ? $val : "<a href='{$LinkArr[$new_tag]}' target='_blank'><i class='fa fa-link'></i> $val</a>";
+            $val = empty($SubjectArr[$new_tag]) ? _MD_TCW_SCHEDULE_BLANK : htmlspecialchars((string) $SubjectArr[$new_tag], ENT_QUOTES, 'UTF-8');
+            $tag_link = empty($LinkArr[$new_tag]) ? '' : tad_web_safe_url($LinkArr[$new_tag]);
+            $val = empty($tag_link) ? $val : "<a href='" . htmlspecialchars($tag_link, ENT_QUOTES, 'UTF-8') . "' target='_blank' rel='noopener noreferrer'><i class='fa fa-link'></i> $val</a>";
             $dropped = empty($SubjectArr[$new_tag]) ? '' : 'dropped';
             $new_input = '<div id="' . $new_tag . '" class="droppable ' . $dropped . '" style="padding: 8px; margin: 0px; color: ' . $tag_color . '; background-color: ' . $tag_bg_color . ';"><div>' . $val . '</div></div>';
 
@@ -500,7 +501,12 @@ class tad_web_schedule
                 $$k = $v;
             }
             $key = "{$SDWeek}-{$SDSort}";
-            $Subject = empty($Link) ? $Subject : "<a href='$Link' target='_blank'><i class='fa fa-link'></i> $Subject</a>";
+            $Link     = tad_web_safe_url($Link);
+            $color    = tad_web_valid_color($color) ? htmlspecialchars((string) $color, ENT_QUOTES, 'UTF-8') : '';
+            $bg_color = tad_web_valid_color($bg_color) ? htmlspecialchars((string) $bg_color, ENT_QUOTES, 'UTF-8') : '';
+            $Subject  = htmlspecialchars((string) $Subject, ENT_QUOTES, 'UTF-8');
+            $Teacher  = htmlspecialchars((string) $Teacher, ENT_QUOTES, 'UTF-8');
+            $Subject  = empty($Link) ? $Subject : "<a href='" . htmlspecialchars($Link, ENT_QUOTES, 'UTF-8') . "' target='_blank' rel='noopener noreferrer'><i class='fa fa-link'></i> $Subject</a>";
 
             $SubjectArr[$key] = "<div style='padding:8px; margin:0px; color: {$color}; background-color: {$bg_color};'><div>{$Subject}</div><div style='font-size: 80%;'>{$Teacher}</div></div>";
         }
@@ -589,9 +595,9 @@ class tad_web_schedule
         foreach ($_POST['old_Subject'] ?? [] as $k => $old_Subject) {
             $schedule_subjects_arr[$k]['Subject'] = (string) ($_POST['Subject'][$k] ?? '');
             $schedule_subjects_arr[$k]['Teacher'] = (string) ($_POST['Teacher'][$k] ?? '');
-            $schedule_subjects_arr[$k]['Link'] = (string) ($_POST['Link'][$k] ?? '');
-            $schedule_subjects_arr[$k]['color'] = (string) ($_POST['color'][$k] ?? '');
-            $schedule_subjects_arr[$k]['bg_color'] = (string) ($_POST['bg_color'][$k] ?? '');
+            $schedule_subjects_arr[$k]['Link'] = tad_web_normalize_url($_POST['Link'][$k] ?? '');
+            $schedule_subjects_arr[$k]['color'] = tad_web_valid_color($_POST['color'][$k] ?? '') ? trim((string) $_POST['color'][$k]) : '';
+            $schedule_subjects_arr[$k]['bg_color'] = tad_web_valid_color($_POST['bg_color'][$k] ?? '') ? trim((string) $_POST['bg_color'][$k]) : '';
         }
         $schedule_subjects = json_encode($schedule_subjects_arr);
         file_put_contents($my_subject_file, $schedule_subjects);
@@ -600,9 +606,9 @@ class tad_web_schedule
             $old_Subject = $old_Subject;
             $Subject = (string) ($_POST['Subject'][$k] ?? '');
             $Teacher = (string) ($_POST['Teacher'][$k] ?? '');
-            $Link = (string) ($_POST['Link'][$k] ?? '');
-            $color = (string) ($_POST['color'][$k] ?? '');
-            $bg_color = (string) ($_POST['bg_color'][$k] ?? '');
+            $Link = tad_web_normalize_url($_POST['Link'][$k] ?? '');
+            $color = tad_web_valid_color($_POST['color'][$k] ?? '') ? trim((string) $_POST['color'][$k]) : '';
+            $bg_color = tad_web_valid_color($_POST['bg_color'][$k] ?? '') ? trim((string) $_POST['bg_color'][$k]) : '';
 
             $sql2 = 'UPDATE `' . $xoopsDB->prefix('tad_web_schedule_data') . '` SET `Subject`=?, `Teacher`=?, `Link`=?, `color`=?, `bg_color`=? WHERE `ScheduleID`=? AND `Subject`=?';
             Utility::query($sql2, 'sssssis', [$Subject, $Teacher, $Link, $color, $bg_color, $ScheduleID, $old_Subject]) or Utility::web_error($sql2);

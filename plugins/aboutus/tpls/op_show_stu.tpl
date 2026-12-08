@@ -134,7 +134,7 @@
             <div class="row">
                 <div class="col-md-8">
                     <span style="font-size: 2em;">
-                        <a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"><{$work.WorkName}></a>
+                        <a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"><{$work.WorkName|escape:'html'}></a>
                     </span>
                 </div>
                 <div class="col-md-4">
@@ -153,7 +153,7 @@
             </ol>
 
             <{if $work.WorkDesc|default:false}>
-                <{$work.WorkDesc}>
+                <{$work.WorkDesc|escape:'html'|nl2br}>
             <{/if}>
         </div>
     <{/foreach}>
@@ -169,7 +169,7 @@
         </tr>
         <{foreach from=$stud_scores.main_data item=work}>
             <tr>
-                <td><a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"><{$work.WorkName}></a></td>
+                <td><a href="works.php?WebID=<{$WebID|default:''}>&WorksID=<{$work.WorksID}>" target="_blank"><{$work.WorkName|escape:'html'}></a></td>
                 <td><{$work.mem_upload_content.WorkScore|default:''}></td>
                 <td><{$work.mem_upload_content.WorkJudgment|default:''}></td>
             </tr>

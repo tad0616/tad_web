@@ -153,13 +153,14 @@ class tad_web_files
 
             $file_date = mb_substr($file_date, 0, 10);
             $showurl   = '';
+            $file_link = tad_web_safe_url($file_link);
             if (!empty($file_link)) {
                 $file_description = empty($file_description) ? $file_link : $file_description;
-                $showurl          = "<a href='{$file_link}' class='iconize'>{$file_description}</a>";
+                $showurl          = "<a href='" . htmlspecialchars($file_link, ENT_QUOTES, 'UTF-8') . "' class='iconize' rel='noopener noreferrer'>" . htmlspecialchars((string) $file_description, ENT_QUOTES, 'UTF-8') . '</a>';
             } elseif (!empty($files_sn)) {
                 $description       = empty($description) ? $original_filename : $description;
                 $original_filename = urlencode($original_filename);
-                $showurl           = "<a href='" . XOOPS_URL . "/modules/tad_web/files.php?WebID={$WebID}&op=tufdl&files_sn=$files_sn&fn={$original_filename}' class='iconize'>{$description}</a>";
+                $showurl           = "<a href='" . XOOPS_URL . "/modules/tad_web/files.php?WebID={$WebID}&op=tufdl&files_sn=$files_sn&fn={$original_filename}' class='iconize'>" . htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8') . '</a>';
             }
 
             $main_data[$i]['showurl']  = $showurl;
@@ -292,7 +293,7 @@ class tad_web_files
 
         $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'files');
         $WebID            = (int) $this->WebID;
-        $file_link        = (string) ($_POST['file_link'] ?? '');
+        $file_link        = tad_web_normalize_url($_POST['file_link'] ?? '');
         $file_description = (string) ($_POST['file_description'] ?? '');
         $newCateName      = (string) ($_POST['newCateName'] ?? '');
         $file_method      = (string) ($_POST['file_method'] ?? '');
@@ -333,7 +334,7 @@ class tad_web_files
 
         $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'files');
         $WebID            = (int) $this->WebID;
-        $file_link        = (string) ($_POST['file_link'] ?? '');
+        $file_link        = tad_web_normalize_url($_POST['file_link'] ?? '');
         $file_description = (string) ($_POST['file_description'] ?? '');
         $newCateName      = (string) ($_POST['newCateName'] ?? '');
         $file_method      = (string) ($_POST['file_method'] ?? '');

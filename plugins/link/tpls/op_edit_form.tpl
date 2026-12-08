@@ -48,7 +48,7 @@
                 <{$smarty.const._MD_TCW_LINKTITLE}>
             </label>
             <div class="col-md-10">
-                <input type="text" name="LinkTitle" value="<{$LinkTitle|default:''}>" id="LinkTitle" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_LINKTITLE}>">
+                <input type="text" name="LinkTitle" value="<{$LinkTitle|default:''|escape:'html'}>" id="LinkTitle" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_LINKTITLE}>">
             </div>
         </div>
 
@@ -58,7 +58,7 @@
                 <{$smarty.const._MD_TCW_LINKDESC}>
             </label>
             <div class="col-md-10">
-                <textarea name="LinkDesc" class="form-control" rows=3 id="LinkDesc" placehold="<{$smarty.const._MD_TCW_LINKDESC}>"><{$LinkDesc|default:''}></textarea>
+                <textarea name="LinkDesc" class="form-control" rows=3 id="LinkDesc" placehold="<{$smarty.const._MD_TCW_LINKDESC}>"><{$LinkDesc|default:''|escape:'html'}></textarea>
             </div>
         </div>
 

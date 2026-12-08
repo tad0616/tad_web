@@ -15,7 +15,7 @@
             <{foreach item=act from=$schedule_data}>
                 <{if $act.ScheduleDisplay=='1'}>
                     <div class="col-md-4">
-                        <a href="schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>"><i class="fa fa-table"></i> <{$act.ScheduleName}>
+                        <a href="schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>"><i class="fa fa-table"></i> <{$act.ScheduleName|escape:'html'}>
                         </a>
                     </div>
                 <{/if}>
@@ -27,7 +27,7 @@
                 <div style="margin: 8px auto;">
                     <h2>
                         <{if isset($act.cate.CateName)}><a href='schedule.php?WebID=<{$act.WebID}>&CateID=<{$act.CateID|default:0}>'><{$act.cate.CateName|escape:'html'}></a><{/if}>
-                        <{if isset($act.ScheduleName)}><a href='schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID|default:0}>'><{$act.ScheduleName}></a><{/if}>
+                        <{if isset($act.ScheduleName)}><a href='schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID|default:0}>'><{$act.ScheduleName|escape:'html'}></a><{/if}>
                         <a href="<{$xoops_url}>/modules/tad_web/plugins/schedule/pdf.php?WebID=<{$WebID|default:''}>&ScheduleID=<{$act.ScheduleID}>"  class="text-success"><i class="fa fa-download "></i><span class="sr-only visually-hidden">download pdf</span></a>
                         <small>
                             <{*if $act.isCanEdit*}>
@@ -43,7 +43,7 @@
                 <h2><{$smarty.const._MD_TCW_SCHEDULE_OTHER_LIST}></h2>
                 <div>
                     <{if $act.cate}><a href='schedule.php?WebID=<{$act.WebID}>&CateID=<{$act.CateID}>'><{$act.cate.CateName|escape:'html'}></a><{/if}>
-                    <{if $act.ScheduleName}><a href='schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>'><{$act.ScheduleName}></a><{/if}>
+                    <{if $act.ScheduleName}><a href='schedule.php?WebID=<{$act.WebID}>&ScheduleID=<{$act.ScheduleID}>'><{$act.ScheduleName|escape:'html'}></a><{/if}>
                     <a href="<{$xoops_url}>/modules/tad_web/plugins/schedule/pdf.php?WebID=<{$WebID|default:''}>&ScheduleID=<{$act.ScheduleID}>"  class="text-success"><i class="fa fa-download "></i><span class="sr-only visually-hidden">download pdf</span></a>
                     <small>
                         <{*if $act.isCanEdit*}>

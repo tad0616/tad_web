@@ -240,7 +240,9 @@ class tad_web_news
             $uid_name = \XoopsUser::getUnameFromId($uid, 0);
         }
 
-        $NewsUrlTxt = empty($NewsUrl) ? '' : '<div>' . _MD_TCW_NEWSURL . _TAD_FOR . "<a href='$NewsUrl' target='_blank'>$NewsUrl</a></div>";
+        $NewsUrl    = tad_web_safe_url($NewsUrl);
+        $safeNewsUrl = htmlspecialchars($NewsUrl, ENT_QUOTES, 'UTF-8');
+        $NewsUrlTxt = empty($NewsUrl) ? '' : '<div>' . _MD_TCW_NEWSURL . _TAD_FOR . "<a href='{$safeNewsUrl}' target='_blank' rel='noopener noreferrer'>{$safeNewsUrl}</a></div>";
 
         $TadUpFiles->set_col('NewsID', $NewsID);
         $TadUpFiles->set_var('other_css', 'margin:6px;');
@@ -420,7 +422,7 @@ class tad_web_news
         }
 
         $NewsTitle   = (string) ($_POST['NewsTitle'] ?? '');
-        $NewsUrl     = (string) ($_POST['NewsUrl'] ?? '');
+        $NewsUrl     = tad_web_normalize_url($_POST['NewsUrl'] ?? '');
         $NewsContent = (string) ($_POST['NewsContent'] ?? '');
         $NewsContent = AccessibilityFixer::of($NewsContent);
         $NewsDate    = (string) ($_POST['NewsDate'] ?? '');
@@ -469,7 +471,7 @@ class tad_web_news
         chk_edit_data('tad_web_news', 'NewsID', $NewsID, $this->WebID, 'news');
 
         $NewsTitle   = (string) ($_POST['NewsTitle'] ?? '');
-        $NewsUrl     = (string) ($_POST['NewsUrl'] ?? '');
+        $NewsUrl     = tad_web_normalize_url($_POST['NewsUrl'] ?? '');
         $NewsContent = (string) ($_POST['NewsContent'] ?? '');
         $NewsContent = AccessibilityFixer::of($NewsContent);
         $NewsDate    = (string) ($_POST['NewsDate'] ?? '');

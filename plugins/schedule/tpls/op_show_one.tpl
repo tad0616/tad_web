@@ -1,4 +1,4 @@
-<h2><{$ScheduleName|default:''}></h2>
+<h2><{$ScheduleName|default:''|escape:'html'}></h2>
 
 <ol class="breadcrumb">
 <li class="breadcrumb-item"><a href="schedule.php?WebID=<{$WebID|default:''}>"><{$smarty.const._MD_TCW_SCHEDULE}></a></li>

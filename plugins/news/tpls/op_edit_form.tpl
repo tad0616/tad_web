@@ -9,7 +9,7 @@
         <!--標題-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <input name="NewsTitle" id="NewsTitle" class="validate[required] form-control" type="text" value="<{$NewsTitle|default:''}>" placeholder="<{$smarty.const._MD_TCW_NEWSTITLE}>">
+                <input name="NewsTitle" id="NewsTitle" class="validate[required] form-control" type="text" value="<{$NewsTitle|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_NEWSTITLE}>">
             </div>
         </div>
 
@@ -28,7 +28,7 @@
                 <{$smarty.const._MD_TCW_NEWSURL}>
             </label>
             <div class="col-md-10">
-                <input type="text" name="NewsUrl" value="<{$NewsUrl|default:''}>" id="NewsUrl" class="form-control">
+                <input type="text" name="NewsUrl" value="<{$NewsUrl|default:''|escape:'html'}>" id="NewsUrl" class="form-control">
             </div>
         </div>
 

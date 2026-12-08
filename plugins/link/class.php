@@ -146,7 +146,7 @@ class tad_web_link
                 $main_data[$i]['LinkUrl'] = '';
             }
             $main_data[$i]['LinkShortUrl'] = xoops_substr($LinkUrl, 0, 100, '...');
-            $LinkDesc = nl2br(xoops_substr(strip_tags($LinkDesc), 0, 150));
+            $LinkDesc = nl2br(htmlspecialchars(xoops_substr(strip_tags((string) $LinkDesc), 0, 150), ENT_QUOTES, 'UTF-8'));
             $main_data[$i]['LinkDesc'] = $LinkDesc;
             $main_data[$i]['hide_link'] = $hide_link;
             $main_data[$i]['hide_desc'] = $hide_desc;
