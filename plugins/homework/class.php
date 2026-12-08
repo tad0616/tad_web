@@ -112,7 +112,23 @@ class tad_web_homework
 
         $cate = $this->WebCate->get_tad_web_cate_arr(null, null, 'homework');
 
+        // 先取出本頁資料，再一次查出所有聯絡簿內容，避免迴圈內逐筆查詢
+        $rows = [];
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
+            $rows[] = $all;
+        }
+        $homework_contents = [];
+        $homework_ids      = array_values(array_unique(array_map('intval', array_column($rows, 'HomeworkID'))));
+        if ($homework_ids) {
+            $placeholders = implode(',', array_fill(0, count($homework_ids), '?'));
+            $sql          = 'SELECT `HomeworkID`, `HomeworkCol`, `Content` FROM `' . $xoopsDB->prefix('tad_web_homework_content') . "` WHERE `HomeworkID` IN ({$placeholders})";
+            $result2      = Utility::query($sql, str_repeat('i', count($homework_ids)), $homework_ids) or Utility::web_error($sql, __FILE__, __LINE__);
+            while (list($ContentHomeworkID, $HomeworkCol, $Content) = $xoopsDB->fetchRow($result2)) {
+                $homework_contents[$ContentHomeworkID][] = [$HomeworkCol, $Content];
+            }
+        }
+
+        foreach ($rows as $all) {
             //以下會產生這些變數： $HomeworkID , $HomeworkTitle , $HomeworkContent , $HomeworkDate , $toCal , $WebID  , $HomeworkCounter, $uid, $HomeworkPostDate
             foreach ($all as $k => $v) {
                 $$k = $v;
@@ -136,11 +152,8 @@ class tad_web_homework
             $main_data[$i]['isCanEdit'] = isCanEdit($this->WebID, 'homework', $CateID, 'HomeworkID', $HomeworkID);
 
             //找出聯絡簿內容
-            $sql     = 'SELECT `HomeworkCol`, `Content` FROM `' . $xoopsDB->prefix('tad_web_homework_content') . '` WHERE `HomeworkID`=?';
-            $result2 = Utility::query($sql, 'i', [$HomeworkID]) or Utility::web_error($sql, __FILE__, __LINE__);
-
             $ColsNum = 0;
-            while (list($HomeworkCol, $Content) = $xoopsDB->fetchRow($result2)) {
+            foreach ($homework_contents[$HomeworkID] ?? [] as [$HomeworkCol, $Content]) {
                 $Content                     = $myts->displayTarea($Content, 1, 0, 0, 1, 0);
                 $main_data[$i][$HomeworkCol] = $Content;
                 if ('other' !== $HomeworkCol) {

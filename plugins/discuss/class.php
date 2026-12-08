@@ -114,7 +114,23 @@ class tad_web_discuss
 
         $cate = $this->WebCate->get_tad_web_cate_arr(null, null, 'discuss');
 
+        // 先取出本頁資料，再一次算出各討論的回覆數，避免迴圈內逐筆查詢
+        $rows = [];
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
+            $rows[] = $all;
+        }
+        $re_nums     = [];
+        $discuss_ids = array_values(array_unique(array_map('intval', array_column($rows, 'DiscussID'))));
+        if ($discuss_ids) {
+            $placeholders = implode(',', array_fill(0, count($discuss_ids), '?'));
+            $sql          = 'SELECT `ReDiscussID`, COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_discuss') . "` WHERE `ReDiscussID` IN ({$placeholders}) GROUP BY `ReDiscussID`";
+            $result2      = Utility::query($sql, str_repeat('i', count($discuss_ids)), $discuss_ids) or Utility::web_error($sql, __FILE__, __LINE__);
+            while (list($ReID, $ReCount) = $xoopsDB->fetchRow($result2)) {
+                $re_nums[$ReID] = (int) $ReCount;
+            }
+        }
+
+        foreach ($rows as $all) {
             //`DiscussID`, `ReDiscussID`, `CateID`, `WebID`, `MemID`, `MemName`, `DiscussTitle`, `DiscussContent`, `DiscussDate`, `LastTime`, `DiscussCounter`
             foreach ($all as $k => $v) {
                 $$k = $v;
@@ -140,7 +156,7 @@ class tad_web_discuss
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb'] = $isMyWeb;
 
-            $renum       = $this->get_re_num($DiscussID);
+            $renum       = $re_nums[$DiscussID] ?? 0;
             $show_re_num = empty($renum) ? '' : " ({$renum}) ";
             $LastTime    = substr($LastTime, 0, 10);
 

@@ -17,7 +17,17 @@ function tad_web_image()
         $and_webid = "AND a.`WebID`='{$WebID}'  ";
     }
 
-    $sql = 'SELECT a.`ActionName`, a.`ActionID`, b.`WebTitle`, a.`WebID` FROM `' . $xoopsDB->prefix('tad_web_action') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` WHERE b.`WebEnable`=? ' . $and_webid . ' ORDER BY RAND() LIMIT 0,1';
+    // 先算出筆數再隨機取一個位移，避免全站資料 ORDER BY RAND() 造成全表排序
+    $from = ' FROM `' . $xoopsDB->prefix('tad_web_action') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` WHERE b.`WebEnable`=? ' . $and_webid;
+    $sql = 'SELECT COUNT(*)' . $from;
+    $result = Utility::query($sql, 's', ['1']) or Utility::web_error($sql, __FILE__, __LINE__);
+    list($count) = $xoopsDB->fetchRow($result);
+    if (empty($count)) {
+        return;
+    }
+    $offset = random_int(0, (int) $count - 1);
+
+    $sql = 'SELECT a.`ActionName`, a.`ActionID`, b.`WebTitle`, a.`WebID`' . $from . " ORDER BY a.`ActionID` LIMIT {$offset},1";
     $result = Utility::query($sql, 's', ['1']) or Utility::web_error($sql, __FILE__, __LINE__);
 
     list($ActionName, $ActionID, $WebTitle, $WebID) = $xoopsDB->fetchRow($result);

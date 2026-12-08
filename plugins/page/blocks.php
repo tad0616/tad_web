@@ -35,20 +35,32 @@ function page_menu($WebID, $config = [])
 
     $main = [];
 
+    // 先取出分類，再一次查出這些分類下的所有頁面，避免迴圈內逐分類查詢
+    $cate_rows = [];
+    while (list($CateName, $CateID) = $xoopsDB->fetchRow($result)) {
+        $cate_rows[] = [$CateName, (int) $CateID];
+    }
+    $pages = [];
+    if ($cate_rows) {
+        $cate_ids = array_column($cate_rows, 1);
+        $placeholders = implode(',', array_fill(0, count($cate_ids), '?'));
+        $sql2 = 'SELECT `CateID`, `PageID`, `PageTitle`, `PageCount` FROM `' . $xoopsDB->prefix('tad_web_page') . "` WHERE `CateID` IN ({$placeholders}) ORDER BY `PageSort`";
+        $result2 = Utility::query($sql2, str_repeat('i', count($cate_ids)), $cate_ids) or Utility::web_error($sql2);
+        while (list($PageCateID, $PageID, $PageTitle, $PageCount) = $xoopsDB->fetchRow($result2)) {
+            $pages[$PageCateID][] = [
+                'PageCount' => $PageCount,
+                'WebID' => $WebID,
+                'PageID' => $PageID,
+                'PageTitle' => $PageTitle,
+            ];
+        }
+    }
+
     $i = 0;
 
-    while (list($CateName, $CateID) = $xoopsDB->fetchRow($result)) {
-        $sql2 = 'SELECT `PageID`, `PageTitle`, `PageCount` FROM `' . $xoopsDB->prefix('tad_web_page') . '` WHERE `CateID` = ? ORDER BY `PageSort`';
-        $result2 = Utility::query($sql2, 'i', [$CateID]) or Utility::web_error($sql2);
-        $content = [];
-        $j = 0;
-        while (list($PageID, $PageTitle, $PageCount) = $xoopsDB->fetchRow($result2)) {
-            $content[$j]['PageCount'] = $PageCount;
-            $content[$j]['WebID'] = $WebID;
-            $content[$j]['PageID'] = $PageID;
-            $content[$j]['PageTitle'] = $PageTitle;
-            $j++;
-        }
+    foreach ($cate_rows as [$CateName, $CateID]) {
+        $content = $pages[$CateID] ?? [];
+        $j = count($content);
 
         $main[$i]['CateID'] = $CateID;
         $main[$i]['CateName'] = $CateName;

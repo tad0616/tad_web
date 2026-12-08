@@ -116,7 +116,20 @@ class tad_web_action
 
         $cate = $this->WebCate->get_tad_web_cate_arr(null, null, 'action');
 
+        // 先取出本頁資料，再一次取得各 Google 相簿的隨機封面，避免迴圈內逐筆查詢
+        $rows = [];
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
+            $rows[] = $all;
+        }
+        $gphoto_ids = [];
+        foreach ($rows as $row) {
+            if ('' != ($row['gphoto_link'] ?? '')) {
+                $gphoto_ids[] = (int) $row['ActionID'];
+            }
+        }
+        $rand_gphotos = $this->get_rand_gphotos($gphoto_ids);
+
+        foreach ($rows as $all) {
             //以下會產生這些變數： $ActionID , $ActionName , $ActionDesc , $ActionDate , $ActionPlace , $uid , $WebID , $ActionCount, $gphoto_link
             foreach ($all as $k => $v) {
                 $$k = $v;
@@ -151,7 +164,7 @@ class tad_web_action
             $main_data[$i]['isMyWeb'] = $isMyWeb;
 
             if ($gphoto_link != '') {
-                $main_data[$i]['ActionPic'] = $this->get_rand_gphoto($ActionID);
+                $main_data[$i]['ActionPic'] = $rand_gphotos[$ActionID] ?? null;
             } else {
                 $subdir = isset($WebID) ? "/{$WebID}" : '';
                 $TadUpFiles->set_dir('subdir', $subdir);
@@ -190,6 +203,33 @@ class tad_web_action
 
         list($image_url) = $xoopsDB->fetchRow($result);
         return $image_url;
+    }
+
+    //一次取得多個相簿的隨機照片（以 ActionID 為鍵），改在 PHP 端隨機挑選
+    public function get_rand_gphotos(array $ActionIDs = [])
+    {
+        global $xoopsDB;
+
+        $ActionIDs = array_values(array_unique(array_filter(array_map('intval', $ActionIDs))));
+        if (empty($ActionIDs)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ActionIDs), '?'));
+        $sql = 'SELECT `ActionID`, `image_url` FROM `' . $xoopsDB->prefix('tad_web_action_gphotos') . "` WHERE `ActionID` IN ({$placeholders})";
+        $result = Utility::query($sql, str_repeat('i', count($ActionIDs)), $ActionIDs) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        $images = [];
+        while (list($ActionID, $image_url) = $xoopsDB->fetchRow($result)) {
+            $images[$ActionID][] = $image_url;
+        }
+
+        $rand_images = [];
+        foreach ($images as $ActionID => $urls) {
+            $rand_images[$ActionID] = $urls[array_rand($urls)];
+        }
+
+        return $rand_images;
     }
 
     //以流水號秀出某筆tad_web_action資料內容

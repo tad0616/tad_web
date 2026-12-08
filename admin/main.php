@@ -150,33 +150,66 @@ function list_all_web($defCateID = '')
     $data = [];
     $i    = 1;
 
+    // 先取出本頁網站，再批次查出成員數、管理員與使用者資料，避免迴圈內逐站查詢
+    $rows = [];
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        $rows[] = $all;
+    }
+    $web_ids = array_values(array_unique(array_map('intval', array_column($rows, 'WebID'))));
+
+    $mem_amounts = [];
+    $web_admins  = [];
+    $users       = [];
+    if ($web_ids) {
+        $placeholders = implode(',', array_fill(0, count($web_ids), '?'));
+        $types        = str_repeat('i', count($web_ids));
+
+        $sql2    = 'SELECT `WebID`, COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_link_mems') . "` WHERE `WebID` IN ({$placeholders}) GROUP BY `WebID`";
+        $result2 = Utility::query($sql2, $types, $web_ids) or Utility::web_error($sql2, __FILE__, __LINE__);
+        while (list($MemWebID, $count) = $xoopsDB->fetchRow($result2)) {
+            $mem_amounts[$MemWebID] = $count;
+        }
+
+        $sql2    = 'SELECT `WebID`, `uid` FROM `' . $xoopsDB->prefix('tad_web_roles') . "` WHERE `role`=? AND `WebID` IN ({$placeholders})";
+        $result2 = Utility::query($sql2, 's' . $types, array_merge(['admin'], $web_ids)) or Utility::web_error($sql2, __FILE__, __LINE__);
+        while (list($RoleWebID, $uid) = $xoopsDB->fetchRow($result2)) {
+            if ((int) $uid > 0) {
+                $web_admins[$RoleWebID][(int) $uid] = (int) $uid;
+            }
+        }
+
+        $uids = array_map('intval', array_column($rows, 'WebOwnerUid'));
+        foreach ($web_admins as $admin_uids) {
+            $uids = array_merge($uids, $admin_uids);
+        }
+        $uids = array_values(array_unique(array_filter($uids)));
+        if ($uids) {
+            $placeholders = implode(',', array_fill(0, count($uids), '?'));
+            $sql2         = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . "` WHERE `uid` IN ({$placeholders})";
+            $result2      = Utility::query($sql2, str_repeat('i', count($uids)), $uids) or Utility::web_error($sql2, __FILE__, __LINE__);
+            while (list($uid, $name, $uname, $email) = $xoopsDB->fetchRow($result2)) {
+                $users[$uid] = ['uid' => $uid, 'name' => $name, 'uname' => $uname, 'email' => $email];
+            }
+        }
+    }
+
+    foreach ($rows as $all) {
         //以下會產生這些變數： $WebID , $WebName , $WebSort , $WebEnable , $WebCounter
         foreach ($all as $k => $v) {
             $$k           = $v;
             $data[$i][$k] = $v;
         }
 
-        $data[$i]['memAmount'] = memAmount($WebID);
-        $data[$i]['uname']     = \XoopsUser::getUnameFromId($WebOwnerUid, 0);
-        $web_admin_arr         = array_values(array_filter(array_map('intval', (array) get_web_roles($WebID, 'admin'))));
-        if ($web_admin_arr) {
-            $placeholders = implode(',', array_fill(0, count($web_admin_arr), '?'));
-            $types        = str_repeat('i', count($web_admin_arr));
-            $sql2         = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . "` WHERE `uid` IN ({$placeholders})";
-            $result2      = Utility::query($sql2, $types, $web_admin_arr) or Utility::web_error($sql2);
+        $data[$i]['memAmount'] = $mem_amounts[$WebID] ?? 0;
+        $data[$i]['uname']     = isset($users[$WebOwnerUid]) ? $users[$WebOwnerUid]['uname'] : \XoopsUser::getUnameFromId($WebOwnerUid, 0);
 
-            $j         = 0;
-            $admin_arr = [];
-            while (list($uid, $name, $uname, $email) = $xoopsDB->fetchRow($result2)) {
-                $admin_arr[$j]['uid']   = $uid;
-                $admin_arr[$j]['name']  = $name;
-                $admin_arr[$j]['uname'] = $uname;
-                $admin_arr[$j]['email'] = $email;
-                $j++;
+        $admin_arr  = [];
+        $admin_uids = $web_admins[$WebID] ?? [];
+        ksort($admin_uids);
+        foreach ($admin_uids as $uid) {
+            if (isset($users[$uid])) {
+                $admin_arr[] = $users[$uid];
             }
-        } else {
-            $admin_arr = [];
         }
         $data[$i]['admin_arr'] = $admin_arr;
         $i++;
