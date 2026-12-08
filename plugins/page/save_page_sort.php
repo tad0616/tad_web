@@ -6,7 +6,7 @@ require_once dirname(dirname(__DIR__)) . '/function.php';
 tad_web_chk_ajax_token();
 $sort = 1;
 // $msg  = "";
-foreach ((array) $_POST['li'] as $PageID) {
+foreach ((array) ($_POST['li'] ?? []) as $PageID) {
     if (!is_my_web_data('tad_web_page', 'PageID', $PageID)) {
         continue;
     }

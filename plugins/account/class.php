@@ -366,14 +366,14 @@ class tad_web_account
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $AccountTitle = (string) $_POST['AccountTitle'];
-        $AccountDesc = (string) $_POST['AccountDesc'];
-        $AccountKind = (string) $_POST['AccountKind'];
-        $AccountDate = (string) $_POST['AccountDate'];
-        $newCateName = (string) $_POST['newCateName'];
-        $AccountMoney = (int) $_POST['AccountMoney'];
-        $AccountCount = (int) $_POST['AccountCount'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'account');
+        $AccountTitle = (string) ($_POST['AccountTitle'] ?? '');
+        $AccountDesc = (string) ($_POST['AccountDesc'] ?? '');
+        $AccountKind = (string) ($_POST['AccountKind'] ?? '');
+        $AccountDate = (string) ($_POST['AccountDate'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $AccountMoney = (int) ($_POST['AccountMoney'] ?? 0);
+        $AccountCount = (int) ($_POST['AccountCount'] ?? 0);
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'account');
         $WebID = (int) $this->WebID;
 
         if ('AccountIncome' === $AccountKind) {
@@ -418,13 +418,13 @@ class tad_web_account
         }
         chk_edit_data('tad_web_account', 'AccountID', $AccountID, $this->WebID, 'account');
 
-        $AccountTitle = (string) $_POST['AccountTitle'];
-        $AccountDesc = (string) $_POST['AccountDesc'];
-        $AccountKind = (string) $_POST['AccountKind'];
-        $newCateName = (string) $_POST['newCateName'];
-        $AccountDate = (string) $_POST['AccountDate'];
-        $AccountMoney = (int) $_POST['AccountMoney'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'account');
+        $AccountTitle = (string) ($_POST['AccountTitle'] ?? '');
+        $AccountDesc = (string) ($_POST['AccountDesc'] ?? '');
+        $AccountKind = (string) ($_POST['AccountKind'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $AccountDate = (string) ($_POST['AccountDate'] ?? '');
+        $AccountMoney = (int) ($_POST['AccountMoney'] ?? 0);
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'account');
 
         if ('AccountIncome' === $AccountKind) {
             $AccountIncome = $AccountMoney;

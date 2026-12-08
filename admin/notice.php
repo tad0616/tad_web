@@ -134,12 +134,12 @@ function insert_tad_web_notice()
         redirect_header($_SERVER['PHP_SELF'], 3, $error);
     }
 
-    $NoticeID      = (int) $_POST['NoticeID'];
-    $NoticeTitle   = (string) $_POST['NoticeTitle'];
-    $NoticeContent = (string) $_POST['NoticeContent'];
+    $NoticeID      = (int) ($_POST['NoticeID'] ?? 0);
+    $NoticeTitle   = (string) ($_POST['NoticeTitle'] ?? '');
+    $NoticeContent = (string) ($_POST['NoticeContent'] ?? '');
     $NoticeContent = AccessibilityFixer::of($NoticeContent);
-    $NoticeWeb     = (string) $_POST['NoticeWeb'];
-    $NoticeWho     = implode(';', $_POST['NoticeWho']);
+    $NoticeWeb     = (string) ($_POST['NoticeWeb'] ?? '');
+    $NoticeWho     = implode(';', (array) ($_POST['NoticeWho'] ?? []));
     $NoticeDate    = date('Y-m-d H:i:s', xoops_getUserTimestamp(time()));
 
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_notice') . '` ( `NoticeTitle`, `NoticeContent`, `NoticeWeb`, `NoticeWho`, `NoticeDate` ) VALUES ( ?, ?, ?, ?, ? )';
@@ -165,11 +165,11 @@ function update_tad_web_notice($NoticeID = '')
         redirect_header($_SERVER['PHP_SELF'], 3, $error);
     }
 
-    $NoticeID      = (int) $_POST['NoticeID'];
-    $NoticeTitle   = (string) $_POST['NoticeTitle'];
-    $NoticeContent = (string) $_POST['NoticeContent'];
-    $NoticeWeb     = (string) $_POST['NoticeWeb'];
-    $NoticeWho     = implode(';', $_POST['NoticeWho']);
+    $NoticeID      = (int) ($_POST['NoticeID'] ?? 0);
+    $NoticeTitle   = (string) ($_POST['NoticeTitle'] ?? '');
+    $NoticeContent = (string) ($_POST['NoticeContent'] ?? '');
+    $NoticeWeb     = (string) ($_POST['NoticeWeb'] ?? '');
+    $NoticeWho     = implode(';', (array) ($_POST['NoticeWho'] ?? []));
     $NoticeDate    = date('Y-m-d H:i:s', xoops_getUserTimestamp(time()));
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_notice') . '` SET

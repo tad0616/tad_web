@@ -8,7 +8,7 @@ header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 $sort = 1;
 
-foreach ((array) $_POST['CateID'] as $CateID) {
+foreach ((array) ($_POST['CateID'] ?? []) as $CateID) {
     if (!is_my_web_data('tad_web_cate', 'CateID', $CateID)) {
         continue;
     }

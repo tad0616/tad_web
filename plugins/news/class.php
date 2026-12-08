@@ -419,17 +419,17 @@ class tad_web_news
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $NewsTitle   = (string) $_POST['NewsTitle'];
-        $NewsUrl     = (string) $_POST['NewsUrl'];
-        $NewsContent = (string) $_POST['NewsContent'];
+        $NewsTitle   = (string) ($_POST['NewsTitle'] ?? '');
+        $NewsUrl     = (string) ($_POST['NewsUrl'] ?? '');
+        $NewsContent = (string) ($_POST['NewsContent'] ?? '');
         $NewsContent = AccessibilityFixer::of($NewsContent);
-        $NewsDate    = (string) $_POST['NewsDate'];
-        $toCal       = (string) $_POST['toCal'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'news');
+        $NewsDate    = (string) ($_POST['NewsDate'] ?? '');
+        $toCal       = (string) ($_POST['toCal'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name    = (string) ($_POST['tag_name'] ?? '');
+        $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'news');
         $WebID       = (int) $this->WebID;
-        $NewsEnable  = (int) $_POST['NewsEnable'];
+        $NewsEnable  = (int) ($_POST['NewsEnable'] ?? 0);
 
         if (empty($toCal)) {
             $toCal = '0000-00-00 00:00:00';
@@ -453,7 +453,7 @@ class tad_web_news
         $this->Power->save_power('NewsID', $NewsID, 'read');
         //儲存標籤
 
-        $this->tags->save_tags('NewsID', $NewsID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('NewsID', $NewsID, $tag_name, $_POST['tags'] ?? []);
         return $NewsID;
     }
 
@@ -468,16 +468,16 @@ class tad_web_news
         }
         chk_edit_data('tad_web_news', 'NewsID', $NewsID, $this->WebID, 'news');
 
-        $NewsTitle   = (string) $_POST['NewsTitle'];
-        $NewsUrl     = (string) $_POST['NewsUrl'];
-        $NewsContent = (string) $_POST['NewsContent'];
+        $NewsTitle   = (string) ($_POST['NewsTitle'] ?? '');
+        $NewsUrl     = (string) ($_POST['NewsUrl'] ?? '');
+        $NewsContent = (string) ($_POST['NewsContent'] ?? '');
         $NewsContent = AccessibilityFixer::of($NewsContent);
-        $NewsDate    = (string) $_POST['NewsDate'];
-        $toCal       = (string) $_POST['toCal'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'news');
-        $NewsEnable  = (int) $_POST['NewsEnable'];
+        $NewsDate    = (string) ($_POST['NewsDate'] ?? '');
+        $toCal       = (string) ($_POST['toCal'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name    = (string) ($_POST['tag_name'] ?? '');
+        $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'news');
+        $NewsEnable  = (int) ($_POST['NewsEnable'] ?? 0);
 
         if (empty($toCal)) {
             $toCal = '0000-00-00 00:00:00';
@@ -504,7 +504,7 @@ class tad_web_news
         //儲存權限
         $this->Power->save_power('NewsID', $NewsID, 'read');
         //儲存標籤
-        $this->tags->save_tags('NewsID', $NewsID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('NewsID', $NewsID, $tag_name, $_POST['tags'] ?? []);
         return $NewsID;
     }
 

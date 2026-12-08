@@ -7,7 +7,7 @@ tad_web_chk_ajax_token();
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 $sort = 1;
-foreach ((array) $_POST['VideoID'] as $VideoID) {
+foreach ((array) ($_POST['VideoID'] ?? []) as $VideoID) {
     if (!is_my_web_data('tad_web_video', 'VideoID', $VideoID)) {
         continue;
     }

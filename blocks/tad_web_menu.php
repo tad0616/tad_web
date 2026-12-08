@@ -129,10 +129,10 @@ function tad_web_menu($options)
     } elseif (! empty($_SESSION['LoginMemID'])) {
         $block['op']               = 'mem';
         $block['LoginMemID']       = $_SESSION['LoginMemID'];
-        $block['LoginMemName']     = $_SESSION['LoginMemName'];
-        $block['LoginMemNickName'] = $_SESSION['LoginMemNickName'];
-        $block['LoginWebID']       = $_SESSION['LoginWebID'];
-        $block['say_hi']           = sprintf(_MD_TCW_HI, $_SESSION['LoginMemName']);
+        $block['LoginMemName']     = $_SESSION['LoginMemName'] ?? null;
+        $block['LoginMemNickName'] = $_SESSION['LoginMemNickName'] ?? null;
+        $block['LoginWebID']       = $_SESSION['LoginWebID'] ?? null;
+        $block['say_hi']           = sprintf(_MD_TCW_HI, $_SESSION['LoginMemName'] ?? '');
 
         return $block;
     } else {

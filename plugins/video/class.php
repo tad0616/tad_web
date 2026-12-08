@@ -333,16 +333,16 @@ class tad_web_video
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $VideoName = (string) $_POST['VideoName'];
-        $VideoDesc = (string) $_POST['VideoDesc'];
-        $Youtube = (string) $_POST['Youtube'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name = (string) $_POST['tag_name'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'video');
+        $VideoName = (string) ($_POST['VideoName'] ?? '');
+        $VideoDesc = (string) ($_POST['VideoDesc'] ?? '');
+        $Youtube = (string) ($_POST['Youtube'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'video');
         $WebID = (int) $this->WebID;
 
         $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
-        $VideoCount = (int) $_POST['VideoCount'];
+        $VideoCount = (int) ($_POST['VideoCount'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -357,7 +357,7 @@ class tad_web_video
         save_assistant_post($WebID, 'video', $CateID, 'VideoID', $VideoID);
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('VideoID', $VideoID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('VideoID', $VideoID, $tag_name, $_POST['tags'] ?? []);
         return $VideoID;
     }
 
@@ -387,16 +387,16 @@ class tad_web_video
         }
         chk_edit_data('tad_web_video', 'VideoID', $VideoID, $this->WebID, 'video');
 
-        $VideoName = (string) $_POST['VideoName'];
-        $VideoDesc = (string) $_POST['VideoDesc'];
-        $Youtube = (string) $_POST['Youtube'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name = (string) $_POST['tag_name'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'video');
+        $VideoName = (string) ($_POST['VideoName'] ?? '');
+        $VideoDesc = (string) ($_POST['VideoDesc'] ?? '');
+        $Youtube = (string) ($_POST['Youtube'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'video');
 
         $VideoPlace = (string) $this->tad_web_getYTid($Youtube);
-        $VideoCount = (int) $_POST['VideoCount'];
-        $VideoSort = (int) $_POST['VideoSort'];
+        $VideoCount = (int) ($_POST['VideoCount'] ?? 0);
+        $VideoSort = (int) ($_POST['VideoSort'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -406,7 +406,7 @@ class tad_web_video
 
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('VideoID', $VideoID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('VideoID', $VideoID, $tag_name, $_POST['tags'] ?? []);
         return $VideoID;
     }
 

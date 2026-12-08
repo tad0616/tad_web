@@ -257,7 +257,7 @@ function save_block_config($WebID = '', $BlockID = '', $BlockName = '', $BlockTi
     global $xoopsDB, $power;
 
     $content_type = $config['content_type'];
-    $BlockContent = AccessibilityFixer::of($_POST['BlockContent'][$content_type]);
+    $BlockContent = AccessibilityFixer::of($_POST['BlockContent'][$content_type] ?? null);
 
     $new_block_config = json_encode($config, JSON_UNESCAPED_UNICODE);
     $text_color       = TadWebTools::get_web_config('block_pic_text_color', $WebID);

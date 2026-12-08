@@ -82,7 +82,7 @@ function ClassHome($WebID = '')
         }
     }
 
-    $_SESSION['tad_web'][$WebID]['WebCounter']++;
+    $_SESSION['tad_web'][$WebID]['WebCounter'] = (int) ($_SESSION['tad_web'][$WebID]['WebCounter'] ?? 0) + 1;
     if (_IS_EZCLASS) {
         redis_do($WebID, 'set', '', 'WebCounter', $_SESSION['tad_web'][$WebID]['WebCounter']);
     } else {

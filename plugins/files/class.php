@@ -290,13 +290,13 @@ class tad_web_files
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'files');
+        $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'files');
         $WebID            = (int) $this->WebID;
-        $file_link        = (string) $_POST['file_link'];
-        $file_description = (string) $_POST['file_description'];
-        $newCateName      = (string) $_POST['newCateName'];
-        $file_method      = (string) $_POST['file_method'];
-        $tag_name         = (string) $_POST['tag_name'];
+        $file_link        = (string) ($_POST['file_link'] ?? '');
+        $file_description = (string) ($_POST['file_description'] ?? '');
+        $newCateName      = (string) ($_POST['newCateName'] ?? '');
+        $file_method      = (string) ($_POST['file_method'] ?? '');
+        $tag_name         = (string) ($_POST['tag_name'] ?? '');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -315,7 +315,7 @@ class tad_web_files
         }
 
         //儲存標籤
-        $this->tags->save_tags('fsn', $fsn, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('fsn', $fsn, $tag_name, $_POST['tags'] ?? []);
 
         return $fsn;
     }
@@ -331,13 +331,13 @@ class tad_web_files
         }
         chk_edit_data('tad_web_files', 'fsn', $fsn, $this->WebID, 'files');
 
-        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'files');
+        $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'files');
         $WebID            = (int) $this->WebID;
-        $file_link        = (string) $_POST['file_link'];
-        $file_description = (string) $_POST['file_description'];
-        $newCateName      = (string) $_POST['newCateName'];
-        $file_method      = (string) $_POST['file_method'];
-        $tag_name         = (string) $_POST['tag_name'];
+        $file_link        = (string) ($_POST['file_link'] ?? '');
+        $file_description = (string) ($_POST['file_description'] ?? '');
+        $newCateName      = (string) ($_POST['newCateName'] ?? '');
+        $file_method      = (string) ($_POST['file_method'] ?? '');
+        $tag_name         = (string) ($_POST['tag_name'] ?? '');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -352,7 +352,7 @@ class tad_web_files
         }
 
         //儲存標籤
-        $this->tags->save_tags('fsn', $fsn, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('fsn', $fsn, $tag_name, $_POST['tags'] ?? []);
 
         return $fsn;
     }

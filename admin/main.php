@@ -35,13 +35,13 @@ switch ($op) {
         exit;
 
     case 'save_webs_title':
-        save_webs_title($_POST['webTitle'], $_POST['old_webTitle']);
+        save_webs_title($_POST['webTitle'] ?? null, $_POST['old_webTitle'] ?? null);
         header("location: {$_SERVER['PHP_SELF']}?g2p=$g2p");
         exit;
 
     //新增資料
     case 'insert_tad_web':
-        $WebID = insert_tad_web($CateID, $_POST['WebName'], $_POST['WebSort'], '1', '', $_POST['WebOwnerUid'], $_POST['WebTitle'], '', $_POST['year']);
+        $WebID = insert_tad_web($CateID, $_POST['WebName'] ?? null, $_POST['WebSort'] ?? null, '1', '', $_POST['WebOwnerUid'] ?? null, $_POST['WebTitle'] ?? null, '', $_POST['year'] ?? null);
         header("location: {$_SERVER['PHP_SELF']}");
         exit;
 
@@ -266,7 +266,7 @@ function batch_add_class_by_user()
     global $xoopsDB;
     //檢查有無班級網頁群組
     $groupid     = chk_tad_web_group(_MA_TCW_GROUP_NAME);
-    $WebOwnerUid = explode(',', $_REQUEST['WebOwnerUid']);
+    $WebOwnerUid = explode(',', (string) ($_REQUEST['WebOwnerUid'] ?? ''));
     foreach ($WebOwnerUid as $uid) {
         if (empty($uid)) {
             continue;
@@ -456,12 +456,12 @@ function update_tad_web($WebID = '')
 {
     global $xoopsDB;
 
-    $WebName     = (string) $_POST['WebName'];
-    $WebTitle    = (string) $_POST['WebTitle'];
-    $CateID      = (int) $_POST['CateID'];
-    $WebSort     = (int) $_POST['WebSort'];
-    $WebEnable   = (int) $_POST['WebEnable'];
-    $WebOwnerUid = (int) $_POST['WebOwnerUid'];
+    $WebName     = (string) ($_POST['WebName'] ?? '');
+    $WebTitle    = (string) ($_POST['WebTitle'] ?? '');
+    $CateID      = (int) ($_POST['CateID'] ?? 0);
+    $WebSort     = (int) ($_POST['WebSort'] ?? 0);
+    $WebEnable   = (int) ($_POST['WebEnable'] ?? 0);
+    $WebOwnerUid = (int) ($_POST['WebOwnerUid'] ?? 0);
 
     $WebOwner = \XoopsUser::getUnameFromId($WebOwnerUid, 1);
     if (empty($WebOwner)) {

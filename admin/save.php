@@ -10,7 +10,7 @@ $op = Request::getString('op');
 
 if ('save_sort' === $op) {
     $sort = 1;
-    foreach ($_POST['tr'] as $WebID) {
+    foreach ($_POST['tr'] ?? [] as $WebID) {
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web') . '` SET `WebSort`=? WHERE `WebID`=?';
         Utility::query($sql, 'ii', [$sort, $WebID]) or die(_MA_TCW_UPDATE_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
         $sort++;
@@ -18,8 +18,8 @@ if ('save_sort' === $op) {
 
     echo _MA_TCW_SAVE_SORT_OK . ' (' . date('Y-m-d H:i:s') . ')';
 } elseif ('save_teacher' === $op) {
-    $WebOwnerUid = (int) $_POST['value'];
-    $WebID = (int) $_POST['WebID'];
+    $WebOwnerUid = (int) ($_POST['value'] ?? 0);
+    $WebID = (int) ($_POST['WebID'] ?? 0);
 
     //以uid取得使用者名稱
     $uid_name = \XoopsUser::getUnameFromId($WebOwnerUid, 1);

@@ -1914,14 +1914,14 @@ function save_assistant_post($WebID, $plugin = '', $CateID = '', $ColName = '', 
         return;
     }
 
-    $AssistantID = (int) $_SESSION['AssistantID'][$CateID];
+    $AssistantID = (int) ($_SESSION['AssistantID'][$CateID] ?? 0);
 
     if (empty($AssistantID)) {
         return;
     }
 
     $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_web_assistant_post') . '` ( `plugin`, `ColName`, `ColSN`, `CateID`, `AssistantType`, `AssistantID` ) VALUES ( ?, ?, ?, ?, ?, ? )';
-    Utility::query($sql, 'ssiisi', [$plugin, $ColName, $ColSN, $CateID, $_SESSION['AssistantType'][$CateID], $AssistantID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'ssiisi', [$plugin, $ColName, $ColSN, $CateID, $_SESSION['AssistantType'][$CateID] ?? null, $AssistantID]) or Utility::web_error($sql, __FILE__, __LINE__);
     clear_assistant_cache($WebID, $plugin);
 }
 
@@ -2098,7 +2098,7 @@ function isMyAssistantPost($WebID, $plugin = '', $CateID = '', $ColName = '', $C
     if (!isset($_SESSION['LoginWebID'], $_SESSION['isAssistant'][$plugin], $_SESSION['AssistantType'][$CateID], $_SESSION['AssistantID'][$CateID])) {
         return false;
     }
-    if ((int) $_SESSION['LoginWebID'] !== (int) $WebID || (int) $_SESSION['isAssistant'][$plugin] !== (int) $CateID) {
+    if ((int) ($_SESSION['LoginWebID'] ?? 0) !== (int) $WebID || (int) ($_SESSION['isAssistant'][$plugin] ?? 0) !== (int) $CateID) {
         return false;
     }
 
@@ -2107,12 +2107,12 @@ function isMyAssistantPost($WebID, $plugin = '', $CateID = '', $ColName = '', $C
         return false;
     }
 
-    $AssistantType = $_SESSION['AssistantType'][$CateID];
+    $AssistantType = $_SESSION['AssistantType'][$CateID] ?? null;
     if (!in_array($AssistantType, ['MemID', 'ParentID'], true) || empty($mem[$AssistantType])) {
         return false;
     }
 
-    return (int) $mem[$AssistantType] === (int) $_SESSION['AssistantID'][$CateID];
+    return (int) $mem[$AssistantType] === (int) ($_SESSION['AssistantID'][$CateID] ?? 0);
 }
 
 //修改、刪除前檢查：資料須屬於該網站，且目前使用者為網站管理者、發布者本人或發布該資料的小幫手；否則導回

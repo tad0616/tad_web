@@ -288,14 +288,14 @@ class tad_web_link
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $LinkTitle = (string) $_POST['LinkTitle'];
-        $LinkDesc = (string) $_POST['LinkDesc'];
-        $LinkUrl = (string) $_POST['LinkUrl'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name = (string) $_POST['tag_name'];
-        $LinkCounter = (int) $_POST['LinkCounter'];
-        $LinkSort = (int) $_POST['LinkSort'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'link');
+        $LinkTitle = (string) ($_POST['LinkTitle'] ?? '');
+        $LinkDesc = (string) ($_POST['LinkDesc'] ?? '');
+        $LinkUrl = (string) ($_POST['LinkUrl'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
+        $LinkCounter = (int) ($_POST['LinkCounter'] ?? 0);
+        $LinkSort = (int) ($_POST['LinkSort'] ?? 0);
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'link');
         $WebID = (int) $this->WebID;
 
         $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -309,7 +309,7 @@ class tad_web_link
         check_quota($this->WebID);
 
         //儲存標籤
-        $this->tags->save_tags('LinkID', $LinkID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('LinkID', $LinkID, $tag_name, $_POST['tags'] ?? []);
         return $LinkID;
     }
 
@@ -324,12 +324,12 @@ class tad_web_link
         }
         chk_edit_data('tad_web_link', 'LinkID', $LinkID, $this->WebID, 'link');
 
-        $LinkTitle = (string) $_POST['LinkTitle'];
-        $LinkDesc = (string) $_POST['LinkDesc'];
-        $LinkUrl = (string) $_POST['LinkUrl'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name = (string) $_POST['tag_name'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'link');
+        $LinkTitle = (string) ($_POST['LinkTitle'] ?? '');
+        $LinkDesc = (string) ($_POST['LinkDesc'] ?? '');
+        $LinkUrl = (string) ($_POST['LinkUrl'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'link');
         $WebID = (int) $this->WebID;
 
         $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -339,7 +339,7 @@ class tad_web_link
         check_quota($this->WebID);
 
         //儲存標籤
-        $this->tags->save_tags('LinkID', $LinkID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('LinkID', $LinkID, $tag_name, $_POST['tags'] ?? []);
         return $LinkID;
     }
 
@@ -358,9 +358,9 @@ class tad_web_link
         Utility::query($sql, 'ii', [$LinkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         check_quota($this->WebID);
 
-        $tag_name = (string) $_POST['tag_name'];
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
         //儲存標籤
-        $this->tags->save_tags('LinkID', $LinkID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('LinkID', $LinkID, $tag_name, $_POST['tags'] ?? []);
     }
 
     //刪除所有資料

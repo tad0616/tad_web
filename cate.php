@@ -140,8 +140,8 @@ function save_cate($WebID = '', $ColName = '', $act_arr = [], $table = '')
     $WebCate = new WebCate($WebID, $ColName, $table);
     $WebCate->set_WebID($WebID);
     //新增分類
-    if ($_POST['newCateName']) {
-        $WebCate->save_tad_web_cate('', $_POST['newCateName']);
+    if ($_POST['newCateName'] ?? null) {
+        $WebCate->save_tad_web_cate('', $_POST['newCateName'] ?? null);
     }
 
     foreach ($act_arr as $CateID => $act) {
@@ -151,19 +151,19 @@ function save_cate($WebID = '', $ColName = '', $act_arr = [], $table = '')
         }
         switch ($act) {
             case 'move':
-                $WebCate->move_tad_web_cate($CateID, $_POST['move2'][$CateID]);
+                $WebCate->move_tad_web_cate($CateID, $_POST['move2'][$CateID] ?? null);
                 break;
             case 'rename':
-                $WebCate->update_tad_web_cate($CateID, $_POST['newName'][$CateID]);
+                $WebCate->update_tad_web_cate($CateID, $_POST['newName'][$CateID] ?? null);
                 break;
             case 'delete':
-                $WebCate->delete_tad_web_cate($CateID, $_POST['move2'][$CateID]);
+                $WebCate->delete_tad_web_cate($CateID, $_POST['move2'][$CateID] ?? null);
                 break;
             case 'del_all':
                 $WebCate->delete_tad_web_cate($CateID);
                 break;
             case 'set_assistant':
-                set_assistant($WebID, $CateID, $_POST['MemID'][$CateID], $ColName);
+                set_assistant($WebID, $CateID, $_POST['MemID'][$CateID] ?? null, $ColName);
                 break;
             case 'enable':
                 $WebCate->enable_tad_web_cate($CateID, 1);
@@ -172,7 +172,7 @@ function save_cate($WebID = '', $ColName = '', $act_arr = [], $table = '')
                 $WebCate->enable_tad_web_cate($CateID, 0);
                 break;
             case 'power':
-                $power->save_power('CateID', $CateID, 'read', $_POST['power'][$CateID], $ColName);
+                $power->save_power('CateID', $CateID, 'read', $_POST['power'][$CateID] ?? null, $ColName);
                 break;
         }
     }

@@ -182,13 +182,13 @@ class tad_web_calendar
         chk_self_web($this->WebID);
         $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
 
-        $CalendarName = (string) $_POST['CalendarName'];
-        $CalendarType = (string) $_POST['CalendarType'];
-        $CalendarDesc = (string) $_POST['CalendarDesc'];
-        $CalendarDate = (string) $_POST['CalendarDate'];
-        $newCateName = (string) $_POST['newCateName'];
-        $CalendarCount = (int) $_POST['CalendarCount'];
-        $CateID = (int) $_POST['CateID'];
+        $CalendarName = (string) ($_POST['CalendarName'] ?? '');
+        $CalendarType = (string) ($_POST['CalendarType'] ?? '');
+        $CalendarDesc = (string) ($_POST['CalendarDesc'] ?? '');
+        $CalendarDate = (string) ($_POST['CalendarDate'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $CalendarCount = (int) ($_POST['CalendarCount'] ?? 0);
+        $CateID = (int) ($_POST['CateID'] ?? 0);
         $WebID = (int) $this->WebID;
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -211,12 +211,12 @@ class tad_web_calendar
         chk_self_web($this->WebID);
         chk_edit_data('tad_web_calendar', 'CalendarID', $CalendarID, $this->WebID, 'calendar');
 
-        $CalendarName = (string) $_POST['CalendarName'];
-        $CalendarType = (string) $_POST['CalendarType'];
-        $CalendarDesc = (string) $_POST['CalendarDesc'];
-        $CalendarDate = (string) $_POST['CalendarDate'];
-        $newCateName = (string) $_POST['newCateName'];
-        $CateID = (int) $_POST['CateID'];
+        $CalendarName = (string) ($_POST['CalendarName'] ?? '');
+        $CalendarType = (string) ($_POST['CalendarType'] ?? '');
+        $CalendarDesc = (string) ($_POST['CalendarDesc'] ?? '');
+        $CalendarDate = (string) ($_POST['CalendarDate'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $CateID = (int) ($_POST['CateID'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }

@@ -14,7 +14,7 @@ $FooTable->render();
 
 $TadWebModuleConfig = !isset($xoopsModuleConfig) ? Utility::getXoopsModuleConfig('tad_web') : $xoopsModuleConfig;
 
-$CateID = (int) $_GET['CateID'];
+$CateID = (int) ($_GET['CateID'] ?? 0);
 $today = date('Y-m-d');
 $now = date('Y-m-d H:i:s');
 //我的班級ID（陣列）

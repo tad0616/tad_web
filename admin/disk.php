@@ -233,7 +233,7 @@ function dirToArray($dir)
 function save_disk_setup()
 {
     global $xoopsModuleConfig;
-    foreach ($_POST['space_quota'] as $WebID => $user_space_quota) {
+    foreach ($_POST['space_quota'] ?? [] as $WebID => $user_space_quota) {
         $space_quota = ($user_space_quota == $xoopsModuleConfig['user_space_quota']) ? 'default' : (int) $user_space_quota;
         save_web_config('space_quota', $space_quota, $WebID);
     }

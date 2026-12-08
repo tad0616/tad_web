@@ -408,15 +408,15 @@ class tad_web_action
             $uid = $xoopsUser->uid();
         }
 
-        $ActionName = (string) $_POST['ActionName'];
-        $ActionDesc = (string) $_POST['ActionDesc'];
-        $ActionPlace = (string) $_POST['ActionPlace'];
-        $ActionDate = (string) $_POST['ActionDate'];
-        $tag_name = (string) $_POST['tag_name'];
-        $newCateName = (string) $_POST['newCateName'];
-        $ActionCount = (int) $_POST['ActionCount'];
-        $gphoto_link = $this->valid_gphoto_link((string) $_POST['gphoto_link']);
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'action');
+        $ActionName = (string) ($_POST['ActionName'] ?? '');
+        $ActionDesc = (string) ($_POST['ActionDesc'] ?? '');
+        $ActionPlace = (string) ($_POST['ActionPlace'] ?? '');
+        $ActionDate = (string) ($_POST['ActionDate'] ?? '');
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $ActionCount = (int) ($_POST['ActionCount'] ?? 0);
+        $gphoto_link = $this->valid_gphoto_link((string) ($_POST['gphoto_link'] ?? ''));
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'action');
         $WebID = (int) $this->WebID;
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -442,7 +442,7 @@ class tad_web_action
         //儲存權限
         $this->Power->save_power('ActionID', $ActionID, 'read');
         //儲存標籤
-        $this->tags->save_tags('ActionID', $ActionID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('ActionID', $ActionID, $tag_name, $_POST['tags'] ?? []);
         return $ActionID;
     }
 
@@ -496,15 +496,15 @@ class tad_web_action
         }
         chk_edit_data('tad_web_action', 'ActionID', $ActionID, $this->WebID, 'action');
 
-        $ActionName = (string) $_POST['ActionName'];
-        $ActionDesc = (string) $_POST['ActionDesc'];
-        $ActionPlace = (string) $_POST['ActionPlace'];
-        $ActionDate = (string) $_POST['ActionDate'];
-        $gphoto_link = $this->valid_gphoto_link((string) $_POST['gphoto_link']);
-        $tag_name = (string) $_POST['tag_name'];
-        $newCateName = (string) $_POST['newCateName'];
-        $read = (string) $_POST['read'];
-        $CateID = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'action');
+        $ActionName = (string) ($_POST['ActionName'] ?? '');
+        $ActionDesc = (string) ($_POST['ActionDesc'] ?? '');
+        $ActionPlace = (string) ($_POST['ActionPlace'] ?? '');
+        $ActionDate = (string) ($_POST['ActionDate'] ?? '');
+        $gphoto_link = $this->valid_gphoto_link((string) ($_POST['gphoto_link'] ?? ''));
+        $tag_name = (string) ($_POST['tag_name'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $read = (string) ($_POST['read'] ?? '');
+        $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'action');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -521,7 +521,7 @@ class tad_web_action
         //儲存權限
         $this->Power->save_power('ActionID', $ActionID, 'read', $read);
         //儲存標籤
-        $this->tags->save_tags('ActionID', $ActionID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('ActionID', $ActionID, $tag_name, $_POST['tags'] ?? []);
         return $ActionID;
     }
 

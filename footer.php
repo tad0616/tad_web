@@ -144,8 +144,8 @@ function tad_web_my_menu($defaltWebID)
         $defaltWebName = '';
         if (!empty($_SESSION['LoginMemID'])) {
             $user_kind   = 'mem';
-            $user_name   = $_SESSION['LoginMemName'];
-            $defaltWebID = $_SESSION['LoginWebID'];
+            $user_name   = $_SESSION['LoginMemName'] ?? null;
+            $defaltWebID = $_SESSION['LoginWebID'] ?? null;
             $back_home   = empty($WebTitle) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, $WebTitle);
             // $add_power = ['discuss'];
             $add_power = [];
@@ -160,13 +160,13 @@ function tad_web_my_menu($defaltWebID)
                     $_SESSION['AssistantID'][$CateID]     = $_SESSION['LoginMemID'];
                 }
             } else {
-                $add_power = array_keys($_SESSION['isAssistant']);
+                $add_power = array_keys((array) ($_SESSION['isAssistant'] ?? []));
             }
             // die(var_export($add_power));
         } elseif (!empty($_SESSION['LoginParentID'])) {
             $user_kind   = 'parent';
-            $user_name   = $_SESSION['LoginParentName'];
-            $defaltWebID = $_SESSION['LoginWebID'];
+            $user_name   = $_SESSION['LoginParentName'] ?? null;
+            $defaltWebID = $_SESSION['LoginWebID'] ?? null;
             $back_home   = empty($WebTitle) ? _MD_TCW_HOME : sprintf(_MD_TCW_TO_MY_WEB, $WebTitle);
             $add_power   = ['discuss']; //小幫手
             if (!isset($_SESSION['isAssistant'])) {
@@ -292,8 +292,8 @@ function tad_web_my_menu($defaltWebID)
 
             if (isset($_SESSION['isAssistant'])) {
                 $xoopsTpl->assign('isAssistant', $_SESSION['isAssistant']);
-                $xoopsTpl->assign('AssistantTypeArr', $_SESSION['AssistantType']);
-                $xoopsTpl->assign('AssistantIDArr', $_SESSION['AssistantID']);
+                $xoopsTpl->assign('AssistantTypeArr', $_SESSION['AssistantType'] ?? null);
+                $xoopsTpl->assign('AssistantIDArr', $_SESSION['AssistantID'] ?? null);
             }
 
             //已關閉網站

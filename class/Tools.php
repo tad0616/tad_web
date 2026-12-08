@@ -74,7 +74,7 @@ class Tools
                 }
                 $_SESSION['MyWebs'][$WebEnable] = $MyWebs;
             }
-            return $_SESSION['MyWebs'][$WebEnable];
+            return $_SESSION['MyWebs'][$WebEnable] ?? null;
         }
         return $MyWebs;
     }

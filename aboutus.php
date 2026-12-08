@@ -90,7 +90,7 @@ switch ($op) {
         $tad_web_aboutus->import_excel_form($CateID);
         break;
     case 'import_excel':
-        $tad_web_aboutus->import_excel($_FILES['importfile']['tmp_name'], $CateID);
+        $tad_web_aboutus->import_excel($_FILES['importfile']['tmp_name'] ?? null, $CateID);
         break;
     case 'import2DB':
         $tad_web_aboutus->import2DB($CateID);
@@ -123,7 +123,7 @@ switch ($op) {
     case 'mem_login':
         $login = $tad_web_aboutus->mem_login($WebID, $MemUname, $MemPasswd);
         if ($login) {
-            header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$_SESSION['LoginCateID']}&MemID={$_SESSION['LoginMemID']}&op=show_stu");
+            header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID=" . (int) ($_SESSION['LoginCateID'] ?? 0) . '&MemID=' . (int) ($_SESSION['LoginMemID'] ?? 0) . "&op=show_stu");
             exit;
         }
         redirect_header("aboutus.php?WebID={$WebID}", 3, _MD_TCW_ABOUTUS_PARENT_LOGIN_FAILED);
@@ -202,7 +202,7 @@ switch ($op) {
     case 'parent_login':
         $login = $tad_web_aboutus->parent_login($WebID, $MemID, $ParentPasswd);
         if ($login) {
-            header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$_SESSION['LoginCateID']}&ParentID={$_SESSION['LoginParentID']}&op=show_parent");
+            header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID=" . (int) ($_SESSION['LoginCateID'] ?? 0) . '&ParentID=' . (int) ($_SESSION['LoginParentID'] ?? 0) . "&op=show_parent");
         } else {
             redirect_header("aboutus.php?WebID={$WebID}", 3, _MD_TCW_ABOUTUS_PARENT_LOGIN_FAILED);
         }
@@ -215,7 +215,7 @@ switch ($op) {
     //儲存註冊家長帳號
     case 'save_parent':
         $tad_web_aboutus->save_parent($ParentID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$_SESSION['LoginCateID']}&ParentID={$_SESSION['LoginParentID']}&op=show_parent");
+        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID=" . (int) ($_SESSION['LoginCateID'] ?? 0) . '&ParentID=' . (int) ($_SESSION['LoginParentID'] ?? 0) . "&op=show_parent");
         exit;
 
     //登出

@@ -206,7 +206,7 @@ class tad_web_aboutus
             $TadUpFiles->set_col('MemID', $MemID, 1);
             $pic_url = $TadUpFiles->get_pic_file('thumb');
 
-            if ($pic_url and ($isMyWeb or $WebID == $_SESSION['LoginWebID'] or '1' == $this->setup['mem_fullname'])) {
+            if ($pic_url and ($isMyWeb or $WebID == ($_SESSION['LoginWebID'] ?? null) or '1' == $this->setup['mem_fullname'])) {
                 $pic   = $pic_url;
                 $cover = 'background-size: contain;';
             } else {
@@ -372,7 +372,7 @@ class tad_web_aboutus
         $TadUpFiles->set_col('ClassPic', $CateID, 1);
         $TadUpFiles->upload_file('upfile', 1280, 300, null, null, true);
 
-        if ('1' == $_POST['default_class']) {
+        if ('1' == ($_POST['default_class'] ?? null)) {
             save_web_config('default_class', $CateID, $this->WebID);
             $this->update_web_title($newCateName);
         }
@@ -403,7 +403,7 @@ class tad_web_aboutus
         $CateEnable = $hide_class == 1 ? 0 : 1;
         $this->WebCate->update_tad_web_cate($CateID, $newCateName, $CateEnable);
 
-        if ('1' == $_POST['default_class']) {
+        if ('1' == ($_POST['default_class'] ?? null)) {
             save_web_config('default_class', $CateID, $this->WebID);
             $this->update_web_title($newCateName);
         }
@@ -840,19 +840,19 @@ class tad_web_aboutus
 
         chk_self_web($this->WebID);
 
-        $MemExpertises = (string) $_POST['MemExpertises'];
-        $AboutMem      = (string) $_POST['AboutMem'];
-        $MemClassOrgan = (string) $_POST['MemClassOrgan'];
-        $MemName       = (string) $_POST['MemName'];
-        $MemNickName   = (string) $_POST['MemNickName'];
-        $MemSex        = (string) $_POST['MemSex'];
-        $MemUnicode    = (string) $_POST['MemUnicode'];
-        $MemBirthday   = (string) $_POST['MemBirthday'];
-        $MemUname      = (string) $_POST['MemUname'];
-        $MemPasswd     = (string) $_POST['MemPasswd'];
-        $MemNum        = (int) $_POST['MemNum'];
+        $MemExpertises = (string) ($_POST['MemExpertises'] ?? '');
+        $AboutMem      = (string) ($_POST['AboutMem'] ?? '');
+        $MemClassOrgan = (string) ($_POST['MemClassOrgan'] ?? '');
+        $MemName       = (string) ($_POST['MemName'] ?? '');
+        $MemNickName   = (string) ($_POST['MemNickName'] ?? '');
+        $MemSex        = (string) ($_POST['MemSex'] ?? '');
+        $MemUnicode    = (string) ($_POST['MemUnicode'] ?? '');
+        $MemBirthday   = (string) ($_POST['MemBirthday'] ?? '');
+        $MemUname      = (string) ($_POST['MemUname'] ?? '');
+        $MemPasswd     = (string) ($_POST['MemPasswd'] ?? '');
+        $MemNum        = (int) ($_POST['MemNum'] ?? 0);
 
-        $CateID = (int) $_POST['CateID'];
+        $CateID = (int) ($_POST['CateID'] ?? 0);
         $this->chk_my_cate($CateID);
 
         $MemSort = $this->max_sort($CateID);
@@ -882,18 +882,18 @@ class tad_web_aboutus
 
         $this->chk_self_mem($MemID);
 
-        $MemExpertises = (string) $_POST['MemExpertises'];
-        $AboutMem      = (string) $_POST['AboutMem'];
-        $MemClassOrgan = (string) $_POST['MemClassOrgan'];
-        $MemName       = (string) $_POST['MemName'];
-        $MemNickName   = (string) $_POST['MemNickName'];
-        $MemSex        = (string) $_POST['MemSex'];
-        $MemUnicode    = (string) $_POST['MemUnicode'];
-        $MemBirthday   = (string) $_POST['MemBirthday'];
-        $MemUname      = (string) $_POST['MemUname'];
-        $MemPasswd     = (string) $_POST['MemPasswd'];
-        $MemNum        = (string) $_POST['MemNum'];
-        $MemSort       = (int) $_POST['MemSort'];
+        $MemExpertises = (string) ($_POST['MemExpertises'] ?? '');
+        $AboutMem      = (string) ($_POST['AboutMem'] ?? '');
+        $MemClassOrgan = (string) ($_POST['MemClassOrgan'] ?? '');
+        $MemName       = (string) ($_POST['MemName'] ?? '');
+        $MemNickName   = (string) ($_POST['MemNickName'] ?? '');
+        $MemSex        = (string) ($_POST['MemSex'] ?? '');
+        $MemUnicode    = (string) ($_POST['MemUnicode'] ?? '');
+        $MemBirthday   = (string) ($_POST['MemBirthday'] ?? '');
+        $MemUname      = (string) ($_POST['MemUname'] ?? '');
+        $MemPasswd     = (string) ($_POST['MemPasswd'] ?? '');
+        $MemNum        = (string) ($_POST['MemNum'] ?? '');
+        $MemSort       = (int) ($_POST['MemSort'] ?? 0);
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mems') . '` SET
         `MemName` = ?,
@@ -1129,7 +1129,7 @@ class tad_web_aboutus
         $i = 0;
         $j = 6;
 
-        foreach ($_POST['c'] as $row => $col) {
+        foreach ($_POST['c'] ?? [] as $row => $col) {
             $top  = 80 + $i * 90;
             $left = 65 + ($j % 6) * 90;
 
@@ -1183,8 +1183,8 @@ class tad_web_aboutus
         global $xoopsDB;
 
         chk_self_web($this->WebID);
-        $top  = (int) $_POST['top'];
-        $left = (int) $_POST['left'];
+        $top  = (int) ($_POST['top'] ?? 0);
+        $left = (int) ($_POST['left'] ?? 0);
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_link_mems') . '` SET `top` = ?, `left` = ? WHERE `MemID` = ? AND `WebID` = ?';
         Utility::query($sql, 'iiii', [$top, $left, $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -1338,16 +1338,16 @@ class tad_web_aboutus
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_ABOUTUS_STOP_PARENT_REGISTERED);
         }
 
-        $MemID = (int) $_POST['MemID'];
+        $MemID = (int) ($_POST['MemID'] ?? 0);
         $mem   = get_tad_web_mems($MemID);
 
-        if ($_POST['MemBirthday'] != $mem['MemBirthday']) {
+        if (($_POST['MemBirthday'] ?? null) != $mem['MemBirthday']) {
             redirect_header("aboutus.php?WebID={$this->WebID}&op=parents_account", 3, _MD_TCW_ABOUTUS_WRONG_BIRTHDAY);
         }
 
-        $Reationship  = (string) $_POST['Reationship'];
-        $ParentEmail  = (string) $_POST['ParentEmail'];
-        $ParentPasswd = (string) $_POST['ParentPasswd'];
+        $Reationship  = (string) ($_POST['Reationship'] ?? '');
+        $ParentEmail  = (string) ($_POST['ParentEmail'] ?? '');
+        $ParentPasswd = (string) ($_POST['ParentPasswd'] ?? '');
         $code         = Utility::randStr(16);
 
         $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_mem_parents') . '` (`MemID`, `Reationship`, `ParentEmail`, `ParentPasswd`, `ParentEnable`, `code`) VALUES (?, ?, ?, ?, ?, ?)';
@@ -1576,8 +1576,8 @@ class tad_web_aboutus
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER . '<br>' . __FILE__ . ' : ' . __LINE__);
         }
 
-        $Reationship = (string) $_POST['Reationship'];
-        $ParentEmail = (string) $_POST['ParentEmail'];
+        $Reationship = (string) ($_POST['Reationship'] ?? '');
+        $ParentEmail = (string) ($_POST['ParentEmail'] ?? '');
 
         $and_passwd = '';
         if (!empty($_POST['ParentPasswd'])) {
@@ -1678,7 +1678,7 @@ class tad_web_aboutus
                 $TadUpFiles->set_col('MemID', $MemID, 1);
                 $pic_url = $TadUpFiles->get_pic_file('thumb');
 
-                if ($pic_url and ($isMyWeb or $WebID == $_SESSION['LoginWebID'] or '1' == $this->setup['mem_fullname'])) {
+                if ($pic_url and ($isMyWeb or $WebID == ($_SESSION['LoginWebID'] ?? null) or '1' == $this->setup['mem_fullname'])) {
                     $pic   = $pic_url;
                     $cover = 'background-size: contain;';
                 } else {
@@ -1711,7 +1711,7 @@ class tad_web_aboutus
             $TadUpFiles->set_col('MemID', $MemID, 1);
             $pic_url = $TadUpFiles->get_pic_file('thumb');
 
-            if ($pic_url and ($isMyWeb or $WebID == $_SESSION['LoginWebID'] or '1' == $this->setup['mem_fullname'])) {
+            if ($pic_url and ($isMyWeb or $WebID == ($_SESSION['LoginWebID'] ?? null) or '1' == $this->setup['mem_fullname'])) {
                 $pic   = $pic_url;
                 $cover = 'background-size: contain;';
             } else {

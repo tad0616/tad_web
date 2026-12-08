@@ -7,7 +7,7 @@ tad_web_chk_ajax_token();
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 $sort = 1;
-foreach ((array) $_POST['LinkID'] as $LinkID) {
+foreach ((array) ($_POST['LinkID'] ?? []) as $LinkID) {
     if (!is_my_web_data('tad_web_link', 'LinkID', $LinkID)) {
         continue;
     }

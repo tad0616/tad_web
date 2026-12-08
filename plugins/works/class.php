@@ -289,7 +289,7 @@ class tad_web_works
         if ($show_mem_upload_form) {
             $upform = $TadUpFiles->upform(false, 'upfile', null, false);
             $xoopsTpl->assign('upform', $upform);
-            $mem_upload_content = $this->get_mem_upload_content($WorksID, $_SESSION['LoginMemID']);
+            $mem_upload_content = $this->get_mem_upload_content($WorksID, $_SESSION['LoginMemID'] ?? null);
             $xoopsTpl->assign('mem_upload_content', $mem_upload_content);
         }
         $xoopsTpl->assign('show_score_form', $show_score_form);
@@ -397,15 +397,15 @@ class tad_web_works
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $WorkName    = (string) $_POST['WorkName'];
-        $WorkDesc    = (string) $_POST['WorkDesc'];
-        $WorksKind   = (string) $_POST['WorksKind'];
-        $WorksDate   = (string) $_POST['WorksDate'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'works');
+        $WorkName    = (string) ($_POST['WorkName'] ?? '');
+        $WorkDesc    = (string) ($_POST['WorkDesc'] ?? '');
+        $WorksKind   = (string) ($_POST['WorksKind'] ?? '');
+        $WorksDate   = (string) ($_POST['WorksDate'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name    = (string) ($_POST['tag_name'] ?? '');
+        $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'works');
         $WebID       = (int) $this->WebID;
-        $WorksEnable = (int) $_POST['WorksEnable'];
+        $WorksEnable = (int) ($_POST['WorksEnable'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -425,7 +425,7 @@ class tad_web_works
 
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('WorksID', $WorksID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('WorksID', $WorksID, $tag_name, $_POST['tags'] ?? []);
         return $WorksID;
     }
 
@@ -440,14 +440,14 @@ class tad_web_works
         }
         chk_edit_data('tad_web_works', 'WorksID', $WorksID, $this->WebID, 'works');
 
-        $WorkName    = (string) $_POST['WorkName'];
-        $WorkDesc    = (string) $_POST['WorkDesc'];
-        $WorksKind   = (string) $_POST['WorksKind'];
-        $WorksDate   = (string) $_POST['WorksDate'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name    = (string) $_POST['tag_name'];
-        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'works');
-        $WorksEnable = (int) $_POST['WorksEnable'];
+        $WorkName    = (string) ($_POST['WorkName'] ?? '');
+        $WorkDesc    = (string) ($_POST['WorkDesc'] ?? '');
+        $WorksKind   = (string) ($_POST['WorksKind'] ?? '');
+        $WorksDate   = (string) ($_POST['WorksDate'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name    = (string) ($_POST['tag_name'] ?? '');
+        $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'works');
+        $WorksEnable = (int) ($_POST['WorksEnable'] ?? 0);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -461,7 +461,7 @@ class tad_web_works
 
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('WorksID', $WorksID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('WorksID', $WorksID, $tag_name, $_POST['tags'] ?? []);
         return $WorksID;
     }
 
@@ -480,11 +480,11 @@ class tad_web_works
             redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
 
-        $WorkDesc = (string) $_POST['WorkDesc'];
+        $WorkDesc = (string) ($_POST['WorkDesc'] ?? '');
 
         //讀出原有分數及評語
         $sql                            = 'SELECT `WorkScore`, `WorkJudgment` FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID` =? AND `MemID` =? AND `WebID` =?';
-        $result                         = Utility::query($sql, 'iii', [$WorksID, $_SESSION['LoginMemID'], $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $result                         = Utility::query($sql, 'iii', [$WorksID, $_SESSION['LoginMemID'] ?? null, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         list($WorkScore, $WorkJudgment) = $xoopsDB->fetchRow($result);
 
         //若已有上傳圖片
@@ -507,7 +507,7 @@ class tad_web_works
         $UploadDate    = date('Y-m-d H:i:s');
 
         $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_web_works_content') . '` (`WorksID`, `MemID`, `MemName`, `WebID`, `WorkDesc`, `UploadDate`, `WorkScore`, `WorkJudgment`, `all_files_sn`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
-        Utility::query($sql, 'iisisssss', [$WorksID, $_SESSION['LoginMemID'], $_SESSION['LoginMemName'], $this->WebID, $WorkDesc, $UploadDate, (int) $WorkScore, (String) $WorkJudgment, $all_files_arr]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 'iisisssss', [$WorksID, $_SESSION['LoginMemID'] ?? null, $_SESSION['LoginMemName'] ?? null, $this->WebID, $WorkDesc, $UploadDate, (int) $WorkScore, (String) $WorkJudgment, $all_files_arr]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         check_quota($this->WebID);
         return $WorksID;

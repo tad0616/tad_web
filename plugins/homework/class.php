@@ -461,29 +461,29 @@ class tad_web_homework
             chk_self_web($this->WebID);
         }
 
-        $HomeworkTitle    = (string) $_POST['HomeworkTitle'];
-        $HomeworkContent  = AccessibilityFixer::of($_POST['HomeworkContent']);
-        $toCal            = (string) $_POST['toCal'];
-        $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
-        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'homework');
+        $HomeworkTitle    = (string) ($_POST['HomeworkTitle'] ?? '');
+        $HomeworkContent  = AccessibilityFixer::of($_POST['HomeworkContent'] ?? null);
+        $toCal            = (string) ($_POST['toCal'] ?? '');
+        $HomeworkPostDate = (string) ($_POST['HomeworkPostDate'] ?? '');
+        $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'homework');
         $WebID            = (int) $this->WebID;
         // 發布者由伺服器端決定，不採用表單送來的 uid
         $uid              = isset($_SESSION['isAssistant']['homework']) ? (int) $WebOwnerUid : ($xoopsUser ? (int) $xoopsUser->uid() : 0);
         $HomeworkDate     = date('Y-m-d H:i:s');
 
-        $today_homework             = (string) $_POST['today_homework'];
+        $today_homework             = (string) ($_POST['today_homework'] ?? '');
         $today_homework             = AccessibilityFixer::of($today_homework);
         $today_homework_remove_html = $this->remove_html($today_homework);
-        $bring                      = (string) $_POST['bring'];
+        $bring                      = (string) ($_POST['bring'] ?? '');
         $bring                      = AccessibilityFixer::of($bring);
         $bring_remove_html          = $this->remove_html($bring);
-        $teacher_say                = (string) $_POST['teacher_say'];
+        $teacher_say                = (string) ($_POST['teacher_say'] ?? '');
         $teacher_say                = AccessibilityFixer::of($teacher_say);
         $teacher_say_remove_html    = $this->remove_html($teacher_say);
-        $other                      = (string) $_POST['other'];
+        $other                      = (string) ($_POST['other'] ?? '');
         $other                      = AccessibilityFixer::of($other);
         $other_remove_html          = $this->remove_html($other);
-        $newCateName                = (string) $_POST['newCateName'];
+        $newCateName                = (string) ($_POST['newCateName'] ?? '');
 
         if (empty($toCal)) {
             $toCal = '0000-00-00';
@@ -552,28 +552,28 @@ class tad_web_homework
         }
         chk_edit_data('tad_web_homework', 'HomeworkID', $HomeworkID, $this->WebID, 'homework');
 
-        $HomeworkTitle    = (string) $_POST['HomeworkTitle'];
-        $HomeworkContent  = (string) $_POST['HomeworkContent'];
+        $HomeworkTitle    = (string) ($_POST['HomeworkTitle'] ?? '');
+        $HomeworkContent  = (string) ($_POST['HomeworkContent'] ?? '');
         $HomeworkContent  = AccessibilityFixer::of($HomeworkContent);
-        $toCal            = (string) $_POST['toCal'];
-        $HomeworkPostDate = (string) $_POST['HomeworkPostDate'];
-        $CateID           = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'homework');
+        $toCal            = (string) ($_POST['toCal'] ?? '');
+        $HomeworkPostDate = (string) ($_POST['HomeworkPostDate'] ?? '');
+        $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'homework');
         $WebID            = (int) $this->WebID;
         $HomeworkDate     = date('Y-m-d H:i:s');
 
-        $today_homework             = (string) $_POST['today_homework'];
+        $today_homework             = (string) ($_POST['today_homework'] ?? '');
         $today_homework             = AccessibilityFixer::of($today_homework);
         $today_homework_remove_html = $this->remove_html($today_homework);
-        $bring                      = (string) $_POST['bring'];
+        $bring                      = (string) ($_POST['bring'] ?? '');
         $bring                      = AccessibilityFixer::of($bring);
         $bring_remove_html          = $this->remove_html($bring);
-        $teacher_say                = (string) $_POST['teacher_say'];
+        $teacher_say                = (string) ($_POST['teacher_say'] ?? '');
         $teacher_say                = AccessibilityFixer::of($teacher_say);
         $teacher_say_remove_html    = $this->remove_html($teacher_say);
-        $other                      = (string) $_POST['other'];
+        $other                      = (string) ($_POST['other'] ?? '');
         $other                      = AccessibilityFixer::of($other);
         $other_remove_html          = $this->remove_html($other);
-        $newCateName                = (string) $_POST['newCateName'];
+        $newCateName                = (string) ($_POST['newCateName'] ?? '');
         // die($bring);
         if (empty($toCal)) {
             $toCal = '0000-00-00';

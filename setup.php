@@ -62,9 +62,11 @@ function plugin_setup($WebID, $plugin)
     }
 
     $pluginSetup = [];
+    // 外掛 setup.php 可能沒有任何設定項目（如 news）
+    $plugin_setup = [];
     $setup_file  = XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/setup.php";
     if (file_exists($setup_file)) {
-        require XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/langs/{$xoopsConfig['language']}.php";
+        require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/langs/{$xoopsConfig['language']}.php";
         require $setup_file;
     }
     $setup_db_values = get_plugin_setup_values($WebID, $plugin);
@@ -79,7 +81,7 @@ function plugin_setup($WebID, $plugin)
         $pluginSetup[$k]['type']    = (String) $setup['type'];
         $pluginSetup[$k]['value']   = $value;
         $pluginSetup[$k]['default'] = $setup['default'];
-        $pluginSetup[$k]['options'] = $setup['options'];
+        $pluginSetup[$k]['options'] = $setup['options'] ?? [];
 
         if ('file' === $setup['type']) {
             import_img($setup['default'], "{$plugin}_{$setup['name']}", $WebID, '');
@@ -108,7 +110,8 @@ function save_plugin_setup($WebID = '', $plugin = '')
     global $xoopsDB, $xoopsConfig;
 
     if (file_exists(XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/setup.php")) {
-        require XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/langs/{$xoopsConfig['language']}.php";
+        require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/langs/{$xoopsConfig['language']}.php";
+        $plugin_setup = [];
         require XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$plugin}/setup.php";
 
         foreach ($plugin_setup as $k => $setup) {

@@ -379,16 +379,16 @@ class tad_web_page
             $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
         }
 
-        $PageTitle   = (string) $_POST['PageTitle'];
-        $PageContent = (string) $_POST['PageContent'];
+        $PageTitle   = (string) ($_POST['PageTitle'] ?? '');
+        $PageContent = (string) ($_POST['PageContent'] ?? '');
         $PageContent = AccessibilityFixer::of($PageContent);
-        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'page');
+        $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'page');
         $WebID       = (int) $this->WebID;
         $PageSort    = $this->max_sort($WebID, $CateID);
         $PageDate    = date('Y-m-d H:i:s');
-        $PageCSS     = (string) $_POST['PageCSS'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name    = (string) $_POST['tag_name'];
+        $PageCSS     = (string) ($_POST['PageCSS'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name    = (string) ($_POST['tag_name'] ?? '');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -406,7 +406,7 @@ class tad_web_page
         $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('PageID', $PageID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('PageID', $PageID, $tag_name, $_POST['tags'] ?? []);
 
         return $PageID;
     }
@@ -422,14 +422,14 @@ class tad_web_page
         }
         chk_edit_data('tad_web_page', 'PageID', $PageID, $this->WebID, 'page');
 
-        $PageTitle   = (string) $_POST['PageTitle'];
-        $PageContent = (string) $_POST['PageContent'];
+        $PageTitle   = (string) ($_POST['PageTitle'] ?? '');
+        $PageContent = (string) ($_POST['PageContent'] ?? '');
         $PageContent = AccessibilityFixer::of($PageContent);
-        $CateID      = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'page');
+        $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'page');
         $PageDate    = date('Y-m-d H:i:s');
-        $PageCSS     = (string) $_POST['PageCSS'];
-        $newCateName = (string) $_POST['newCateName'];
-        $tag_name    = (string) $_POST['tag_name'];
+        $PageCSS     = (string) ($_POST['PageCSS'] ?? '');
+        $newCateName = (string) ($_POST['newCateName'] ?? '');
+        $tag_name    = (string) ($_POST['tag_name'] ?? '');
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -447,7 +447,7 @@ class tad_web_page
         $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('PageID', $PageID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('PageID', $PageID, $tag_name, $_POST['tags'] ?? []);
 
         return $PageID;
     }

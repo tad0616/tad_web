@@ -458,13 +458,13 @@ class tad_web_discuss
 
         $this->chk_can_post();
 
-        $DiscussTitle   = (string) $_POST['DiscussTitle'];
-        $DiscussContent = (string) $_POST['DiscussContent'];
-        $newCateName    = (string) $_POST['newCateName'];
-        $tag_name       = (string) $_POST['tag_name'];
-        $CateID         = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'discuss');
+        $DiscussTitle   = (string) ($_POST['DiscussTitle'] ?? '');
+        $DiscussContent = (string) ($_POST['DiscussContent'] ?? '');
+        $newCateName    = (string) ($_POST['newCateName'] ?? '');
+        $tag_name       = (string) ($_POST['tag_name'] ?? '');
+        $CateID         = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'discuss');
         $WebID          = (int) $this->WebID;
-        $ReDiscussID    = (int) $_POST['ReDiscussID'];
+        $ReDiscussID    = (int) ($_POST['ReDiscussID'] ?? 0);
 
         $this->chk_re_discuss($ReDiscussID);
 
@@ -477,14 +477,14 @@ class tad_web_discuss
             $uid      = 0;
             $ParentID = 0;
             $MemID    = $_SESSION['LoginMemID'];
-            $MemName  = $_SESSION['LoginMemName'];
-            $WebID    = $_SESSION['LoginWebID'];
+            $MemName  = $_SESSION['LoginMemName'] ?? null;
+            $WebID    = $_SESSION['LoginWebID'] ?? null;
         } elseif (!empty($_SESSION['LoginParentID'])) {
             $uid      = 0;
             $MemID    = 0;
             $ParentID = $_SESSION['LoginParentID'];
-            $MemName  = $_SESSION['LoginParentName'];
-            $WebID    = $_SESSION['LoginWebID'];
+            $MemName  = $_SESSION['LoginParentName'] ?? null;
+            $WebID    = $_SESSION['LoginWebID'] ?? null;
         }
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -510,7 +510,7 @@ class tad_web_discuss
 
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('DiscussID', $DiscussID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('DiscussID', $DiscussID, $tag_name, $_POST['tags'] ?? []);
         return $DiscussID;
     }
 
@@ -522,12 +522,12 @@ class tad_web_discuss
         $this->chk_can_post();
         $this->chk_discuss_owner($DiscussID);
 
-        $DiscussTitle   = (string) $_POST['DiscussTitle'];
-        $DiscussContent = (string) $_POST['DiscussContent'];
-        $newCateName    = (string) $_POST['newCateName'];
-        $tag_name       = (string) $_POST['tag_name'];
-        $CateID         = $this->WebCate->valid_cate_id((int) $_POST['CateID'], 'discuss');
-        $ReDiscussID    = (int) $_POST['ReDiscussID'];
+        $DiscussTitle   = (string) ($_POST['DiscussTitle'] ?? '');
+        $DiscussContent = (string) ($_POST['DiscussContent'] ?? '');
+        $newCateName    = (string) ($_POST['newCateName'] ?? '');
+        $tag_name       = (string) ($_POST['tag_name'] ?? '');
+        $CateID         = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'discuss');
+        $ReDiscussID    = (int) ($_POST['ReDiscussID'] ?? 0);
         $this->chk_re_discuss($ReDiscussID);
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
@@ -541,7 +541,7 @@ class tad_web_discuss
 
         check_quota($this->WebID);
         //儲存標籤
-        $this->tags->save_tags('DiscussID', $DiscussID, $tag_name, $_POST['tags']);
+        $this->tags->save_tags('DiscussID', $DiscussID, $tag_name, $_POST['tags'] ?? []);
         return $DiscussID;
     }
 
@@ -563,7 +563,7 @@ class tad_web_discuss
                 $params[] = (int) $_SESSION['LoginMemID'];
             } else {
                 $and_uid  = 'AND `ParentID`=?';
-                $params[] = (int) $_SESSION['LoginParentID'];
+                $params[] = (int) ($_SESSION['LoginParentID'] ?? 0);
             }
             $types .= 'i';
         }

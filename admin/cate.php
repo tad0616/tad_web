@@ -125,13 +125,13 @@ function save_tad_web_cate()
 {
     global $xoopsDB;
 
-    $CateID     = (int) $_POST['CateID'];
-    $WebID      = (int) $_POST['WebID'];
-    $CateName   = (string) $_POST['CateName'];
-    $ColName    = (string) $_POST['ColName'];
-    $ColSN      = (int) $_POST['ColSN'];
-    $CateSort   = (int) $_POST['CateSort'];
-    $CateEnable = (int) $_POST['CateEnable'];
+    $CateID     = (int) ($_POST['CateID'] ?? 0);
+    $WebID      = (int) ($_POST['WebID'] ?? 0);
+    $CateName   = (string) ($_POST['CateName'] ?? '');
+    $ColName    = (string) ($_POST['ColName'] ?? '');
+    $ColSN      = (int) ($_POST['ColSN'] ?? 0);
+    $CateSort   = (int) ($_POST['CateSort'] ?? 0);
+    $CateEnable = (int) ($_POST['CateEnable'] ?? 0);
     $sql        = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_cate') . '` (`WebID`, `CateName`, `ColName`, `ColSN`, `CateSort`, `CateEnable`, `CateCounter`
     ) VALUES ( ?, ?, ?, ?, ?, ?, 0)';
     Utility::query($sql, 'issiis', [$WebID, $CateName, $ColName, $ColSN, $CateSort, $CateEnable]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -147,7 +147,7 @@ function update_tad_web_cate($CateID = '')
 {
     global $xoopsDB;
 
-    $CateName = (string) $_POST['CateName'];
+    $CateName = (string) ($_POST['CateName'] ?? '');
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_cate') . '` SET `CateName` = ? WHERE `CateID` = ?';
     Utility::query($sql, 'si', [$CateName, $CateID]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -160,8 +160,8 @@ function update_tad_web_cate_arr($CateID = '')
 {
     global $xoopsDB;
 
-    $web_cate_blank_arr = explode(',', (string) $_POST['web_cate_blank_arr']);
-    $web_cate_array     = explode(',', (string) $_POST['web_cate_arr']);
+    $web_cate_blank_arr = explode(',', (string) ($_POST['web_cate_blank_arr'] ?? ''));
+    $web_cate_array     = explode(',', (string) ($_POST['web_cate_arr'] ?? ''));
 
     if ($web_cate_array) {
         $i = 1;
@@ -281,7 +281,7 @@ function update_tad_web_cate_sort()
 {
     global $xoopsDB;
     $sort = 1;
-    foreach ($_POST['tr'] as $CateID) {
+    foreach ($_POST['tr'] ?? [] as $CateID) {
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_cate') . '` SET `CateSort`=? WHERE `CateID`=?';
         Utility::query($sql, 'ii', [$sort, $CateID]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
         $sort++;
