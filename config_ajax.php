@@ -88,7 +88,7 @@ switch ($op) {
 
 function keyman($WebID, $keyman)
 {
-    global $xoopsDB;
+    global $xoopsDB, $WebOwnerUid;
     $web_admin_arr = get_web_roles($WebID, 'admin');
     $web_admins    = !empty($web_admin_arr) ? implode(',', $web_admin_arr) : '';
     $where         = !empty($keyman) ? "WHERE `name` LIKE ? OR `uname` LIKE ?" : '';
