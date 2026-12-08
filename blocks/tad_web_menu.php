@@ -15,6 +15,9 @@ if (! class_exists('XoopsModules\Tad_web\Tools')) {
     require XOOPS_ROOT_PATH . '/modules/tad_web/preloads/autoloader.php';
 }
 
+// 區塊可能在本模組以外的頁面顯示，需自行載入 token 函式
+require_once XOOPS_ROOT_PATH . '/modules/tad_web/include/token.php';
+
 //區塊主函式 (班級選單(tad_web_menu))
 function tad_web_menu($options)
 {
@@ -118,7 +121,8 @@ function tad_web_menu($options)
                 $block['closed_webs'][$i]['title'] = $WebTitle;
                 $block['closed_webs'][$i]['WebID'] = $WebID;
                 $block['closed_webs'][$i]['name']  = $WebName;
-                $block['closed_webs'][$i]['url']   = XOOPS_URL . "/modules/tad_web/config.php?WebID={$WebID}&op=enable_my_web";
+                // config.php 的 enable_my_web 需驗證 token
+                $block['closed_webs'][$i]['url']   = XOOPS_URL . "/modules/tad_web/config.php?WebID={$WebID}&op=enable_my_web&" . tad_web_token_query();
 
                 $i++;
             }
