@@ -2,7 +2,7 @@
     <{include file="$xoops_rootpath/modules/tad_web/plugins/calendar/tpls/op_`$op`.tpl"}>
 <{elseif $op=="show_one"}>
     <{include file="$xoops_rootpath/modules/tad_web/plugins/calendar/tpls/op_`$op`.tpl"}>
-<{elseif $calendar_data}>
+<{elseif $calendar_data|default:''}>
     <{if $WebID|default:false}>
         <{$cate_menu|default:''}>
     <{/if}>

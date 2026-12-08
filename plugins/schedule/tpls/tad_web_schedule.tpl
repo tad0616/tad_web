@@ -4,7 +4,7 @@
     <{include file="$xoops_rootpath/modules/tad_web/plugins/schedule/tpls/op_`$op`.tpl"}>
 <{elseif $op=="setup_subject"}>
     <{include file="$xoops_rootpath/modules/tad_web/plugins/schedule/tpls/op_`$op`.tpl"}>
-<{elseif $schedule_data}>
+<{elseif $schedule_data|default:''}>
     <{if $WebID|default:false}>
         <{$cate_menu|default:''}>
     <{/if}>

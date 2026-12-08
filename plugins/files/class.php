@@ -48,7 +48,7 @@ class tad_web_files
             if (!empty($CateID) and is_numeric($CateID)) {
                 //取得單一分類資料
                 $cate = $this->WebCate->get_tad_web_cate($CateID);
-                if ($CateID and '1' != $cate['CateEnable']) {
+                if ($CateID and '1' != ($cate['CateEnable'] ?? '')) {
                     return;
                 }
                 $xoopsTpl->assign('cate', $cate);

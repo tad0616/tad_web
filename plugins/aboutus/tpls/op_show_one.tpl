@@ -127,7 +127,7 @@
                         <{/if}>
                         <div>
                         <{if $isMyWeb|default:false}>
-                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
+                            <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
                         <{else}>
                             <{$stud.MemName}>
                         <{/if}>
@@ -165,7 +165,7 @@
             <div class="my-border">
                 <div class="row">
                     <div class="col-md-2">
-                        <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu">
+                        <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu">
                         <img src="<{$stud.pic}>" alt="<{$stud.MemName}>" class="img-fluid rounded">
                         </a>
                     </div>
@@ -180,7 +180,7 @@
                         <div style="margin: 2px;">
                             <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_NAME}></span>
                             <{if $isMyWeb|default:false}>
-                                <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
+                                <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName}></a>
                                 <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&MemID=<{$stud.MemID}>&op=edit_stu" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a>
                             <{else}>
                                 <{$stud.MemName}>
@@ -265,7 +265,7 @@
 
 <{if $isMyWeb|default:false}>
     <div class="text-right text-end">
-        <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=new_class" class="btn btn-primary"><{$add_class|default:''}></a>
-        <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&op=edit_form" class="btn btn-warning"><{$class_setup|default:''}></a>
+        <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&op=new_class" class="btn btn-primary"><{$add_class|default:''}></a>
+        <a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID|default:''}>&op=edit_form" class="btn btn-warning"><{$class_setup|default:''}></a>
     </div>
 <{/if}>

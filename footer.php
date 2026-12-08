@@ -43,7 +43,7 @@ if (isset($LoginParentID)) {
 // 當前 當前
 if (!empty($plugin)) {
     $xoopsTpl->assign('plugin', $plugin);
-    $xoopsTpl->assign('now_plugin', $plugin_menu_var[$plugin]);
+    $xoopsTpl->assign('now_plugin', $plugin_menu_var[$plugin] ?? []);
 }
 
 // 從 menu_var.php 讀出來的檔，較原始

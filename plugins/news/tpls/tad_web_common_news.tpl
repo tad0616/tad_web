@@ -46,12 +46,12 @@
     <{else}>
         <{if $web_display_mode=='index' and $news_data|default:false}>
             <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-                <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$news.PluginTitle}>"></a>
+                <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$news.PluginTitle|default:''}>"></a>
             <{else}>
-                <h3><a href="<{$xoops_url}>/modules/tad_web/news.php"><{$news.PluginTitle}></a></h3>
+                <h3><a href="<{$xoops_url}>/modules/tad_web/news.php"><{$news.PluginTitle|default:''}></a></h3>
             <{/if}>
         <{elseif $web_display_mode=='index_plugin'}>
-            <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$news.PluginTitle}></h2>
+            <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$news.PluginTitle|default:''}></h2>
         <{/if}>
 
         <table class="footable table common_table">

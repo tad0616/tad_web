@@ -1839,7 +1839,7 @@ function redis_do($WebID, $act = 'set', $plugin = '', $key = '', $value = '')
  */
 function get_article_content($content, $page = 1)
 {
-    $page = $page ? (int) $page :
+    $page = $page ? (int) $page : 1;
 
     $article = ['info' => [], 'pages' => 1];
 
