@@ -64,24 +64,34 @@ header('Content-Type: application/json; charset=utf-8');
 echo json_encode(!empty($myEvents) ? $myEvents : [], JSON_UNESCAPED_UNICODE);
 exit;
 
+//檢查行事曆事件的閱讀權限：資料本身與所屬分類都要可讀
+function tad_web_event_can_read($power, $ColName, $ID, $CateID, $plugin, $EventWebID)
+{
+    $isOwner = is_my_web_id($EventWebID);
+    if (!$power->check_power('read', $ColName, $ID, $plugin, $isOwner)) {
+        return false;
+    }
+    return empty($CateID) || $power->check_power('read', 'CateID', $CateID, $plugin, $isOwner);
+}
+
 //抓取聯絡簿
 function get_homework_event($start, $end, $WebID)
 {
     global $xoopsDB;
 
-    $andWebID = empty($WebID) ? '' : "AND `WebID`='{$WebID}'";
+    $andWebID = empty($WebID) ? '' : 'AND a.`WebID`=' . (int) $WebID;
     $now = date('Y-m-d H:i:s');
-    $sql = 'SELECT `HomeworkID`, `HomeworkTitle`, `toCal`, `WebID` FROM `' . $xoopsDB->prefix('tad_web_homework') . '` WHERE `toCal` >= ? AND `toCal` <= ? AND `HomeworkPostDate` <= ? ' . $andWebID . ' ORDER BY `toCal`';
+    $sql = 'SELECT a.`HomeworkID`, a.`HomeworkTitle`, a.`toCal`, a.`WebID`, a.`CateID` FROM `' . $xoopsDB->prefix('tad_web_homework') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS c ON a.`CateID`=c.`CateID` WHERE b.`WebEnable`=\'1\' AND (c.`CateEnable`=\'1\' OR a.`CateID`=0) AND a.`toCal` >= ? AND a.`toCal` <= ? AND a.`HomeworkPostDate` <= ? ' . $andWebID . ' ORDER BY a.`toCal`';
     $result = Utility::query($sql, 'sss', [$start, $end, $now]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $myEvents = [];
     $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID, $CateID) = $xoopsDB->fetchRow($result)) {
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'HomeworkID', $ID, 'homework', is_my_web_id($EventWebID))) {
+        if (!tad_web_event_can_read($powerCache[$EventWebID], 'HomeworkID', $ID, $CateID, 'homework', $EventWebID)) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
@@ -104,18 +114,18 @@ function get_news_event($start, $end, $WebID)
 {
     global $xoopsDB;
 
-    $andWebID = empty($WebID) ? '' : "AND `WebID`='{$WebID}'";
+    $andWebID = empty($WebID) ? '' : 'AND a.`WebID`=' . (int) $WebID;
 
-    $sql = 'SELECT `NewsID`, `NewsTitle`, `toCal`, `WebID` FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `NewsEnable`=? AND `toCal` >= ? AND `toCal` <= ? ' . $andWebID . ' ORDER BY `toCal`';
+    $sql = 'SELECT a.`NewsID`, a.`NewsTitle`, a.`toCal`, a.`WebID`, a.`CateID` FROM `' . $xoopsDB->prefix('tad_web_news') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS c ON a.`CateID`=c.`CateID` WHERE b.`WebEnable`=\'1\' AND (c.`CateEnable`=\'1\' OR a.`CateID`=0) AND a.`NewsEnable`=? AND a.`toCal` >= ? AND a.`toCal` <= ? ' . $andWebID . ' ORDER BY a.`toCal`';
     $result = Utility::query($sql, 'sss', ['1', $start, $end]) or Utility::web_error($sql, __FILE__, __LINE__);
     $myEvents = [];
     $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID, $CateID) = $xoopsDB->fetchRow($result)) {
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'NewsID', $ID, 'news', is_my_web_id($EventWebID))) {
+        if (!tad_web_event_can_read($powerCache[$EventWebID], 'NewsID', $ID, $CateID, 'news', $EventWebID)) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
@@ -140,24 +150,24 @@ function get_all_event($start, $end, $WebID)
 
     $andWebID = '';
     if (_IS_EZCLASS) {
-        $andWebID = "AND `WebID`='$WebID'";
+        $andWebID = 'AND a.`WebID`=' . (int) $WebID;
     } elseif ($WebID) {
         $calendar_setup = get_plugin_setup_values($WebID, 'calendar');
         if ('1' != $calendar_setup['show_global_event']) {
-            $andWebID = "AND `WebID`='$WebID'";
+            $andWebID = 'AND a.`WebID`=' . (int) $WebID;
         }
     }
 
-    $sql = 'SELECT `CalendarID`,`CalendarName`,`CalendarDate`,`WebID` FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarDate` >= ? AND `CalendarDate` <= ? AND `CalendarType`=? ' . $andWebID . ' ORDER BY `CalendarDate`';
+    $sql = 'SELECT a.`CalendarID`, a.`CalendarName`, a.`CalendarDate`, a.`WebID`, a.`CateID` FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS c ON a.`CateID`=c.`CateID` WHERE b.`WebEnable`=\'1\' AND (c.`CateEnable`=\'1\' OR a.`CateID`=0) AND a.`CalendarDate` >= ? AND a.`CalendarDate` <= ? AND a.`CalendarType`=? ' . $andWebID . ' ORDER BY a.`CalendarDate`';
     $result = Utility::query($sql, 'sss', [$start, $end, 'all']) or Utility::web_error($sql, __FILE__, __LINE__);
     $myEvents = [];
     $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID, $CateID) = $xoopsDB->fetchRow($result)) {
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar', is_my_web_id($EventWebID))) {
+        if (!tad_web_event_can_read($powerCache[$EventWebID], 'CalendarID', $ID, $CateID, 'calendar', $EventWebID)) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
@@ -180,19 +190,19 @@ function get_web_event($start, $end, $WebID)
 {
     global $xoopsDB;
 
-    $andWebID = empty($WebID) ? '' : "AND `WebID`='{$WebID}'";
+    $andWebID = empty($WebID) ? '' : 'AND a.`WebID`=' . (int) $WebID;
 
-    $sql = 'SELECT `CalendarID`,`CalendarName`,`CalendarDate`,`WebID` FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarDate` >= ? AND `CalendarDate` <= ? ' . $andWebID . ' AND `CalendarType`!=? ORDER BY `CalendarDate`';
+    $sql = 'SELECT a.`CalendarID`, a.`CalendarName`, a.`CalendarDate`, a.`WebID`, a.`CateID` FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web') . '` AS b ON a.`WebID`=b.`WebID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_cate') . '` AS c ON a.`CateID`=c.`CateID` WHERE b.`WebEnable`=\'1\' AND (c.`CateEnable`=\'1\' OR a.`CateID`=0) AND a.`CalendarDate` >= ? AND a.`CalendarDate` <= ? ' . $andWebID . ' AND a.`CalendarType`!=? ORDER BY a.`CalendarDate`';
     $result = Utility::query($sql, 'sss', [$start, $end, 'all']) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $myEvents = [];
     $powerCache = [];
     $i = 0;
-    while (list($ID, $Title, $toCal, $EventWebID) = $xoopsDB->fetchRow($result)) {
+    while (list($ID, $Title, $toCal, $EventWebID, $CateID) = $xoopsDB->fetchRow($result)) {
         if (!isset($powerCache[$EventWebID])) {
             $powerCache[$EventWebID] = new \XoopsModules\Tad_web\Power($EventWebID);
         }
-        if (!$powerCache[$EventWebID]->check_power('read', 'CalendarID', $ID, 'calendar', is_my_web_id($EventWebID))) {
+        if (!tad_web_event_can_read($powerCache[$EventWebID], 'CalendarID', $ID, $CateID, 'calendar', $EventWebID)) {
             continue;
         }
         $toCal = userTimeToServerTime(strtotime($toCal));
