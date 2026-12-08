@@ -65,7 +65,12 @@ function action_slide($WebID, $config = [])
         list($url, $key) = explode('?key=', $gphoto_link);
         $photos          = $tad_web_action->tad_gphotos_list($ActionID, $url, $key);
         foreach ($photos as $pic) {
-            $ResponsiveSlides->add_content($i, '', '', $pic['image_url'], '', XOOPS_URL . "/modules/tad_web/action.php?WebID=$WebID&ActionID={$ActionID}");
+            // ResponsiveSlides 不跳脫輸出，網址先過濾並跳脫
+            $image_url = htmlspecialchars(tad_web_safe_url($pic['image_url']), ENT_QUOTES, 'UTF-8');
+            if ('' === $image_url) {
+                continue;
+            }
+            $ResponsiveSlides->add_content($i, '', '', $image_url, '', XOOPS_URL . "/modules/tad_web/action.php?WebID={$WebID}&amp;ActionID={$ActionID}");
             $i++;
         }
     } else {
@@ -77,7 +82,8 @@ function action_slide($WebID, $config = [])
             if ($pic['description'] == $pic['original_filename']) {
                 $pic['description'] = '';
             }
-            $ResponsiveSlides->add_content($i, $pic['description'], '', $pic['path'], '', XOOPS_URL . "/modules/tad_web/action.php?WebID=$WebID&ActionID={$ActionID}");
+            // ResponsiveSlides 不跳脫輸出，說明與網址先跳脫
+            $ResponsiveSlides->add_content($i, htmlspecialchars((string) $pic['description'], ENT_QUOTES, 'UTF-8'), '', htmlspecialchars((string) $pic['path'], ENT_QUOTES, 'UTF-8'), '', XOOPS_URL . "/modules/tad_web/action.php?WebID={$WebID}&amp;ActionID={$ActionID}");
             $i++;
         }
 
@@ -149,15 +155,19 @@ function action_photos($WebID, $config = [])
     $action_photos = '<ul>';
     foreach ($photos as $pic) {
         if ($gphoto_link != '') {
-            $image_url  = $pic['image_url'];
-            $image_link = '<a href="' . $pic['image_link'] . '" target="_blank">' . _MD_TCW_ACTION_VIEW_ORIGINAL_IMAGE . '</a>';
+            $image_url  = tad_web_safe_url($pic['image_url']);
+            if ('' === $image_url) {
+                continue;
+            }
+            $image_link = '<a href="' . htmlspecialchars((string) $pic['image_link'], ENT_QUOTES, 'UTF-8') . '" target="_blank">' . _MD_TCW_ACTION_VIEW_ORIGINAL_IMAGE . '</a>';
         } else {
             $image_url  = $pic['path'];
             $image_link = '';
         }
+        $image_url = htmlspecialchars((string) $image_url, ENT_QUOTES, 'UTF-8');
         $action_photos .= '
         <li style="width:120px;height:180px;float:left;list-style:none;margin-right:6px;">
-        <a href="' . $image_url . '?type=.jpg" class="thumbnail fancybox_ActionID" rel="ActionID_' . $ActionID . '" style="display:inline-block; width: 120px; height: 120px; overflow: hidden; background-color: #cfcfcf; background-size: cover;border-radius: 5px; background-image: url(' . $image_url . '); background-repeat: no-repeat; background-position: center center; margin-bottom: 4px;">&nbsp;</a>
+        <a href="' . $image_url . '?type=.jpg" class="thumbnail fancybox_ActionID" rel="ActionID_' . $ActionID . '" style="display:inline-block; width: 120px; height: 120px; overflow: hidden; background-color: #cfcfcf; background-size: cover;border-radius: 5px; background-image: url(&quot;' . $image_url . '&quot;); background-repeat: no-repeat; background-position: center center; margin-bottom: 4px;">&nbsp;</a>
         ' . $image_link . '
         </li>';
         $i++;

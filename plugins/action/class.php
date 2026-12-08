@@ -164,7 +164,7 @@ class tad_web_action
             $main_data[$i]['isMyWeb'] = $isMyWeb;
 
             if ($gphoto_link != '') {
-                $main_data[$i]['ActionPic'] = $rand_gphotos[$ActionID] ?? null;
+                $main_data[$i]['ActionPic'] = tad_web_safe_url($rand_gphotos[$ActionID] ?? '');
             } else {
                 $subdir = isset($WebID) ? "/{$WebID}" : '';
                 $TadUpFiles->set_dir('subdir', $subdir);
@@ -519,7 +519,11 @@ class tad_web_action
         $image_id = $photo['id'];
         $image_width = (int) $photo['width'];
         $image_height = (int) $photo['height'];
-        $image_url = $photo['url'];
+        // 只存 http／https 且不含引號、角括號的網址
+        $image_url = tad_web_safe_url($photo['url'] ?? '');
+        if ('' === $image_url) {
+            return;
+        }
 
         $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_action_gphotos') . '` ( `ActionID`, `image_id`, `image_width`, `image_height`, `image_url` ) VALUES (?, ?, ?, ?, ?)';
         Utility::query($sql, 'isiis', [$ActionID, $image_id, $image_width, $image_height, $image_url]) or Utility::web_error($sql, __FILE__, __LINE__, true);

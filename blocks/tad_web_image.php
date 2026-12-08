@@ -55,7 +55,8 @@ function tad_web_image()
         if ($pic['description'] == $pic['original_filename']) {
             $pic['description'] = '';
         }
-        $ResponsiveSlides->add_content($i, $pic['description'], '', $pic['path'], '', XOOPS_URL . "/modules/tad_web/action.php?WebID=$WebID&ActionID={$ActionID}");
+        // ResponsiveSlides 不跳脫輸出，說明與網址先跳脫
+        $ResponsiveSlides->add_content($i, htmlspecialchars((string) $pic['description'], ENT_QUOTES, 'UTF-8'), '', htmlspecialchars((string) $pic['path'], ENT_QUOTES, 'UTF-8'), '', XOOPS_URL . "/modules/tad_web/action.php?WebID={$WebID}&amp;ActionID={$ActionID}");
         $i++;
     }
 
