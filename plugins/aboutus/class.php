@@ -1253,12 +1253,15 @@ class tad_web_aboutus
     public function export_config()
     {
         global $xoopsTpl, $xoopsDB;
-        $file = XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/menu_var.php";
+        chk_self_web($this->WebID);
+        $menu_var = [];
+        $file     = XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/menu_var.php";
         if (file_exists($file)) {
             include $file;
         }
 
         //取得所有分類
+        $cates  = [];
         $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE `WebID` =? AND `CateEnable`=? ORDER BY `CateSort`';
         $result = Utility::query($sql, 'is', [$this->WebID, '1']) or Utility::web_error($sql, __FILE__, __LINE__);
         while (false !== ($data = $xoopsDB->fetchArray($result))) {
@@ -1267,35 +1270,28 @@ class tad_web_aboutus
             $cates[$plugin_name][$CateID] = $data;
         }
 
-        $i                 = 0;
+        $aboutus           = ['cates' => $cates['aboutus'] ?? []];
         $config_plugin_arr = [];
-        foreach ($menu_var as $k => $plugin) {
-            // die(var_export($plugin));
-            $dirname = $plugin['dirname'];
-            if ('aboutus' === $dirname) {
-                $aboutus['cates'] = $cates['aboutus'];
-            }
-            if ('1' != $plugin['export']) {
+        foreach ($menu_var as $plugin) {
+            $dirname = $plugin['dirname'] ?? '';
+            if ('' === $dirname || '1' != ($plugin['export'] ?? '')) {
                 continue;
             }
-            $plugin['cates'] = $cates[$dirname];
 
             $plugin_name = "tad_web_{$dirname}";
-            if (!class_exists($$plugin_name)) {
+            if (!class_exists($plugin_name)) {
                 require_once XOOPS_ROOT_PATH . "/modules/tad_web/plugins/{$dirname}/class.php";
-                $$plugin_name = new $plugin_name($this->WebID);
             }
-            $content[$dirname][0] = $$plugin_name->export_data($start_date, $end_date, 0);
-            foreach ($cates[$dirname] as $CateID => $Cate) {
-                $content[$dirname][$CateID] = $$plugin_name->export_data($start_date, $end_date, $CateID);
+            $plugin_obj = new $plugin_name($this->WebID);
+
+            // 各分類底下的內容直接放進分類陣列,供樣板逐分類列出
+            $plugin['cates'] = $cates[$dirname] ?? [];
+            foreach ($plugin['cates'] as $CateID => $Cate) {
+                $plugin['cates'][$CateID]['content'] = $plugin_obj->export_data('', '', $CateID);
             }
 
-            $plugin['content'] = $content[$dirname];
-
-            $config_plugin_arr[$i] = $plugin;
-            $i++;
+            $config_plugin_arr[] = $plugin;
         }
-        // die(var_export($config_plugin_arr));
         $xoopsTpl->assign('config_plugin_arr', $config_plugin_arr);
         $xoopsTpl->assign('aboutus', $aboutus);
     }
