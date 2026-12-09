@@ -500,7 +500,6 @@ class tad_web_action
     //擷取 Google 相簿相片並寫入資料庫
     private function fetch_gphotos($ActionID, $gphoto_link = '')
     {
-        require_once XOOPS_ROOT_PATH . '/modules/tad_web/vendor/autoload.php';
         $crawler = new Crawler();
         $album = $crawler->getAlbum($gphoto_link);
         if (!is_array($album) || empty($album['images'])) {

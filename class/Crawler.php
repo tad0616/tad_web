@@ -2,30 +2,17 @@
 
 namespace XoopsModules\Tad_web;
 
-use GuzzleHttp\Client;
-
 class Crawler
 {
-
-    /**
-     * @var Client
-     */
-    private Client $client;
 
     /**
      * @var array
      */
     private $data;
 
-    /**
-     * Crawler constructor.
-     * @param Client $client
-     */
-
-    public function __construct(?Client $client = null)
-    {
-        $this->client = $client ?? new Client();
-    }
+    // 單次請求逾時秒數與最多跟隨的重導次數
+    private const TIMEOUT = 10;
+    private const MAX_REDIRECTS = 5;
 
     /**
      * Fetch a google photo album using the public url
@@ -64,50 +51,87 @@ class Crawler
         return in_array($host, ['photos.app.goo.gl', 'photos.google.com'], true);
     }
 
-    private function isAllowedGooglePhotosUrl($url): bool
+    // 網址須為 Google 相簿且解析出的 IP 全為公開位址，回傳第一個 IP 供連線時鎖定，不合格回傳空字串
+    private function resolveAllowedIp($url): string
     {
         if (!self::isGooglePhotosUrl($url)) {
-            return false;
+            return '';
         }
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
         $ips = @gethostbynamel($host);
         if (!is_array($ips) || empty($ips)) {
-            return false;
+            return '';
         }
         foreach ($ips as $ip) {
             if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return false;
+                return '';
             }
         }
-        return true;
+        return $ips[0];
+    }
+
+    // 以 cURL 取得網頁內容：只走 https、自行跟隨重導並逐次驗證目標，連線鎖定已驗證的 IP（避免 DNS rebinding）
+    private function httpGet(string $url): string
+    {
+        if (!function_exists('curl_init')) {
+            return '';
+        }
+        for ($i = 0; $i <= self::MAX_REDIRECTS; $i++) {
+            $ip = $this->resolveAllowedIp($url);
+            if ('' === $ip) {
+                return '';
+            }
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+            $location = '';
+            $ch       = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
+                CURLOPT_RESOLVE        => ["{$host}:443:{$ip}"],
+                CURLOPT_CONNECTTIMEOUT => self::TIMEOUT,
+                CURLOPT_TIMEOUT        => self::TIMEOUT,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_ENCODING       => '',
+                CURLOPT_HEADERFUNCTION => static function ($ch, $header) use (&$location) {
+                    if (0 === stripos($header, 'Location:')) {
+                        $location = trim(substr($header, 9));
+                    }
+                    return strlen($header);
+                },
+            ]);
+            $body   = curl_exec($ch);
+            $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            // PHP 8.0 起 CurlHandle 會自動釋放，不呼叫 curl_close()（PHP 8.5 棄用）
+            unset($ch);
+
+            if (false === $body) {
+                return '';
+            }
+            if (200 === $status) {
+                return (string) $body;
+            }
+            if ($status < 300 || $status >= 400 || '' === $location) {
+                return '';
+            }
+            // 相對路徑的重導補成完整網址，再交由下一輪驗證
+            if (0 === strpos($location, '//')) {
+                $location = 'https:' . $location;
+            } elseif (0 === strpos($location, '/')) {
+                $location = "https://{$host}{$location}";
+            }
+            $url = $location;
+        }
+        return '';
     }
 
     public function getAlbum($url)
     {
-        if (!$this->isAllowedGooglePhotosUrl($url)) {
-            return false;
-        }
-        // 連線失敗、重導到不允許的網址等例外一律視為擷取失敗
-        try {
-            $response = $this->client->get($url, [
-                'http_errors'     => false,
-                'timeout'         => 10,
-                'allow_redirects' => [
-                    'max'         => 5,
-                    'strict'      => true,
-                    'protocols'   => ['https'],
-                    'on_redirect' => function ($request, $resp, $uri) {
-                        if (!$this->isAllowedGooglePhotosUrl((string) $uri)) {
-                            throw new \RuntimeException('Disallowed redirect target.');
-                        }
-                    },
-                ],
-            ]);
-            if ($response->getStatusCode() !== 200) {
-                return false;
-            }
-            $html = (string) $response->getBody()->getContents();
-        } catch (\Throwable $e) {
+        // 連線失敗、非 200、重導到不允許的網址一律視為擷取失敗
+        $html = $this->httpGet((string) $url);
+        if ('' === $html) {
             return false;
         }
 
