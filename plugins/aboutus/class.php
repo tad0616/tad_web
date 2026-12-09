@@ -133,7 +133,7 @@ class tad_web_aboutus
             $xoopsTpl->assign('MyWebs', $MyWebs);
             $xoopsTpl->assign('total_web', $total_web);
         } else {
-            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebEnable`=1 ORDER BY ' . $list_web_order;
+            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebEnable`=\'1\' ORDER BY ' . $list_web_order;
             $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
             $data = [];
@@ -264,7 +264,7 @@ class tad_web_aboutus
         $xoopsTpl->assign('students1', $students1);
         $xoopsTpl->assign('students2', $students2);
 
-        $sql             = 'SELECT MIN(`MemNum`) AS min, MAX(`MemNum`) AS max FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `CateID` = ? AND `MemEnable` = 1 AND `MemNum` > 0 ORDER BY `MemNum`';
+        $sql             = 'SELECT MIN(`MemNum`) AS min, MAX(`MemNum`) AS max FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `CateID` = ? AND `MemEnable` = \'1\' AND `MemNum` > 0 ORDER BY `MemNum`';
         $result          = Utility::query($sql, 'i', [$DefCateID]) or Utility::web_error($sql, __FILE__, __LINE__);
         list($min, $max) = $xoopsDB->fetchRow($result);
 
@@ -447,7 +447,7 @@ class tad_web_aboutus
         $xoopsTpl->assign('CateID', $DefCateID);
         $xoopsTpl->assign('setup_stud', sprintf(_MD_TCW_STUDENT_SETUP, $this->setup['student_title']));
 
-        $sql    = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`WebID`=? AND a.`MemEnable`=1 AND a.`CateID`=? ORDER BY a.`MemNum`';
+        $sql    = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`WebID`=? AND a.`MemEnable`=\'1\' AND a.`CateID`=? ORDER BY a.`MemNum`';
         $result = Utility::query($sql, 'ii', [$this->WebID, $DefCateID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $i      = 0;
 
@@ -530,7 +530,7 @@ class tad_web_aboutus
         $xoopsTpl->assign('CateID', $DefCateID);
         $xoopsTpl->assign('setup_stud', sprintf(_MD_TCW_STUDENT_SETUP, $this->setup['student_title']));
 
-        $sql    = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID` = b.`MemID` WHERE a.`WebID` = ? AND a.`MemEnable` = 1 AND a.`CateID` = ? ORDER BY a.`MemNum`';
+        $sql    = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.`MemID` = b.`MemID` WHERE a.`WebID` = ? AND a.`MemEnable` = \'1\' AND a.`CateID` = ? ORDER BY a.`MemNum`';
         $result = Utility::query($sql, 'ii', [$this->WebID, $DefCateID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $i      = 0;
 

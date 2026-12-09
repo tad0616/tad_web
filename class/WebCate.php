@@ -152,7 +152,7 @@ class WebCate
 
         // 避免「關於我們」的下拉選單重複
         if ($this->ColName != 'aboutus') {
-            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE `WebID` =? AND `ColName`=? AND `CateEnable`=1 ORDER BY `CateSort`';
+            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_cate') . '` WHERE `WebID` =? AND `ColName`=? AND `CateEnable`=\'1\' ORDER BY `CateSort`';
             $result = Utility::query($sql, 'is', [$this->WebID, $this->ColName]) or Utility::web_error($sql, __FILE__, __LINE__);
 
             while (false !== ($data = $xoopsDB->fetchArray($result))) {

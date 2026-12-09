@@ -924,6 +924,16 @@ function get_web_uid($WebID)
 function getAllWebInfo($get_col = 'WebTitle')
 {
     global $xoopsDB;
+    // 同一次請求內重複呼叫時直接用快取，避免每個列表都重撈整張網站表
+    static $cache = [];
+
+    // 欄位名稱會直接組進 SQL，只允許 tad_web 的文字欄位
+    if (!in_array($get_col, ['WebTitle', 'WebName', 'WebOwner'], true)) {
+        $get_col = 'WebTitle';
+    }
+    if (isset($cache[$get_col])) {
+        return $cache[$get_col];
+    }
 
     $sql    = 'SELECT `WebID`, `' . $get_col . '` FROM `' . $xoopsDB->prefix('tad_web') . '` ORDER BY `WebSort`';
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -932,6 +942,7 @@ function getAllWebInfo($get_col = 'WebTitle')
     while (list($WebID, $data) = $xoopsDB->fetchRow($result)) {
         $Webs[$WebID] = $data;
     }
+    $cache[$get_col] = $Webs;
 
     return $Webs;
 }

@@ -574,7 +574,7 @@ class tad_web_news
             }
             return redis_do($this->WebID, 'incr', 'news', "NewsCounter:$NewsID");
         } else {
-            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_news') . '` SET `NewsCounter`=`NewsCounter`+1 WHERE `NewsID`=? AND `NewsEnable`=1';
+            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_news') . '` SET `NewsCounter`=`NewsCounter`+1 WHERE `NewsID`=? AND `NewsEnable`=\'1\'';
             Utility::query($sql, 'i', [$NewsID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
     }
