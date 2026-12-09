@@ -154,10 +154,13 @@ define('_MD_TCW_ABOUTUS_PARENT_MODIFY_PASSWD', '修改密碼');
 define('_MD_TCW_ABOUTUS_PARENT_MODIFY_PASSWD_DESC', '有需要修改密碼才需要填寫');
 define('_MD_TCW_ABOUTUS_PARENT_LOGIN_FAILED', '登入失敗！請重新登入！');
 define('_MD_TCW_ABOUTUS_NO_PARENT_ACCOUNT', '該生並沒有家長帳號，請直接註冊新帳號。');
-define('_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD', '已產生新密碼並寄至 %s，請收信後以新密碼登入');
-define('_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD_FAILED', '查無已啟用的家長帳號或寄信失敗，密碼未變更');
+define('_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD', '若資料正確，系統已將新密碼與確認連結寄至家長的 Email，請於 1 小時內點選信中連結後再以新密碼登入（同一帳號 10 分鐘內只會寄一次）');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD', '新密碼已啟用，請以信中的新密碼登入');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_FAILED', '確認連結無效、已使用過或已逾時，密碼未變更，請重新申請');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_DESC', '請按下方按鈕確認啟用信中的新密碼，確認後原密碼將無法再使用');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_BTN', '確認啟用新密碼');
 define('_MD_TCW_ABOUTUS_YOUR_PASSWD', '密碼通知');
-define('_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL', '「%s」的「%s」您好：<p>您於 %s 申請了忘記密碼，系統已為您的家長帳號產生新密碼如下：</p><p style="font-size: 150%%; color:red;">%s</p><p>登入後可於家長資料頁自行修改密碼。若非您本人申請，請使用此新密碼登入並修改密碼。</p><p align="right"><a href="%s">%s</a> 敬上</p>');
+define('_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL', '「%1$s」的「%2$s」您好：<p>您於 %3$s 申請了忘記密碼，系統已為您的家長帳號產生新密碼如下：</p><p style="font-size: 150%%; color:red;">%4$s</p><p>新密碼必須先點選以下連結確認後才會生效（%6$s 小時內有效，只能使用一次）：<br><a href="%5$s">%5$s</a></p><p>確認後即可用新密碼登入，並可於家長資料頁自行修改密碼。若非您本人申請，請忽略此信，原密碼仍可繼續使用。</p><p align="right"><a href="%7$s">%8$s</a> 敬上</p>');
 
 define('_MD_TCW_ABOUTUS_PARENT_ENABLE', '家長啟動成功通知信');
 define('_MD_TCW_ABOUTUS_PARENT_ENABLE_CONTENT', '%s老師您好：<p>%s的%s已於 %s 成功註冊家長帳號，在此通知您一聲。</p>');

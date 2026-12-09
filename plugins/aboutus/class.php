@@ -8,6 +8,10 @@ use XoopsModules\Tad_web\WebCate;
 
 class tad_web_aboutus
 {
+    // 家長忘記密碼：同一帳號再次申請的間隔、確認連結有效時間（秒）
+    const PARENT_RESET_COOLDOWN = 600;
+    const PARENT_RESET_EXPIRE   = 3600;
+
     public $WebID = 0;
     public $WebCate;
     public $setup;
@@ -1518,17 +1522,6 @@ class tad_web_aboutus
         return true;
     }
 
-    //遮蔽 Email 帳號部分，避免把家長完整信箱顯示給送出忘記密碼的人
-    private function mask_email(string $email)
-    {
-        $at = strpos($email, '@');
-        if (false === $at || $at < 1) {
-            return '***';
-        }
-
-        return mb_substr($email, 0, 1) . '***' . substr($email, $at);
-    }
-
     //顯示某個學生家長
     public function show_parent($ParentID = '0', $DefCateID = '')
     {
@@ -1672,7 +1665,8 @@ class tad_web_aboutus
         $FormValidator->render();
     }
 
-    //寄出密碼
+    //寄出密碼重設確認信：新密碼先存為待確認，家長點信中連結後才生效，舊密碼在此之前仍可使用
+    //同一帳號 10 分鐘內只寄一次；不論帳號是否存在都回傳相同結果，避免被用來查詢帳號或騷擾家長
     public function send_parents_passwd($MemID = '', $Reationship = '')
     {
         global $xoopsDB, $WebName;
@@ -1680,31 +1674,93 @@ class tad_web_aboutus
             return false;
         }
 
-        $sql    = 'SELECT a.`ParentID`, a.`MemID`, a.`Reationship`, a.`ParentEmail`, b.`WebID`, b.`CateID`, c.`MemName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE a.`MemID`=? AND a.`Reationship`=? AND a.`ParentEnable`=? AND b.`WebID`=? ORDER BY b.`MemNum`';
+        $sql    = 'SELECT a.`ParentID`, a.`MemID`, a.`Reationship`, a.`ParentEmail`, a.`ResetTime`, b.`WebID`, b.`CateID`, c.`MemName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE a.`MemID`=? AND a.`Reationship`=? AND a.`ParentEnable`=? AND b.`WebID`=? ORDER BY b.`MemNum`';
         $result = Utility::query($sql, 'issi', [$MemID, $Reationship, '1', $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $row = $xoopsDB->fetchRow($result);
-        // 查無啟用中的家長帳號時不重設、不寄信
+        // 查無啟用中的家長帳號時不寄信
         if (empty($row) || empty($row[0])) {
-            return false;
+            return true;
         }
-        list($ParentID, $MemID, $Reationship, $ParentEmail, $WebID, $CateID, $MemName) = $row;
+        list($ParentID, $MemID, $Reationship, $ParentEmail, $ResetTime, $WebID, $CateID, $MemName) = $row;
 
-        // 密碼以雜湊儲存無法還原，改為產生新的隨機密碼寄給家長
+        // 10 分鐘內已申請過就不再寄信
+        if (!empty($ResetTime) && time() - (int) strtotime((string) $ResetTime) < self::PARENT_RESET_COOLDOWN) {
+            return true;
+        }
+
+        // 密碼以雜湊儲存無法還原，產生新的隨機密碼與確認碼；資料庫只存兩者的雜湊
         $NewPasswd = Utility::randStr(8);
+        $ResetCode = bin2hex(random_bytes(16));
+        $confirm   = XOOPS_URL . "/modules/tad_web/aboutus.php?WebID={$this->WebID}&op=confirm_parent_passwd&ParentID={$ParentID}&chk_code={$ResetCode}";
 
-        $today   = date('Y-m-d H:i:s');
+        $now     = date('Y-m-d H:i:s');
         $title   = $WebName . _MD_TCW_ABOUTUS_YOUR_PASSWD;
-        $content = sprintf(_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL, htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8'), htmlspecialchars((string) $Reationship, ENT_QUOTES, 'UTF-8'), $today, $NewPasswd, XOOPS_URL . "/modules/tad_web/index.php?WebID={$this->WebID}", htmlspecialchars((string) $WebName, ENT_QUOTES, 'UTF-8'));
+        $content = sprintf(_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL, htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8'), htmlspecialchars((string) $Reationship, ENT_QUOTES, 'UTF-8'), $now, $NewPasswd, htmlspecialchars($confirm, ENT_QUOTES, 'UTF-8'), self::PARENT_RESET_EXPIRE / 3600, XOOPS_URL . "/modules/tad_web/index.php?WebID={$this->WebID}", htmlspecialchars((string) $WebName, ENT_QUOTES, 'UTF-8'));
 
-        // 信寄出成功才換掉舊密碼，避免寄信失敗時家長的舊密碼已失效又收不到新密碼
         if (!send_now($ParentEmail, $title, $content)) {
+            return true;
+        }
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `ResetCode`=?, `ResetPasswd`=?, `ResetTime`=? WHERE `ParentID`=?';
+        Utility::query($sql, 'sssi', [hash('sha256', $ResetCode), password_hash($NewPasswd, PASSWORD_DEFAULT), $now, (int) $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        return true;
+    }
+
+    //家長點選確認信連結：只顯示確認按鈕，不變更密碼（避免信箱安全掃描自動開啟連結就啟用新密碼）
+    public function show_confirm_parent_passwd($ParentID = 0, $code = '')
+    {
+        global $xoopsTpl;
+
+        $valid = false !== $this->get_parent_reset_code($ParentID, $code);
+        $xoopsTpl->assign('reset_valid', $valid);
+        $xoopsTpl->assign('reset_ParentID', (int) $ParentID);
+        $xoopsTpl->assign('reset_code', $valid ? (string) $code : '');
+    }
+
+    //家長按下確認按鈕（POST）：確認碼正確且未逾時才啟用新密碼，確認碼只能使用一次
+    public function confirm_parent_passwd($ParentID = 0, $code = '')
+    {
+        global $xoopsDB;
+
+        $ResetCode = $this->get_parent_reset_code($ParentID, $code);
+        if (false === $ResetCode) {
             return false;
         }
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `ParentPasswd`=? WHERE `ParentID`=?';
-        Utility::query($sql, 'si', [password_hash($NewPasswd, PASSWORD_DEFAULT), (int) $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        return $this->mask_email((string) $ParentEmail);
+        // 以確認碼為條件更新，確保同一確認碼只會成功一次
+        $sql      = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `ParentPasswd`=`ResetPasswd`, `ResetCode`=\'\', `ResetPasswd`=\'\' WHERE `ParentID`=? AND `ResetCode`=?';
+        $affected = Utility::query($sql, 'is', [(int) $ParentID, $ResetCode], true, false, null, true);
+
+        return $affected > 0;
+    }
+
+    //檢查忘記密碼確認碼：屬於本網站、已啟用、未逾時且相符時回傳資料庫中的確認碼雜湊，否則回傳 false
+    private function get_parent_reset_code($ParentID = 0, $code = '')
+    {
+        global $xoopsDB;
+
+        $ParentID = (int) $ParentID;
+        $code     = (string) $code;
+        if (empty($ParentID) || !preg_match('/^[0-9a-f]{32}$/', $code) || '1' != $this->setup['mem_parents']) {
+            return false;
+        }
+
+        $sql    = 'SELECT a.`ResetCode`, a.`ResetPasswd`, a.`ResetTime` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` WHERE a.`ParentID`=? AND a.`ParentEnable`=? AND b.`WebID`=?';
+        $result = Utility::query($sql, 'isi', [$ParentID, '1', $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $row    = $xoopsDB->fetchRow($result);
+        if (empty($row)) {
+            return false;
+        }
+        list($ResetCode, $ResetPasswd, $ResetTime) = $row;
+
+        if ('' === (string) $ResetCode || '' === (string) $ResetPasswd || empty($ResetTime)
+            || time() - (int) strtotime((string) $ResetTime) > self::PARENT_RESET_EXPIRE
+            || !hash_equals((string) $ResetCode, hash('sha256', $code))) {
+            return false;
+        }
+
+        return (string) $ResetCode;
     }
 
     //小瑪莉

@@ -38,6 +38,9 @@ CREATE TABLE `tad_web_mem_parents` (
   `ParentPasswd` varchar(255) NOT NULL DEFAULT '' COMMENT '密碼',
   `ParentEnable` enum('1','0') NOT NULL DEFAULT '1' COMMENT '啟用狀態',
   `code` varchar(255) NOT NULL DEFAULT '' COMMENT '啟用碼',
+  `ResetCode` varchar(64) NOT NULL DEFAULT '' COMMENT '忘記密碼確認碼雜湊',
+  `ResetPasswd` varchar(255) NOT NULL DEFAULT '' COMMENT '待確認的新密碼雜湊',
+  `ResetTime` datetime NULL DEFAULT NULL COMMENT '忘記密碼申請時間',
   PRIMARY KEY (`ParentID`),
   UNIQUE KEY `MemID_ParentEmail` (`MemID`,`ParentEmail`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -270,6 +270,22 @@ class Update
         return $remain;
     }
 
+    // 家長忘記密碼改為寄確認連結，補上確認碼、待確認新密碼與申請時間欄位（可重複執行）
+    public static function add_parent_reset_cols()
+    {
+        global $xoopsDB;
+
+        $table = $xoopsDB->prefix('tad_web_mem_parents');
+        if (!self::chk_table($table) || self::chk_col($table, 'ResetCode')) {
+            return;
+        }
+        $sql = "ALTER TABLE `{$table}`
+            ADD `ResetCode` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '忘記密碼確認碼雜湊' AFTER `code`,
+            ADD `ResetPasswd` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '待確認的新密碼雜湊' AFTER `ResetCode`,
+            ADD `ResetTime` DATETIME NULL DEFAULT NULL COMMENT '忘記密碼申請時間' AFTER `ResetPasswd`";
+        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    }
+
     // 將家長的明文密碼轉為雜湊（已雜湊或空白者略過，可重複執行）
     // bcrypt 每筆約 50～180 毫秒，超過時間預算就先停，剩下的於下次更新模組或家長登入時再轉
     public static function hash_parent_passwords($time_budget = 20)

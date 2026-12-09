@@ -12,7 +12,7 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /*-----------執行動作判斷區----------*/
 $op           = Request::getString('op');
 // 防 CSRF：寫入動作須帶有效的 XOOPS token
-tad_web_chk_token_ops($op, ['insert', 'update', 'delete', 'insert_class', 'update_class', 'class_enable', 'class_unable', 'del_class', 'import_excel', 'import2DB', 'save_seat', 'reset_position', 'update_photo', 'save_parent', 'send_parents_passwd']);
+tad_web_chk_token_ops($op, ['insert', 'update', 'delete', 'insert_class', 'update_class', 'class_enable', 'class_unable', 'del_class', 'import_excel', 'import2DB', 'save_seat', 'reset_position', 'update_photo', 'save_parent', 'send_parents_passwd', 'save_parent_passwd']);
 $MemID        = Request::getInt('MemID');
 $year         = Request::getString('year');
 $newCateName  = Request::getString('newCateName');
@@ -239,11 +239,19 @@ switch ($op) {
     case 'forget_parent_passwd':
         $tad_web_aboutus->forget_parent_passwd();
         break;
-    //送出密碼
+    //寄出密碼重設確認信（不論帳號是否存在都顯示相同訊息）
     case 'send_parents_passwd':
-        $email = $tad_web_aboutus->send_parents_passwd($MemID, $Reationship);
-        $msg   = false === $email ? _MD_TCW_ABOUTUS_SEND_PARENT_PASSWD_FAILED : sprintf(_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD, htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'));
-        redirect_header("aboutus.php?WebID={$WebID}", 3, $msg);
+        $tad_web_aboutus->send_parents_passwd($MemID, $Reationship);
+        redirect_header("aboutus.php?WebID={$WebID}", 5, _MD_TCW_ABOUTUS_SEND_PARENT_PASSWD);
+        break;
+    //家長點選確認信連結：顯示確認按鈕
+    case 'confirm_parent_passwd':
+        $tad_web_aboutus->show_confirm_parent_passwd($ParentID, $chk_code);
+        break;
+    //家長按下確認按鈕，啟用新密碼
+    case 'save_parent_passwd':
+        $confirmed = $tad_web_aboutus->confirm_parent_passwd($ParentID, $chk_code);
+        redirect_header("aboutus.php?WebID={$WebID}", 5, $confirmed ? _MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD : _MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_FAILED);
         break;
     //小瑪莉
     case 'mem_slot':

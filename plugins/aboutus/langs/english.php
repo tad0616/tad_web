@@ -153,10 +153,13 @@ define('_MD_TCW_ABOUTUS_PARENT_MODIFY_PASSWD', 'Change Password');
 define('_MD_TCW_ABOUTUS_PARENT_MODIFY_PASSWD_DESC', 'To modify the password to fill in');
 define('_MD_TCW_ABOUTUS_PARENT_LOGIN_FAILED', 'Login failed! Please sign in again!');
 define('_MD_TCW_ABOUTUS_NO_PARENT_ACCOUNT', 'The student do not have a parents account, please register for a new account.');
-define('_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD', 'A new password has been sent to %s. Please sign in with the new password.');
-define('_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD_FAILED', 'No enabled parent account was found or the email could not be sent. The password was not changed.');
+define('_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD', 'If the information is correct, a new password and a confirmation link have been sent to the parent\'s email. Please click the link within 1 hour, then sign in with the new password (only one email is sent per account every 10 minutes).');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD', 'The new password is now active. Please sign in with the new password in the email.');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_FAILED', 'The confirmation link is invalid, already used or expired. The password was not changed. Please request again.');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_DESC', 'Click the button below to activate the new password in the email. After that, the old password will no longer work.');
+define('_MD_TCW_ABOUTUS_CONFIRM_PARENT_PASSWD_BTN', 'Activate new password');
 define('_MD_TCW_ABOUTUS_YOUR_PASSWD', 'Your Password');
-define('_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL', 'Hi %s\'s %s:<p>You requested a password reset on %s. A new password has been generated for your parent account:</p><p style="font-size: 150%%; color:red;">%s</p><p>You can change it on your parent profile page after signing in. If you did not request this, please sign in with the new password and change it.</p><p align="right">From <a href="%s">%s</a></p>');
+define('_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL', 'Hi %1$s\'s %2$s:<p>You requested a password reset on %3$s. A new password has been generated for your parent account:</p><p style="font-size: 150%%; color:red;">%4$s</p><p>The new password takes effect only after you click the link below (valid for %6$s hour(s), one use only):<br><a href="%5$s">%5$s</a></p><p>After confirming, sign in with the new password and change it on your parent profile page if you like. If you did not request this, please ignore this email; your current password still works.</p><p align="right">From <a href="%7$s">%8$s</a></p>');
 //define('_MD_TCW_ABOUTUS_YOUR_PASSWD', 'Password notification');
 //define('_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL', 'Hi %s\'s %s :<p>You query your parent account password on %s, your password is as follows:</p><p style="font-size: 150%; color:red;">%s</p><p align="right">From <a href="%s">%s</a></p>');
 

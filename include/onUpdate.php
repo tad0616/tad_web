@@ -86,6 +86,7 @@ function xoops_module_update_tad_web($module, $old_version)
         $module->setErrors(sprintf($remain_msg, $remain));
     }
     Update::add_query_indexes();
+    Update::add_parent_reset_cols();
     Update::hash_parent_passwords();
     Update::restore_sql_mode($old_sql_mode);
 

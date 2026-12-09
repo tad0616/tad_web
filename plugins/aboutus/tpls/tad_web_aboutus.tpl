@@ -22,7 +22,7 @@
     <{include file="$xoops_rootpath/modules/tad_web/plugins/aboutus/tpls/op_`$op`.tpl"}>
 <{elseif $op=="show_enable_parent"}>
     <{include file="$xoops_rootpath/modules/tad_web/plugins/aboutus/tpls/op_`$op`.tpl"}>
-<{elseif $op=="forget_parent_passwd"}>
+<{elseif $op=="forget_parent_passwd" or $op=="confirm_parent_passwd"}>
     <{include file="$xoops_rootpath/modules/tad_web/plugins/aboutus/tpls/op_`$op`.tpl"}>
 <{elseif $op=="show_parent"}>
     <{include file="$xoops_rootpath/modules/tad_web/plugins/aboutus/tpls/op_`$op`.tpl"}>
