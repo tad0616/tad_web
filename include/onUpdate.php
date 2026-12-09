@@ -16,6 +16,9 @@ function xoops_module_update_tad_web($module, $old_version)
     defined('_EZCLASS') || define('_EZCLASS', 'https://class.tn.edu.tw');
     defined('_IS_EZCLASS') || define('_IS_EZCLASS', XOOPS_URL == _EZCLASS);
 
+    // 資料表仍有零日期預設值時，strict 模式下任何 ALTER 都會失敗，更新期間先放寬本連線的 sql_mode
+    $old_sql_mode = Update::relax_sql_mode();
+
     Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web");
     Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web/my_webs_data");
     // 清除「我的網站」快取（舊版管理員檢視他站時會寫入錯誤的清單）
@@ -76,8 +79,15 @@ function xoops_module_update_tad_web($module, $old_version)
     Update::fiexd_block();
     Update::del_dir_plugins_json();
     Update::fix_sql_tables();
+    // 轉為 utf8mb4、日期欄位改為可為 NULL（須在 fix_sql_tables() 之後、add_query_indexes() 之前）
+    $remain = Update::convert_tables();
+    if ($remain > 0 && is_object($module) && method_exists($module, 'setErrors')) {
+        $remain_msg = defined('_MI_TCW_CONVERT_TABLES_REMAIN') ? _MI_TCW_CONVERT_TABLES_REMAIN : '%d table(s) not converted yet, please update the module again.';
+        $module->setErrors(sprintf($remain_msg, $remain));
+    }
     Update::add_query_indexes();
     Update::hash_parent_passwords();
+    Update::restore_sql_mode($old_sql_mode);
 
     return true;
 }

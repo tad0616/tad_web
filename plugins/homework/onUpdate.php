@@ -21,8 +21,8 @@ function homework_update_module()
     if ($xoopsDB->getRowsNum($result) == 0) {
         // 修改 toCal 欄位註解並新增 HomeworkPostDate 欄位
         $sql = 'ALTER TABLE ' . $xoopsDB->prefix('tad_web_homework') .
-            " CHANGE `toCal` `toCal` DATE NOT NULL DEFAULT '0000-00-00' COMMENT '加到行事曆',
-                 ADD `HomeworkPostDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '顯示日期' AFTER `uid`";
+            " CHANGE `toCal` `toCal` DATE NULL DEFAULT NULL COMMENT '加到行事曆',
+                 ADD `HomeworkPostDate` DATETIME NULL DEFAULT NULL COMMENT '顯示日期' AFTER `uid`";
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
         // 將 HomeworkDate 的值複製到 HomeworkPostDate

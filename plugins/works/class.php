@@ -169,7 +169,7 @@ class tad_web_works
             // $main_data[$i]['isMyWeb']  = in_array($WebID, $MyWebs) ? 1 : 0;
             $main_data[$i]['isMyWeb']   = $isMyWeb;
             $main_data[$i]['WorksDate'] = $WorksDate;
-            if (strtotime($WorksDate) > $time and 'mem_after_end' === $WorksKind) {
+            if (strtotime((string) $WorksDate) > $time and 'mem_after_end' === $WorksKind) {
                 $main_data[$i]['hide'] = sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate);
             } else {
                 $main_data[$i]['hide'] = false;
@@ -226,7 +226,7 @@ class tad_web_works
             $this->add_counter($WorksID);
         }
 
-        $deadline             = strtotime($WorksDate);
+        $deadline             = strtotime((string) $WorksDate);
         $time                 = time();
         $show_score_form      = ($isMyWeb and '' != $WorksKind) ? true : false;
         $is_mem_upload        = (isset($_SESSION['LoginWebID']) and $_SESSION['LoginWebID'] == $WebID and !empty($_SESSION['LoginWebID']) and '' != $WorksKind) ? true : false;
@@ -255,13 +255,13 @@ class tad_web_works
         $xoopsTpl->assign('isAssistant', $isAssistant);
         $xoopsTpl->assign('isCanEdit', isCanEdit($this->WebID, 'works', $CateID, 'WorksID', $WorksID));
 
-        if (strtotime($WorksDate) > $time and 'mem_after_end' === $WorksKind) {
+        if (strtotime((string) $WorksDate) > $time and 'mem_after_end' === $WorksKind) {
             $hide = sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate);
         } else {
             $hide = false;
         }
         $xoopsTpl->assign('hide', $hide);
-        $WorksDate = str_replace(' 00:00:00', '', $WorksDate);
+        $WorksDate = str_replace(' 00:00:00', '', (string) $WorksDate);
 
         $xoopsTpl->assign('WorksDate', $WorksDate);
         $xoopsTpl->assign('WorkDesc', nl2br(htmlspecialchars((string) $WorkDesc, ENT_QUOTES, 'UTF-8')));
@@ -400,7 +400,7 @@ class tad_web_works
         $WorkName    = (string) ($_POST['WorkName'] ?? '');
         $WorkDesc    = (string) ($_POST['WorkDesc'] ?? '');
         $WorksKind   = (string) ($_POST['WorksKind'] ?? '');
-        $WorksDate   = (string) ($_POST['WorksDate'] ?? '');
+        $WorksDate   = tad_web_date_or_null($_POST['WorksDate'] ?? '', true);
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name    = (string) ($_POST['tag_name'] ?? '');
         $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'works');
@@ -443,7 +443,7 @@ class tad_web_works
         $WorkName    = (string) ($_POST['WorkName'] ?? '');
         $WorkDesc    = (string) ($_POST['WorkDesc'] ?? '');
         $WorksKind   = (string) ($_POST['WorksKind'] ?? '');
-        $WorksDate   = (string) ($_POST['WorksDate'] ?? '');
+        $WorksDate   = tad_web_date_or_null($_POST['WorksDate'] ?? '', true);
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name    = (string) ($_POST['tag_name'] ?? '');
         $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'works');
@@ -648,18 +648,18 @@ class tad_web_works
             $$k = $v;
             $xoopsTpl->assign($k, $v);
         }
-        $deadline        = strtotime($WorksDate);
+        $deadline        = strtotime((string) $WorksDate);
         $time            = time();
         $show_score_form = ($isMyWeb and '' != $WorksKind) ? true : false;
         $uid_name        = \XoopsUser::getUnameFromId($uid, 1);
 
-        if (strtotime($WorksDate) > $time and 'mem_after_end' === $WorksKind) {
+        if (strtotime((string) $WorksDate) > $time and 'mem_after_end' === $WorksKind) {
             $hide = sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate);
         } else {
             $hide = false;
         }
         $xoopsTpl->assign('hide', $hide);
-        $WorksDate = str_replace(' 00:00:00', '', $WorksDate);
+        $WorksDate = str_replace(' 00:00:00', '', (string) $WorksDate);
 
         $xoopsTpl->assign('WorksDate', $WorksDate);
         $xoopsTpl->assign('WorkDesc', nl2br(htmlspecialchars((string) $WorkDesc, ENT_QUOTES, 'UTF-8')));

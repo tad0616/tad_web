@@ -33,8 +33,9 @@ class tad_web_calendar
 
         list($total2) = $xoopsDB->fetchRow($result);
 
-        $sql = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `WebID`=? AND `toCal`!=?';
-        $result = Utility::query($sql, 'is', [$this->WebID, '0000-00-00 00:00:00']) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `WebID`=? AND `toCal` > ?';
+        // 未設定者為 NULL（轉換前的舊資料為零日期），兩者都不計
+        $result = Utility::query($sql, 'is', [$this->WebID, '1000-01-01 00:00:00']) or Utility::web_error($sql, __FILE__, __LINE__);
 
         list($total3) = $xoopsDB->fetchRow($result);
 
@@ -185,7 +186,7 @@ class tad_web_calendar
         $CalendarName = (string) ($_POST['CalendarName'] ?? '');
         $CalendarType = (string) ($_POST['CalendarType'] ?? '');
         $CalendarDesc = (string) ($_POST['CalendarDesc'] ?? '');
-        $CalendarDate = (string) ($_POST['CalendarDate'] ?? '');
+        $CalendarDate = tad_web_date_or_null($_POST['CalendarDate'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $CalendarCount = (int) ($_POST['CalendarCount'] ?? 0);
         $CateID = (int) ($_POST['CateID'] ?? 0);
@@ -214,7 +215,7 @@ class tad_web_calendar
         $CalendarName = (string) ($_POST['CalendarName'] ?? '');
         $CalendarType = (string) ($_POST['CalendarType'] ?? '');
         $CalendarDesc = (string) ($_POST['CalendarDesc'] ?? '');
-        $CalendarDate = (string) ($_POST['CalendarDate'] ?? '');
+        $CalendarDate = tad_web_date_or_null($_POST['CalendarDate'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $CateID = (int) ($_POST['CateID'] ?? 0);
         if ($newCateName != '') {

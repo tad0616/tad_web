@@ -369,7 +369,7 @@ class tad_web_account
         $AccountTitle = (string) ($_POST['AccountTitle'] ?? '');
         $AccountDesc = (string) ($_POST['AccountDesc'] ?? '');
         $AccountKind = (string) ($_POST['AccountKind'] ?? '');
-        $AccountDate = (string) ($_POST['AccountDate'] ?? '');
+        $AccountDate = tad_web_date_or_null($_POST['AccountDate'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $AccountMoney = (int) ($_POST['AccountMoney'] ?? 0);
         $AccountCount = (int) ($_POST['AccountCount'] ?? 0);
@@ -422,7 +422,7 @@ class tad_web_account
         $AccountDesc = (string) ($_POST['AccountDesc'] ?? '');
         $AccountKind = (string) ($_POST['AccountKind'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
-        $AccountDate = (string) ($_POST['AccountDate'] ?? '');
+        $AccountDate = tad_web_date_or_null($_POST['AccountDate'] ?? '');
         $AccountMoney = (int) ($_POST['AccountMoney'] ?? 0);
         $CateID = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'account');
 

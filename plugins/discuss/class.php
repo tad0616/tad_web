@@ -158,7 +158,7 @@ class tad_web_discuss
 
             $renum       = $re_nums[$DiscussID] ?? 0;
             $show_re_num = empty($renum) ? '' : " ({$renum}) ";
-            $LastTime    = substr($LastTime, 0, 10);
+            $LastTime    = substr((string) $LastTime, 0, 10);
 
             $main_data[$i]['show_re_num'] = $show_re_num;
             $main_data[$i]['LastTime']    = $LastTime;

@@ -77,37 +77,37 @@ class Update
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         };
 
-        $alter('tad_web', "MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `WebCounter` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `CreatDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00', MODIFY `last_accessed` DATETIME NOT NULL");
-        $alter('tad_web_account', "MODIFY `AccountID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `AccountDate` DATE NOT NULL DEFAULT '0000-00-00'");
-        $alter('tad_web_action', "MODIFY `ActionID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `ActionDate` DATE NOT NULL DEFAULT '0000-00-00'");
+        $alter('tad_web', "MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `WebCounter` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `CreatDate` DATETIME NULL DEFAULT NULL, MODIFY `last_accessed` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_account', "MODIFY `AccountID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `AccountDate` DATE NULL DEFAULT NULL");
+        $alter('tad_web_action', "MODIFY `ActionID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `ActionDate` DATE NULL DEFAULT NULL");
         $alter('tad_web_action_gphotos', "MODIFY `ActionID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `image_id` VARCHAR(80) NOT NULL DEFAULT ''");
         $alter('tad_web_assistant_post', "MODIFY `plugin` VARCHAR(100) NOT NULL, MODIFY `ColSN` INT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL");
         $alter('tad_web_blocks', "MODIFY `plugin` VARCHAR(100) NOT NULL");
-        $alter('tad_web_calendar', "MODIFY `CalendarID` INT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `CalendarDate` DATE NOT NULL DEFAULT '0000-00-00'");
+        $alter('tad_web_calendar', "MODIFY `CalendarID` INT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `CalendarDate` DATE NULL DEFAULT NULL");
         $alter('tad_web_cate', "MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT");
         $alter('tad_web_cate_assistant', "MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL, MODIFY `plugin` VARCHAR(100) NOT NULL DEFAULT ''");
         $alter('tad_web_config', "MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0");
-        $alter('tad_web_discuss', "MODIFY `DiscussID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `ReDiscussID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `MemID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `ParentID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `DiscussDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00', MODIFY `LastTime` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
-        $alter('tad_web_files', "MODIFY `fsn` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `file_date` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
-        $alter('tad_web_files_center', "MODIFY `col_name` VARCHAR(100) NOT NULL DEFAULT '', MODIFY `col_sn` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `upload_date` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
-        $alter('tad_web_homework', "MODIFY `HomeworkID` INT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `HomeworkDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00', MODIFY `toCal` DATE NOT NULL DEFAULT '0000-00-00', MODIFY `HomeworkPostDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
+        $alter('tad_web_discuss', "MODIFY `DiscussID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `ReDiscussID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `MemID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `ParentID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `DiscussDate` DATETIME NULL DEFAULT NULL, MODIFY `LastTime` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_files', "MODIFY `fsn` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `file_date` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_files_center', "MODIFY `col_name` VARCHAR(100) NOT NULL DEFAULT '', MODIFY `col_sn` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `upload_date` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_homework', "MODIFY `HomeworkID` INT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `HomeworkDate` DATETIME NULL DEFAULT NULL, MODIFY `toCal` DATE NULL DEFAULT NULL, MODIFY `HomeworkPostDate` DATETIME NULL DEFAULT NULL");
         $alter('tad_web_homework_content', "MODIFY `HomeworkID` INT UNSIGNED NOT NULL");
         $alter('tad_web_link', "MODIFY `LinkID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0");
         $alter('tad_web_link_mems', "MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0");
-        $alter('tad_web_mail_log', "MODIFY `MailDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
+        $alter('tad_web_mail_log', "MODIFY `MailDate` DATETIME NULL DEFAULT NULL");
         $alter('tad_web_mem_parents', "MODIFY `Reationship` VARCHAR(50) NOT NULL DEFAULT '', MODIFY `ParentEmail` VARCHAR(80) NOT NULL DEFAULT ''");
-        $alter('tad_web_mems', "MODIFY `MemBirthday` DATE NOT NULL DEFAULT '0000-00-00'");
-        $alter('tad_web_news', "MODIFY `NewsID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `NewsDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00', MODIFY `toCal` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
-        $alter('tad_web_notice', "MODIFY `NoticeDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
-        $alter('tad_web_page', "MODIFY `PageID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `PageDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00', MODIFY `PageSort` SMALLINT NOT NULL DEFAULT 0");
+        $alter('tad_web_mems', "MODIFY `MemBirthday` DATE NULL DEFAULT NULL");
+        $alter('tad_web_news', "MODIFY `NewsID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `NewsDate` DATETIME NULL DEFAULT NULL, MODIFY `toCal` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_notice', "MODIFY `NoticeDate` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_page', "MODIFY `PageID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `PageDate` DATETIME NULL DEFAULT NULL, MODIFY `PageSort` SMALLINT NOT NULL DEFAULT 0");
         $alter('tad_web_plugins_setup', "MODIFY `plugin` VARCHAR(100) NOT NULL DEFAULT ''");
-        $alter('tad_web_roles', "MODIFY `role` VARCHAR(50) NOT NULL, MODIFY `term` DATE NOT NULL DEFAULT '0000-00-00'");
-        $alter('tad_web_schedule', "MODIFY `ScheduleID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `ScheduleTime` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
+        $alter('tad_web_roles', "MODIFY `role` VARCHAR(50) NOT NULL, MODIFY `term` DATE NULL DEFAULT NULL");
+        $alter('tad_web_schedule', "MODIFY `ScheduleID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `ScheduleTime` DATETIME NULL DEFAULT NULL");
         $alter('tad_web_schedule_data', "MODIFY `ScheduleID` MEDIUMINT UNSIGNED NOT NULL, MODIFY `Link` VARCHAR(1000) NOT NULL");
         $alter('tad_web_tags', "MODIFY `col_name` VARCHAR(100) NOT NULL DEFAULT '', MODIFY `tag_name` VARCHAR(100) NOT NULL DEFAULT ''");
-        $alter('tad_web_video', "MODIFY `VideoID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `VideoDate` DATE NOT NULL DEFAULT '0000-00-00'");
-        $alter('tad_web_works', "MODIFY `WorksID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `WorksDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
-        $alter('tad_web_works_content', "MODIFY `WorksID` MEDIUMINT UNSIGNED NOT NULL, MODIFY `MemID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `UploadDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00'");
+        $alter('tad_web_video', "MODIFY `VideoID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `VideoDate` DATE NULL DEFAULT NULL");
+        $alter('tad_web_works', "MODIFY `WorksID` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT, MODIFY `CateID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `WorksDate` DATETIME NULL DEFAULT NULL");
+        $alter('tad_web_works_content', "MODIFY `WorksID` MEDIUMINT UNSIGNED NOT NULL, MODIFY `MemID` MEDIUMINT UNSIGNED NOT NULL DEFAULT 0, MODIFY `UploadDate` DATETIME NULL DEFAULT NULL");
 
         $indexes = [
             ['tad_web', 'WebOwnerUid', '`WebOwnerUid`'],
@@ -161,6 +161,113 @@ class Update
             $sql = "ALTER TABLE `{$fullTable}` ADD INDEX `{$indexName}` ({$columns})";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         }
+    }
+
+    // 字串加引號跳脫：XOOPS 2.7 起 quoteString() 已棄用，有 quote() 時優先使用（2.5.x 備援 quoteString()）
+    private static function quote($str)
+    {
+        global $xoopsDB;
+
+        return method_exists($xoopsDB, 'quote') ? $xoopsDB->quote((string) $str) : $xoopsDB->quoteString((string) $str);
+    }
+
+    // 暫時取消本連線的 strict 與零日期限制（資料表仍有零日期預設值時，任何 ALTER 都會失敗），回傳原設定供還原
+    public static function relax_sql_mode()
+    {
+        global $xoopsDB;
+
+        $result = $xoopsDB->queryF('SELECT @@SESSION.sql_mode');
+        if (!$result) {
+            return null;
+        }
+        list($old_mode) = $xoopsDB->fetchRow($result);
+        $old_mode       = (string) $old_mode;
+
+        $remove   = ['STRICT_TRANS_TABLES', 'STRICT_ALL_TABLES', 'NO_ZERO_DATE', 'NO_ZERO_IN_DATE', 'TRADITIONAL'];
+        $modes    = array_filter(explode(',', $old_mode), static function ($mode) use ($remove) {
+            return '' !== $mode && !in_array(strtoupper($mode), $remove, true);
+        });
+        $new_mode = implode(',', $modes);
+        if ($new_mode !== $old_mode) {
+            $xoopsDB->queryF('SET SESSION sql_mode = ' . self::quote($new_mode));
+        }
+
+        return $old_mode;
+    }
+
+    // 還原 relax_sql_mode() 之前的 sql_mode
+    public static function restore_sql_mode($old_mode)
+    {
+        global $xoopsDB;
+
+        if (null !== $old_mode) {
+            $xoopsDB->queryF('SET SESSION sql_mode = ' . self::quote((string) $old_mode));
+        }
+    }
+
+    // 將模組資料表轉為 utf8mb4，並把日期欄位改為可為 NULL、零日期改存 NULL（可重複執行）
+    // 每張表只下一個 ALTER（只重建一次）；由小到大處理，開始處理下一張表前若已超過時間預算就先停
+    // 回傳尚未轉換的資料表數，剩下的於下次更新模組時繼續
+    public static function convert_tables($time_budget = 60)
+    {
+        global $xoopsDB;
+
+        $tables = [];
+        $prefix = $xoopsDB->prefix('tad_web');
+        $sql    = 'SELECT `TABLE_NAME`, `TABLE_COLLATION` FROM `information_schema`.`TABLES` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_TYPE` = \'BASE TABLE\' ORDER BY `DATA_LENGTH` + `INDEX_LENGTH`';
+        $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        while (list($table, $collation) = $xoopsDB->fetchRow($result)) {
+            // 只處理本模組的資料表（xx_tad_web 與 xx_tad_web_*）
+            if ($table === $prefix || 0 === strpos($table, $prefix . '_')) {
+                $tables[$table] = (string) $collation;
+            }
+        }
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+        ignore_user_abort(true);
+
+        $start  = microtime(true);
+        $remain = 0;
+        foreach ($tables as $table => $collation) {
+            $alter     = [];
+            $date_cols = [];
+
+            $sql    = 'SELECT `COLUMN_NAME`, `COLUMN_TYPE`, `DATA_TYPE`, `IS_NULLABLE`, `CHARACTER_SET_NAME`, `COLUMN_COMMENT` FROM `information_schema`.`COLUMNS` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = ' . self::quote($table) . ' ORDER BY `ORDINAL_POSITION`';
+            $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+
+            $need_convert = 0 !== strpos($collation, 'utf8mb4');
+            while (list($col, $type, $data_type, $nullable, $charset, $comment) = $xoopsDB->fetchRow($result)) {
+                if (null !== $charset && 'utf8mb4' !== $charset) {
+                    $need_convert = true;
+                }
+                if (in_array($data_type, ['date', 'datetime'], true) && 'NO' === $nullable) {
+                    $date_cols[$col] = 'date' === $data_type ? '0000-00-00' : '0000-00-00 00:00:00';
+                    $alter[]         = "MODIFY `{$col}` {$type} NULL DEFAULT NULL COMMENT " . self::quote((string) $comment);
+                }
+            }
+            if ($need_convert) {
+                array_unshift($alter, 'CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci');
+            }
+            if (empty($alter)) {
+                continue;
+            }
+            if (microtime(true) - $start > $time_budget) {
+                $remain++;
+                continue;
+            }
+
+            $sql = "ALTER TABLE `{$table}` " . implode(', ', $alter);
+            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+
+            foreach ($date_cols as $col => $zero) {
+                $sql = "UPDATE `{$table}` SET `{$col}` = NULL WHERE `{$col}` = '{$zero}'";
+                $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            }
+        }
+
+        return $remain;
     }
 
     // 將家長的明文密碼轉為雜湊（已雜湊或空白者略過，可重複執行）
@@ -689,7 +796,7 @@ class Update
         //新增 upload_date, uid, tag 欄位
         if (!self::chk_col($table, 'tag')) {
             $sql = "ALTER TABLE {$table}
-            ADD `upload_date` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '上傳時間',
+            ADD `upload_date` DATETIME NULL DEFAULT NULL COMMENT '上傳時間',
             ADD `uid` MEDIUMINT(8) UNSIGNED NOT NULL DEFAULT 0 COMMENT '上傳者',
             ADD `tag` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '註記'
             ";
@@ -863,7 +970,7 @@ class Update
       `WorkName` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '活動名稱',
       `WorkDesc` TEXT NOT NULL COMMENT '活動說明',
       `uid` MEDIUMINT(8) UNSIGNED NOT NULL DEFAULT 0 COMMENT '上傳者',
-      `WorksDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '日期',
+      `WorksDate` DATETIME NULL DEFAULT NULL COMMENT '日期',
       `WorksCount` SMALLINT(6) UNSIGNED NOT NULL DEFAULT 0 COMMENT '人氣',
     PRIMARY KEY (`WorksID`)
     ) ENGINE=MyISAM";
@@ -892,8 +999,8 @@ class Update
       `WebID` SMALLINT(6) UNSIGNED NOT NULL DEFAULT 0 COMMENT '所屬班級',
       `HomeworkTitle` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '標題',
       `HomeworkContent` TEXT NOT NULL COMMENT '內容',
-      `HomeworkDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '發布日期',
-      `toCal` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '加到行事曆',
+      `HomeworkDate` DATETIME NULL DEFAULT NULL COMMENT '發布日期',
+      `toCal` DATETIME NULL DEFAULT NULL COMMENT '加到行事曆',
       `HomeworkCounter` SMALLINT(6) UNSIGNED NOT NULL DEFAULT 0 COMMENT '人氣',
       `uid` MEDIUMINT(8) UNSIGNED NOT NULL DEFAULT 0 COMMENT '發布者',
     PRIMARY KEY (`HomeworkID`)
@@ -938,7 +1045,7 @@ class Update
             $sql = "CREATE TABLE `" . $xoopsDB->prefix('tad_web_roles') . "` (
               `uid` MEDIUMINT(8) UNSIGNED NOT NULL DEFAULT 0 COMMENT '使用者',
               `role` VARCHAR(255) NOT NULL COMMENT '角色',
-              `term` DATE  NOT NULL DEFAULT '0000-00-00' COMMENT '期限',
+              `term` DATE  NULL DEFAULT NULL COMMENT '期限',
               `enable` ENUM('1','0') NOT NULL DEFAULT '1' COMMENT '狀態',
               `WebID` SMALLINT(6) UNSIGNED NOT NULL DEFAULT 0 COMMENT '所屬班級',
             PRIMARY KEY (`WebID`,`uid`,`role`)
@@ -998,7 +1105,7 @@ class Update
             `NoticeContent` TEXT NOT NULL  COMMENT '通知內容',
             `NoticeWeb` TEXT NOT NULL COMMENT '通知網站',
             `NoticeWho` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '通知對象',
-            `NoticeDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '通知日期',
+            `NoticeDate` DATETIME NULL DEFAULT NULL COMMENT '通知日期',
             PRIMARY KEY  (`NoticeID`)
             ) ENGINE=MyISAM";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -1011,7 +1118,7 @@ class Update
             `ColSN` SMALLINT(5) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '欄位編號',
             `WebID` SMALLINT(5) UNSIGNED NOT NULL  COMMENT '所屬網站',
             `Mail` VARCHAR(100) NOT NULL DEFAULT '' COMMENT '信箱',
-            `MailDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '寄信日期',
+            `MailDate` DATETIME NULL DEFAULT NULL COMMENT '寄信日期',
             PRIMARY KEY  (`ColName`,`ColSN`,`WebID`,`Mail`)
             ) ENGINE=MyISAM";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -1179,7 +1286,7 @@ class Update
         $table = $xoopsDB->prefix('tad_web');
         // chk15: used_size
         if (!self::chk_col($table, 'used_size')) {
-            $sql = "ALTER TABLE {$table} ADD `used_size` INT(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '已使用空間', ADD `last_accessed` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '最後被拜訪時間'";
+            $sql = "ALTER TABLE {$table} ADD `used_size` INT(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '已使用空間', ADD `last_accessed` DATETIME NULL DEFAULT NULL COMMENT '最後被拜訪時間'";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
             // Initial calculation

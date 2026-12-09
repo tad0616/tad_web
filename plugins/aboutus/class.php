@@ -847,7 +847,7 @@ class tad_web_aboutus
         $MemNickName   = (string) ($_POST['MemNickName'] ?? '');
         $MemSex        = (string) ($_POST['MemSex'] ?? '');
         $MemUnicode    = (string) ($_POST['MemUnicode'] ?? '');
-        $MemBirthday   = (string) ($_POST['MemBirthday'] ?? '');
+        $MemBirthday   = tad_web_date_or_null($_POST['MemBirthday'] ?? '');
         $MemUname      = (string) ($_POST['MemUname'] ?? '');
         $MemPasswd     = (string) ($_POST['MemPasswd'] ?? '');
         $MemNum        = (int) ($_POST['MemNum'] ?? 0);
@@ -889,7 +889,7 @@ class tad_web_aboutus
         $MemNickName   = (string) ($_POST['MemNickName'] ?? '');
         $MemSex        = (string) ($_POST['MemSex'] ?? '');
         $MemUnicode    = (string) ($_POST['MemUnicode'] ?? '');
-        $MemBirthday   = (string) ($_POST['MemBirthday'] ?? '');
+        $MemBirthday   = tad_web_date_or_null($_POST['MemBirthday'] ?? '');
         $MemUname      = (string) ($_POST['MemUname'] ?? '');
         $MemPasswd     = (string) ($_POST['MemPasswd'] ?? '');
         $MemNum        = (string) ($_POST['MemNum'] ?? '');
@@ -1135,7 +1135,7 @@ class tad_web_aboutus
 
             $sex = (_MD_TCW_BOY == trim($col[4])) ? 1 : 0;
             $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_mems') . '` (`MemName`, `MemNickName`, `MemSex`, `MemUnicode`, `MemBirthday`, `MemUname`, `MemPasswd`) VALUES (?, ?, ?, ?, ?, ?, ?)';
-            Utility::query($sql, 'sssssss', [$col[1], $col[5], $sex, $col[2], $col[3], $col[1], $col[3]]) or Utility::web_error($sql, __FILE__, __LINE__);
+            Utility::query($sql, 'sssssss', [$col[1], $col[5], $sex, $col[2], tad_web_date_or_null($col[3]), $col[1], $col[3]]) or Utility::web_error($sql, __FILE__, __LINE__);
 
             //取得最後新增資料的流水編號
             $MemID = $xoopsDB->getInsertId();
@@ -1337,7 +1337,9 @@ class tad_web_aboutus
         $MemID = (int) ($_POST['MemID'] ?? 0);
         $mem   = get_tad_web_mems($MemID);
 
-        if (($_POST['MemBirthday'] ?? null) != $mem['MemBirthday']) {
+        // 學生未設定生日時無法驗證身分，不允許申請家長帳號
+        $inputBirthday = tad_web_date_or_null($_POST['MemBirthday'] ?? '');
+        if (null === $inputBirthday || $inputBirthday !== tad_web_date_or_null($mem['MemBirthday'] ?? '')) {
             redirect_header("aboutus.php?WebID={$this->WebID}&op=parents_account", 3, _MD_TCW_ABOUTUS_WRONG_BIRTHDAY);
         }
 

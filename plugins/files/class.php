@@ -151,7 +151,7 @@ class tad_web_files
                 $uid_name = \XoopsUser::getUnameFromId($uid, 0);
             }
 
-            $file_date = mb_substr($file_date, 0, 10);
+            $file_date = mb_substr((string) $file_date, 0, 10);
             $showurl   = '';
             $file_link = tad_web_safe_url($file_link);
             if (!empty($file_link)) {

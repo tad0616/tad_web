@@ -161,7 +161,7 @@ class tad_web_news
             $main_data[$i]['cate']     = isset($cate[$CateID]) ? $cate[$CateID] : '';
             $main_data[$i]['WebTitle'] = "<a href='index.php?WebID={$WebID}'>" . htmlspecialchars((string) $Webs[$WebID], ENT_QUOTES, 'UTF-8') . '</a>';
 
-            $Date = substr($NewsDate, 0, 10);
+            $Date = substr((string) $NewsDate, 0, 10);
             if (empty($NewsTitle)) {
                 $NewsTitle = _MD_TCW_EMPTY_TITLE;
             }
@@ -345,7 +345,7 @@ class tad_web_news
         if (!isset($DBV['toCal'])) {
             $toCal = '';
         } else {
-            $toCal = ('0000-00-00 00:00:00' === $DBV['toCal']) ? '' : $DBV['toCal'];
+            $toCal = (empty($DBV['toCal']) || '0000-00-00 00:00:00' === $DBV['toCal']) ? '' : $DBV['toCal'];
         }
         $xoopsTpl->assign('toCal', $toCal);
 
@@ -425,17 +425,15 @@ class tad_web_news
         $NewsUrl     = tad_web_normalize_url($_POST['NewsUrl'] ?? '');
         $NewsContent = (string) ($_POST['NewsContent'] ?? '');
         $NewsContent = AccessibilityFixer::of($NewsContent);
-        $NewsDate    = (string) ($_POST['NewsDate'] ?? '');
-        $toCal       = (string) ($_POST['toCal'] ?? '');
+        // 未填發布日期時以目前時間為準；未設定「加到行事曆」時存 NULL
+        $NewsDate    = tad_web_date_or_null($_POST['NewsDate'] ?? '', true) ?? date('Y-m-d H:i:s');
+        $toCal       = tad_web_date_or_null($_POST['toCal'] ?? '', true);
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name    = (string) ($_POST['tag_name'] ?? '');
         $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'news');
         $WebID       = (int) $this->WebID;
         $NewsEnable  = (int) ($_POST['NewsEnable'] ?? 0);
 
-        if (empty($toCal)) {
-            $toCal = '0000-00-00 00:00:00';
-        }
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }
@@ -474,16 +472,14 @@ class tad_web_news
         $NewsUrl     = tad_web_normalize_url($_POST['NewsUrl'] ?? '');
         $NewsContent = (string) ($_POST['NewsContent'] ?? '');
         $NewsContent = AccessibilityFixer::of($NewsContent);
-        $NewsDate    = (string) ($_POST['NewsDate'] ?? '');
-        $toCal       = (string) ($_POST['toCal'] ?? '');
+        // 未填發布日期時以目前時間為準；未設定「加到行事曆」時存 NULL
+        $NewsDate    = tad_web_date_or_null($_POST['NewsDate'] ?? '', true) ?? date('Y-m-d H:i:s');
+        $toCal       = tad_web_date_or_null($_POST['toCal'] ?? '', true);
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name    = (string) ($_POST['tag_name'] ?? '');
         $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'news');
         $NewsEnable  = (int) ($_POST['NewsEnable'] ?? 0);
 
-        if (empty($toCal)) {
-            $toCal = '0000-00-00 00:00:00';
-        }
         if ($newCateName != '') {
             $CateID = $this->WebCate->save_tad_web_cate($CateID, $newCateName);
         }

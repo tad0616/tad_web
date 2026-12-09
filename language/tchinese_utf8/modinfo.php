@@ -186,3 +186,4 @@ define('_MI_TCW_LIST_WEB_OPT2', '按照人氣由小到大');
 define('_MI_TCW_LIST_WEB_OPT3', '按照人氣由大到小');
 define('_MI_TCW_LIST_WEB_OPT4', '按照建站日期由舊到新');
 define('_MI_TCW_LIST_WEB_OPT5', '按照建站日期由新到舊');
+define('_MI_TCW_CONVERT_TABLES_REMAIN', '尚有 %d 個資料表未完成 utf8mb4 與日期欄位轉換，請再執行一次「更新模組」。');

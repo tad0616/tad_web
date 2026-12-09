@@ -37,7 +37,7 @@ function works_update_module()
           `MemName` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '上傳者',
           `WebID` SMALLINT(6) UNSIGNED NOT NULL DEFAULT 0 COMMENT '所屬班級',
           `WorkDesc` TEXT NOT NULL COMMENT '作品說明',
-          `UploadDate` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '上傳日期',
+          `UploadDate` DATETIME NULL DEFAULT NULL COMMENT '上傳日期',
           `WorkScore` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '分數',
           `WorkJudgment` TEXT NOT NULL COMMENT '評語',
           `all_files_sn` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '檔案流水號',

@@ -187,3 +187,4 @@ define('_MI_TCW_LIST_WEB_OPT2', 'Sort ascending according to the counter');
 define('_MI_TCW_LIST_WEB_OPT3', 'Sort by descending to the counter');
 define('_MI_TCW_LIST_WEB_OPT4', 'Website sorted according to date from the old to new');
 define('_MI_TCW_LIST_WEB_OPT5', 'Website sorted according to date from the new to old');
+define('_MI_TCW_CONVERT_TABLES_REMAIN', '%d table(s) have not finished the utf8mb4 and date column conversion yet. Please update the module again.');

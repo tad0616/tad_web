@@ -413,6 +413,20 @@ function tad_web_normalize_url($url)
     return tad_web_safe_url($url);
 }
 
+//整理要存入日期欄位的值：空白、零日期或無法解析時回傳 null（日期欄位可為 NULL，MySQL strict 模式不接受空字串與零日期）
+function tad_web_date_or_null($date, $with_time = false)
+{
+    $date = trim((string) $date);
+    if ('' === $date || 0 === strpos($date, '0000-00-00')) {
+        return null;
+    }
+    $time = strtotime($date);
+    if (false === $time) {
+        return null;
+    }
+    return date($with_time ? 'Y-m-d H:i:s' : 'Y-m-d', $time);
+}
+
 //YouTube 影片 ID 只允許英數、底線與減號，不合法時回傳空字串
 function tad_web_valid_youtube_id($id)
 {

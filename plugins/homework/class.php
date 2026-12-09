@@ -143,7 +143,7 @@ class tad_web_homework
             $main_data[$i]['id']                 = $HomeworkID;
             $main_data[$i]['id_name']            = 'HomeworkID';
             $main_data[$i]['title']              = $HomeworkTitle;
-            $main_data[$i]['HomeworkPostDateTS'] = strtotime($HomeworkPostDate);
+            $main_data[$i]['HomeworkPostDateTS'] = strtotime((string) $HomeworkPostDate);
             $main_data[$i]['display_at']         = sprintf(_MD_TCW_HOMEWORK_POST_AT, $HomeworkPostDate);
             if (_IS_EZCLASS) {
                 $main_data[$i]['HomeworkCounter'] = redis_do($this->WebID, 'get', 'homework', "HomeworkCounter:$HomeworkID");
@@ -177,8 +177,8 @@ class tad_web_homework
 
             $main_data[$i]['HomeworkTitle'] = $HomeworkTitle;
             $main_data[$i]['HomeworkDate']  = $HomeworkDate;
-            $w                              = date('w', strtotime($toCal));
-            $main_data[$i]['Week']          = $cweek[$w];
+            // 未設定「加到行事曆」日期（NULL）時不顯示星期
+            $main_data[$i]['Week']          = empty($toCal) ? '' : $cweek[date('w', strtotime((string) $toCal))];
             $i++;
         }
 
@@ -361,7 +361,7 @@ class tad_web_homework
         if (!isset($DBV['toCal'])) {
             $toCal = date('Y-m-d');
         } else {
-            $toCal = ('0000-00-00' == $DBV['toCal']) ? '' : $DBV['toCal'];
+            $toCal = (empty($DBV['toCal']) || '0000-00-00' == $DBV['toCal']) ? '' : $DBV['toCal'];
         }
         $xoopsTpl->assign('toCal', $toCal);
 
@@ -498,11 +498,12 @@ class tad_web_homework
         $other_remove_html          = $this->remove_html($other);
         $newCateName                = (string) ($_POST['newCateName'] ?? '');
 
-        if (empty($toCal)) {
-            $toCal = '0000-00-00';
-        }
+        // 未設定「加到行事曆」日期時存 NULL，且無法依該日期安排顯示時間，改為立即顯示
+        $toCal = tad_web_date_or_null($toCal);
 
-        if (8 == $HomeworkPostDate) {
+        if (null === $toCal) {
+            $HomeworkPostDate = $HomeworkDate;
+        } elseif (8 == $HomeworkPostDate) {
             $HomeworkPostDate = $toCal . ' 08:00:00';
         } elseif (12 == $HomeworkPostDate) {
             $HomeworkPostDate = $toCal . ' 12:00:00';
@@ -588,11 +589,12 @@ class tad_web_homework
         $other_remove_html          = $this->remove_html($other);
         $newCateName                = (string) ($_POST['newCateName'] ?? '');
         // die($bring);
-        if (empty($toCal)) {
-            $toCal = '0000-00-00';
-        }
+        // 未設定「加到行事曆」日期時存 NULL，且無法依該日期安排顯示時間，改為立即顯示
+        $toCal = tad_web_date_or_null($toCal);
 
-        if (8 == $HomeworkPostDate) {
+        if (null === $toCal) {
+            $HomeworkPostDate = $HomeworkDate;
+        } elseif (8 == $HomeworkPostDate) {
             $HomeworkPostDate = $toCal . ' 08:00:00';
         } elseif (12 == $HomeworkPostDate) {
             $HomeworkPostDate = $toCal . ' 12:00:00';

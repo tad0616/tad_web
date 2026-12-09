@@ -25,7 +25,7 @@ $sql = 'SELECT `WebID`, MAX(`HomeworkID`), MAX(`toCal`) FROM `' . $xoopsDB->pref
 $result = Utility::query($sql, 's', [$now]) or Utility::web_error($sql, __FILE__, __LINE__);
 while (list($WebID, $HomeworkID, $toCal) = $xoopsDB->fetchRow($result)) {
     $homework[$WebID] = $HomeworkID;
-    $homework_date[$WebID] = substr($toCal, 0, 10);
+    $homework_date[$WebID] = substr((string) $toCal, 0, 10);
 }
 
 //找出各班功課表

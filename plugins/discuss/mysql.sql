@@ -7,9 +7,9 @@ CREATE TABLE `tad_web_discuss` (
   `MemID` mediumint unsigned NOT NULL DEFAULT '0' COMMENT '發布者',
   `MemName` varchar(255) NOT NULL DEFAULT '' COMMENT '發布者姓名',
   `DiscussTitle` varchar(255) NOT NULL DEFAULT '' COMMENT '標題',
-  `DiscussContent` text NOT NULL COMMENT '內容',
-  `DiscussDate` datetime NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '發布時間',
-  `LastTime` datetime NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '最後發表時間',
+  `DiscussContent` mediumtext NOT NULL COMMENT '內容',
+  `DiscussDate` datetime NULL DEFAULT NULL COMMENT '發布時間',
+  `LastTime` datetime NULL DEFAULT NULL COMMENT '最後發表時間',
   `DiscussCounter` smallint unsigned NOT NULL DEFAULT '0' COMMENT '人氣',
   `ParentID` mediumint unsigned NOT NULL DEFAULT '0' COMMENT '家長',
   PRIMARY KEY (`DiscussID`),
@@ -18,4 +18,4 @@ CREATE TABLE `tad_web_discuss` (
   KEY `ParentID` (`ParentID`),
   KEY `ReDiscussID` (`ReDiscussID`),
   KEY `WebID_ReDiscussID_LastTime` (`WebID`,`ReDiscussID`,`LastTime`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -451,7 +451,7 @@ class tad_web_action
         $ActionName = (string) ($_POST['ActionName'] ?? '');
         $ActionDesc = (string) ($_POST['ActionDesc'] ?? '');
         $ActionPlace = (string) ($_POST['ActionPlace'] ?? '');
-        $ActionDate = (string) ($_POST['ActionDate'] ?? '');
+        $ActionDate = tad_web_date_or_null($_POST['ActionDate'] ?? '');
         $tag_name = (string) ($_POST['tag_name'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $ActionCount = (int) ($_POST['ActionCount'] ?? 0);
@@ -542,7 +542,7 @@ class tad_web_action
         $ActionName = (string) ($_POST['ActionName'] ?? '');
         $ActionDesc = (string) ($_POST['ActionDesc'] ?? '');
         $ActionPlace = (string) ($_POST['ActionPlace'] ?? '');
-        $ActionDate = (string) ($_POST['ActionDate'] ?? '');
+        $ActionDate = tad_web_date_or_null($_POST['ActionDate'] ?? '');
         $gphoto_link = $this->valid_gphoto_link((string) ($_POST['gphoto_link'] ?? ''));
         $tag_name = (string) ($_POST['tag_name'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');

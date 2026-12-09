@@ -3,8 +3,8 @@ CREATE TABLE `tad_web_video` (
   `CateID` mediumint unsigned NOT NULL DEFAULT '0',
   `WebID` smallint unsigned NOT NULL DEFAULT '0' COMMENT '所屬班級',
   `VideoName` varchar(255) NOT NULL DEFAULT '' COMMENT '影片名稱',
-  `VideoDesc` text NOT NULL COMMENT '影片說明',
-  `VideoDate` date NOT NULL DEFAULT '0000-00-00' COMMENT '影片日期',
+  `VideoDesc` mediumtext NOT NULL COMMENT '影片說明',
+  `VideoDate` date NULL DEFAULT NULL COMMENT '影片日期',
   `VideoPlace` varchar(255) NOT NULL DEFAULT '' COMMENT '影片地點',
   `uid` mediumint unsigned NOT NULL DEFAULT '0' COMMENT '發布者',
   `VideoCount` smallint unsigned NOT NULL DEFAULT '0' COMMENT '人氣',
@@ -13,4 +13,4 @@ CREATE TABLE `tad_web_video` (
   PRIMARY KEY (`VideoID`),
   KEY `CateID` (`CateID`),
   KEY `WebID` (`WebID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
