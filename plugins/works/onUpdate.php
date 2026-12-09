@@ -17,7 +17,7 @@ function works_update_module()
 
     // 1. 檢查並修改 tad_web_works 表，新增 WorksKind 和 WorksEnable 欄位
     $sql    = "SHOW COLUMNS FROM " . $xoopsDB->prefix('tad_web_works') . " LIKE 'WorksKind'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($xoopsDB->getRowsNum($result) == 0) {
         $sql = 'ALTER TABLE ' . $xoopsDB->prefix('tad_web_works') . "
                 ADD `WorksKind` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '上傳方式',
@@ -29,7 +29,7 @@ function works_update_module()
 
     // 2. 檢查並建立 tad_web_works_content 表格
     $sql    = "SHOW TABLES LIKE '" . $xoopsDB->prefix('tad_web_works_content') . "'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($xoopsDB->getRowsNum($result) == 0) {
         $sql = 'CREATE TABLE `' . $xoopsDB->prefix('tad_web_works_content') . "` (
           `WorksID` SMALLINT(5) UNSIGNED NOT NULL COMMENT '作品主題流水號',

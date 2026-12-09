@@ -17,7 +17,7 @@ function action_update_module()
 
     // 1. 檢查並刪除 ActionKind 欄位
     $sql    = "SHOW COLUMNS FROM " . $xoopsDB->prefix('tad_web_action') . " LIKE 'ActionKind'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($xoopsDB->getRowsNum($result) > 0) {
         $sql = 'ALTER TABLE ' . $xoopsDB->prefix('tad_web_action') . ' DROP `ActionKind`';
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -27,7 +27,7 @@ function action_update_module()
 
     // 2. 檢查並新增 gphoto_link 欄位
     $sql    = "SHOW COLUMNS FROM " . $xoopsDB->prefix('tad_web_action') . " LIKE 'gphoto_link'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($xoopsDB->getRowsNum($result) == 0) {
         $sql = 'ALTER TABLE ' . $xoopsDB->prefix('tad_web_action') . " ADD `gphoto_link` varchar(1000) default '' COMMENT 'Google Photo共享相簿'";
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -37,7 +37,7 @@ function action_update_module()
 
     // 3. 檢查並建立 tad_web_action_gphotos 表格
     $sql          = "SHOW TABLES LIKE '" . $xoopsDB->prefix('tad_web_action_gphotos') . "'";
-    $result       = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result       = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     $table_exists = ($xoopsDB->getRowsNum($result) > 0);
 
     if (!$table_exists) {
@@ -56,7 +56,7 @@ function action_update_module()
     } else {
         // 4. 檢查並修改 tad_web_action_gphotos 表格的主索引
         $sql          = "SHOW KEYS FROM " . $xoopsDB->prefix('tad_web_action_gphotos') . " WHERE Key_name = 'PRIMARY'";
-        $result       = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $result       = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $primary_keys = [];
         while ($row = $xoopsDB->fetchArray($result)) {
             $primary_keys[] = $row['Column_name'];

@@ -18,7 +18,7 @@ function news_update_module()
 
     // 取得資料表結構資訊，只查詢一次資料庫
     $sql              = "SHOW COLUMNS FROM {$table_name}";
-    $result           = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result           = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     $existing_columns = [];
     while ($row = $xoopsDB->fetchArray($result)) {
         $existing_columns[$row['Field']] = $row;

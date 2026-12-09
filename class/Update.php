@@ -183,8 +183,8 @@ class Update
         list($old_mode) = $xoopsDB->fetchRow($result);
         $old_mode       = (string) $old_mode;
 
-        $remove   = ['STRICT_TRANS_TABLES', 'STRICT_ALL_TABLES', 'NO_ZERO_DATE', 'NO_ZERO_IN_DATE', 'TRADITIONAL'];
-        $modes    = array_filter(explode(',', $old_mode), static function ($mode) use ($remove) {
+        $remove = ['STRICT_TRANS_TABLES', 'STRICT_ALL_TABLES', 'NO_ZERO_DATE', 'NO_ZERO_IN_DATE', 'TRADITIONAL'];
+        $modes  = array_filter(explode(',', $old_mode), static function ($mode) use ($remove) {
             return '' !== $mode && !in_array(strtoupper($mode), $remove, true);
         });
         $new_mode = implode(',', $modes);
@@ -207,8 +207,8 @@ class Update
 
     // 將模組資料表轉為 utf8mb4，並把日期欄位改為可為 NULL、零日期改存 NULL（可重複執行）
     // 每張表只下一個 ALTER（只重建一次）；由小到大處理，開始處理下一張表前若已超過時間預算就先停
-    // 回傳尚未轉換的資料表數，剩下的於下次更新模組時繼續
-    public static function convert_tables($time_budget = 60)
+    // 回傳尚未轉換的資料表數，剩下的於下次更新模組時繼續（$time_budget <= 0 表示不限時間，供 CLI 執行）
+    public static function convert_tables($time_budget = 20)
     {
         global $xoopsDB;
 
@@ -253,7 +253,7 @@ class Update
             if (empty($alter)) {
                 continue;
             }
-            if (microtime(true) - $start > $time_budget) {
+            if ($time_budget > 0 && microtime(true) - $start > $time_budget) {
                 $remain++;
                 continue;
             }
@@ -287,8 +287,8 @@ class Update
     }
 
     // 將家長的明文密碼轉為雜湊（已雜湊或空白者略過，可重複執行）
-    // bcrypt 每筆約 50～180 毫秒，超過時間預算就先停，剩下的於下次更新模組或家長登入時再轉
-    public static function hash_parent_passwords($time_budget = 20)
+    // bcrypt 每筆約 50～180 毫秒，超過時間預算就先停，剩下的於下次更新模組或家長登入時再轉（$time_budget <= 0 表示不限時間，供 CLI 執行）
+    public static function hash_parent_passwords($time_budget = 10)
     {
         global $xoopsDB;
 
@@ -317,7 +317,7 @@ class Update
         $done  = 0;
         $sql   = "UPDATE `{$table}` SET `ParentPasswd`=? WHERE `ParentID`=?";
         foreach ($plain as $ParentID => $ParentPasswd) {
-            if (microtime(true) - $start > $time_budget) {
+            if ($time_budget > 0 && microtime(true) - $start > $time_budget) {
                 break;
             }
             Utility::query($sql, 'si', [password_hash($ParentPasswd, PASSWORD_DEFAULT), $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);

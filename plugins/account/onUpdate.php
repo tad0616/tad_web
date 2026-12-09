@@ -17,7 +17,7 @@ function account_update_module()
 
     // 檢查並修改 AccountIncome 和 AccountOutgoings 欄位類型
     $sql    = "SHOW COLUMNS FROM {$table_name} WHERE `Field` = 'AccountIncome'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($result && $xoopsDB->getRowsNum($result) > 0) {
         $row = $xoopsDB->fetchArray($result);
         if ($row['Type'] == 'smallint(6)') {

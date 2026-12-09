@@ -18,16 +18,19 @@ function xoops_module_update_tad_web($module, $old_version)
 
     // 資料表仍有零日期預設值時，strict 模式下任何 ALTER 都會失敗，更新期間先放寬本連線的 sql_mode
     $old_sql_mode = Update::relax_sql_mode();
+    $update_start = microtime(true);
 
     Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web");
     Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web/my_webs_data");
-    // 清除「我的網站」快取（舊版管理員檢視他站時會寫入錯誤的清單）
-    foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/my_webs_data/*.json') as $my_webs_data_file) {
-        is_file($my_webs_data_file) && unlink($my_webs_data_file);
-    }
-    // 清除各網站區塊內容快取（舊版快取可能含未跳脫的內容標題）
-    foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/*/web_blocks.json') as $web_blocks_file) {
-        is_file($web_blocks_file) && unlink($web_blocks_file);
+    if (!_IS_EZCLASS) {
+        // 清除「我的網站」快取（舊版管理員檢視他站時會寫入錯誤的清單）
+        foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/my_webs_data/*.json') as $my_webs_data_file) {
+            is_file($my_webs_data_file) && unlink($my_webs_data_file);
+        }
+        // 清除各網站區塊內容快取（舊版快取可能含未跳脫的內容標題）
+        foreach ((array) glob(XOOPS_VAR_PATH . '/tad_web/*/web_blocks.json') as $web_blocks_file) {
+            is_file($web_blocks_file) && unlink($web_blocks_file);
+        }
     }
     Utility::mk_dir(XOOPS_ROOT_PATH . '/uploads/tad_web');
     //重新產生外掛設定
@@ -35,10 +38,9 @@ function xoops_module_update_tad_web($module, $old_version)
     //重新產生區塊設定
     get_dir_blocks('force');
 
-    // 移除menu選單
-    Update::drop_menu_plugin();
-
     if (!_IS_EZCLASS) {
+        // 移除menu選單
+        Update::drop_menu_plugin();
         //修改討論區相關欄位
         Update::chk_tad_web_discuss();
 
@@ -78,16 +80,26 @@ function xoops_module_update_tad_web($module, $old_version)
     Update::chk_plugin_update();
     Update::fiexd_block();
     Update::del_dir_plugins_json();
-    Update::fix_sql_tables();
-    // 轉為 utf8mb4、日期欄位改為可為 NULL（須在 fix_sql_tables() 之後、add_query_indexes() 之前）
-    $remain = Update::convert_tables();
-    if ($remain > 0 && is_object($module) && method_exists($module, 'setErrors')) {
-        $remain_msg = defined('_MI_TCW_CONVERT_TABLES_REMAIN') ? _MI_TCW_CONVERT_TABLES_REMAIN : '%d table(s) not converted yet, please update the module again.';
-        $module->setErrors(sprintf($remain_msg, $remain));
+    if (!_IS_EZCLASS) {
+        Update::fix_sql_tables();
+        // 轉為 utf8mb4、日期欄位改為可為 NULL（須在 fix_sql_tables() 之後、add_query_indexes() 之前）
+        // 共用整體時間預算（20 秒），避免超過 nginx 預設 60 秒逾時
+        $budget = max(5, 20 - (microtime(true) - $update_start));
+        $remain = Update::convert_tables($budget);
+        if ($remain > 0) {
+            if (is_object($module) && method_exists($module, 'setErrors')) {
+                $remain_msg = defined('_MI_TCW_CONVERT_TABLES_REMAIN') ? _MI_TCW_CONVERT_TABLES_REMAIN : '%d table(s) not converted yet, please update the module again.';
+                $module->setErrors(sprintf($remain_msg, $remain));
+            }
+        } else {
+            Update::add_query_indexes();
+            Update::add_parent_reset_cols();
+            $hash_budget = 20 - (microtime(true) - $update_start);
+            if ($hash_budget > 1) {
+                Update::hash_parent_passwords(min(10, $hash_budget));
+            }
+        }
     }
-    Update::add_query_indexes();
-    Update::add_parent_reset_cols();
-    Update::hash_parent_passwords();
     Update::restore_sql_mode($old_sql_mode);
 
     return true;

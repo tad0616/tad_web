@@ -17,7 +17,7 @@ function video_update_module()
 
     // 檢查並新增 VideoSort 欄位
     $sql    = "SHOW COLUMNS FROM {$table_name} LIKE 'VideoSort'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     if ($result && $xoopsDB->getRowsNum($result) == 0) {
         // VideoSort 欄位不存在，新增它

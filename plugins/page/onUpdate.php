@@ -31,7 +31,7 @@ function page_update_module()
 
     // 2. 檢查並修改 PageSort 欄位類型
     $sql    = "SHOW Fields FROM {$table_name} where `Field`='PageSort' and `Type` like 'smallint%'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     $all    = $xoopsDB->fetchRow($result);
     if (false === $all) {
         $sql = "ALTER TABLE {$table_name} CHANGE `PageSort` `PageSort` SMALLINT NOT NULL DEFAULT 0 COMMENT '排序'";
@@ -42,7 +42,7 @@ function page_update_module()
 
     // 3. 檢查並新增 PageCSS 欄位
     $sql    = "SHOW COLUMNS FROM {$table_name} LIKE 'PageCSS'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if (!$xoopsDB->getRowsNum($result)) {
         $sql = "ALTER TABLE {$table_name} ADD `PageCSS` TEXT NOT NULL COMMENT '文章樣式'";
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);

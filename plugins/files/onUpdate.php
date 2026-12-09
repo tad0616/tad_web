@@ -17,7 +17,7 @@ function files_update_module()
 
     // 檢查並新增檔案連結欄位
     $sql    = "SHOW COLUMNS FROM {$table_name} LIKE 'file_link'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if (!$xoopsDB->getRowsNum($result)) {
         $sql = "ALTER TABLE {$table_name} ADD `file_link` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '檔案連結',
                ADD `file_description` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '檔案說明或檔名' AFTER `file_date`";

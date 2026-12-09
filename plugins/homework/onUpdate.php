@@ -17,7 +17,7 @@ function homework_update_module()
 
     // 1. 檢查並修改 tad_web_homework 表，新增 HomeworkPostDate 欄位
     $sql    = "SHOW COLUMNS FROM " . $xoopsDB->prefix('tad_web_homework') . " LIKE 'HomeworkPostDate'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($xoopsDB->getRowsNum($result) == 0) {
         // 修改 toCal 欄位註解並新增 HomeworkPostDate 欄位
         $sql = 'ALTER TABLE ' . $xoopsDB->prefix('tad_web_homework') .
@@ -35,7 +35,7 @@ function homework_update_module()
 
     // 2. 檢查並建立 tad_web_homework_content 表格
     $sql    = "SHOW TABLES LIKE '" . $xoopsDB->prefix('tad_web_homework_content') . "'";
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     if ($xoopsDB->getRowsNum($result) == 0) {
         $sql = 'CREATE TABLE `' . $xoopsDB->prefix('tad_web_homework_content') . "` (
           `HomeworkID` SMALLINT(6) UNSIGNED NOT NULL COMMENT '編號',
