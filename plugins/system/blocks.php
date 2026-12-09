@@ -69,8 +69,9 @@ function rrssb($WebID, $config = [])
 function moedict($WebID, $config = [])
 {
 
-    $ColorBox = new ColorBox('#get_moedict');
-    $ColorBox->render();
+    $ColorBox = new ColorBox();
+    // 只載入 JS／CSS，彈出視窗由樣板的按鈕與 Enter 事件開啟（區塊快取時仍有效）
+    $ColorBox->render(false);
     $block['main_data'] = true;
 
     return $block;
@@ -80,8 +81,9 @@ function moedict($WebID, $config = [])
 function dreye($WebID, $config = [])
 {
 
-    $ColorBox = new ColorBox('#get_dreyedict', '640');
-    $ColorBox->render();
+    $ColorBox = new ColorBox();
+    // 只載入 JS／CSS，彈出視窗由樣板的按鈕與 Enter 事件開啟（區塊快取時仍有效）
+    $ColorBox->render(false);
     $block['main_data'] = true;
 
     return $block;
@@ -90,8 +92,9 @@ function dreye($WebID, $config = [])
 //WIKI維基百科查詢
 function wiki($WebID, $config = [])
 {
-    $ColorBox = new ColorBox('#get_wiki');
-    $ColorBox->render();
+    $ColorBox = new ColorBox();
+    // 只載入 JS／CSS，彈出視窗由樣板的按鈕與 Enter 事件開啟（區塊快取時仍有效）
+    $ColorBox->render(false);
     $block['main_data'] = true;
 
     return $block;

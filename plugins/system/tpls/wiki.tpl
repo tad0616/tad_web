@@ -2,19 +2,25 @@
 <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_title.tpl"}>
 <script type="text/javascript">
     $(document).ready(function(){
-        $("#get_wiki").click(function(event) {
-            $("#get_wiki").attr("href","https://zh.m.wikipedia.org/wiki/"+$('#search_wiki').val());
+        // 直接以 $.colorbox() 開啟，不依賴區塊函式另外輸出的綁定（區塊快取時不會輸出）
+        function open_wiki() {
+            $.colorbox({
+                href: "https://zh.m.wikipedia.org/wiki/" + encodeURIComponent($('#search_wiki').val()),
+                iframe: true,
+                width: '80%',
+                height: '90%'
+            });
+        }
+
+        $("#get_wiki").on('click', function(event) {
+            event.preventDefault();
+            open_wiki();
         });
 
-        $("#search_wiki").keypress(function(e){
-            code = (e.keyCode ? e.keyCode : e.which);
-            if (code == 13)
-            {
-                $.colorbox({
-                href:"https://zh.m.wikipedia.org/wiki/"+$('#search_wiki').val(),
-                iframe:true ,
-                width:'80%' ,
-                height:'90%'});
+        $("#search_wiki").on('keypress', function(e) {
+            if ('Enter' === e.key || 13 == e.which) {
+                e.preventDefault();
+                open_wiki();
             }
         });
     });
