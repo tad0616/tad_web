@@ -1,8 +1,77 @@
-Tad Web 2.3 (Released 2026-08-20)
+Tad Web 2.4 (Released 2026-12-09)
+====================================
+1. Fixed several security issues including SQL injection, server-side request forgery and cross-site scripting
+2. Fixed plugin loading and link URLs not being checked for their source
+3. Website settings can now only change color and layout related options
+4. Fixed the calendar showing content the user has no permission to read
+5. Removed SQL statements and server paths from error messages
+6. Fixed how the menu cache file is generated and the permission check for disk space
+7. Fixed PHP 8.5 and XOOPS 2.7 compatibility issues
+8. Fixed the marquee, tag cloud and settings page not working under jQuery 4
+9. Fixed tooltips, buttons and layout not working under Bootstrap 5
+10. Fixed the admin list and "My websites" list only showing the first item, and the popular block ranking failing on MySQL 8
+11. Fixed all tables being rebuilt on every module update
+12. Fixed guests or non-owners being able to add, edit or delete website content
+13. Fixed being able to edit or delete other websites' posts, categories, blocks and student data
+14. Assistants can now only edit or delete content they posted themselves
+15. Fixed blocks, class schedules, sorting and other features not checking permissions
+16. Attachment downloads now check read permission
+17. Removed the unused contact book conversion and folder cleanup tools
+18. Fixed deleting a single category clearing all data of the plugin (including all students)
+19. Fixed the poster being forgeable when adding contact book entries, pages and news
+20. Fixed parent account activation showing failure even when successful and not notifying the teacher
+21. Parent registration, activation and password emails no longer send a copy to the developer
+22. Fixed invalid sort values when adding a website in the admin area
+23. Add, edit and delete actions in the front and admin areas now verify the form source, and deletion uses POST, to prevent cross-site request forgery
+24. Fixed wrong parameters in the admin website deletion confirm link and the homework deletion link
+25. Fixed Smarty 4 and 5 compatibility; templates no longer use PHP functions as modifiers
+26. Removed old block templates; minimum requirements are now XOOPS 2.5.11 and PHP 8.3
+27. Fixed many undefined variable and duplicate constant warnings under PHP 8
+28. Fixed another site owner's websites appearing in "My websites" after an admin browsed their website
+29. Fixed the wrong display condition of the "Previous" button on page articles
+30. Fixed undefined variable warnings in templates
+31. Fixed blank student names when the owner views parent data, and the wrong selected font option for block title images
+32. Fixed blank or error pages when no student, parent, category or block is specified
+33. Fixed news tag filtering not working and warnings on the tag search page
+34. Google Photos album URLs in activity albums are checked before saving, and fixed error messages when album fetching fails
+35. Fixed an error page when posting an admin notice without selecting recipients
+36. Fixed PHP 8 warnings when form fields or login data do not exist
+37. Fixed duplicate language constant and undefined variable warnings on plugin settings pages
+38. Fixed warnings when opening a non-existent category, a plugin page without a website, or news with empty content
+39. Fixed the RSS feed format error that prevented it from being read
+40. Fixed a security issue allowing malicious code in website names, titles, categories, plugin titles and student names
+41. Fixed warnings on the ranking page
+42. Frequently used links only accept http/https URLs, fixing a security issue allowing malicious links to be saved
+43. Website color settings only accept valid color values, fixing a security issue allowing malicious code to be saved
+44. Fixed the calendar showing event titles from disabled categories, read-restricted categories and disabled websites
+45. Fixed the permission denied message showing server file paths
+46. Fixed PHP deprecation warnings when generating website title images
+47. Fixed the closed website list only showing one website and the "Enable website" link in the menu block not working
+48. Fixed undefined index warnings on the discussion board and class schedule subject settings pages
+49. Fixed a security issue allowing malicious code in plugin titles, descriptions, tags, class schedules and link URLs; URL fields only accept http/https
+50. Fixed YouTube URLs not being saved when editing a video
+51. Fixed undefined index warnings on the export settings page and content not being listed by category
+52. Fixed guests being able to open the export settings page and see the website content list
+53. Improved database query performance of the admin website list, contact book, discussion board, activity list, page block and album block
+54. Fixed a security issue allowing malicious code in photo URLs and captions of the activity album block and activity list
+55. Fixed the Moedict, Dr.eye and Wikipedia lookup block buttons sometimes leaving the site instead of opening a lookup window
+56. Improved database query performance of tags, the discussion board and the user website list
+57. Parent passwords are now stored as hashes, forgotten passwords now send a new random password, and fixed an error page when resetting a forgotten password
+58. Removed the bundled Guzzle package; Google Photos fetching now uses PHP's built-in cURL, avoiding deprecation warnings on PHP 8.4 and above
+59. Fixed a blank page and failed photo upload after a parent saves their profile
+60. Fixed warnings and a wrong release date on the admin "About" page
+61. Tables now use utf8mb4, so emoji and other special characters can be stored
+62. Unset dates are now stored as empty (NULL), fixing failures to install, update the module and save data under MySQL 8's default strict mode (large sites may need to run "Update module" two or more times to finish the conversion)
+63. Forgotten parent passwords now send a confirmation link; the new password only takes effect after opening it and pressing the confirm button, the old password keeps working until then, and request frequency is limited
+64. Fixed error messages when guests open unpublished or non-existent news
+65. Fixed warnings when parents post on the discussion board and when the system sends email
+
+Tad Web 2.3 (Released 2026-09-04)
 ====================================
 1. Fixed an issue with incorrect space checks
 2. Fixed a security issue
 3. Fixed an issue with incomplete tables
+4. Changed the database engine to InnoDB with utf8mb4 as the default character set
 
 Tad Web 2.2 (Released 2025-12-05)
 ====================================
