@@ -2,57 +2,37 @@
     <{$delete_tad_web_notice_func|default:''}>
 <{/if}>
 
-<h2 class="text-center"><{$NoticeTitle|default:''}></h2>
+<div class="tw-panel-white">
+    <h2 class="tw-section-title mb-3"><{$NoticeTitle|default:''}></h2>
 
-<!--通知內容-->
-<div class="row">
-    <label class="col-md-3 text-right text-end">
-        <{$smarty.const._MA_TADWEB_NOTICECONTENT}>
-    </label>
-    <div class="col-md-9">
-        <div class="my-border">
-            <{$NoticeContent|default:''}>
+    <div class="tw-panel mb-3">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <strong><{$smarty.const._MA_TADWEB_NOTICEWHO}>：</strong>
+                <span><{$NoticeWho|default:''|escape:'html'}></span>
+            </div>
+            <div class="col-md-6">
+                <strong><{$smarty.const._MA_TADWEB_NOTICEDATE}>：</strong>
+                <span><{$NoticeDate|default:''|escape:'html'}></span>
+            </div>
         </div>
     </div>
-</div>
 
-<!--通知網站-->
-<!--div class="row">
-    <label class="col-md-3 text-right text-end">
-        <{$smarty.const._MA_TADWEB_NOTICEWEB}>
-    </label>
-    <div class="col-md-9">
-        <div class="my-border">
-            <{$NoticeWeb|default:''}>
-        </div>
+    <div class="mb-4">
+        <{$NoticeContent|default:''}>
     </div>
-</div-->
 
-<!--通知對象-->
-<div class="row">
-    <label class="col-md-3 text-right text-end">
-        <{$smarty.const._MA_TADWEB_NOTICEWHO}>
-    </label>
-    <div class="col-md-9">
-        <{$NoticeWho|default:''}>
+    <div class="tw-form-footer justify-content-end">
+        <{if $smarty.session.tad_web_adm|default:false}>
+            <a href="<{$xoops_url}>/modules/tad_web/admin/notice.php?op=tad_web_notice_form&NoticeID=<{$NoticeID|default:''}>" class="btn btn-warning">
+                <i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}>
+            </a>
+            <a href="javascript:delete_tad_web_notice_func(<{$NoticeID|default:''}>);" class="btn btn-danger">
+                <i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}>
+            </a>
+        <{/if}>
+        <a href="<{$action|default:''}>" class="btn btn-outline-dark">
+            <i class="fa fa-house" aria-hidden="true"></i> <{$smarty.const._TAD_HOME}>
+        </a>
     </div>
-</div>
-
-<!--通知日期-->
-<div class="row">
-    <label class="col-md-3 text-right text-end">
-        <{$smarty.const._MA_TADWEB_NOTICEDATE}>
-    </label>
-    <div class="col-md-9">
-        <{$NoticeDate|default:''}>
-    </div>
-</div>
-
-<div class="text-right text-end">
-    <{if $smarty.session.tad_web_adm|default:false}>
-        <a href="javascript:delete_tad_web_notice_func(<{$NoticeID|default:''}>);" class="btn btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
-        <a href="<{$xoops_url}>/modules/tad_web/admin/notice.php?op=tad_web_notice_form&NoticeID=<{$NoticeID|default:''}>" class="btn btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a>
-        <a href="<{$xoops_url}>/modules/tad_web/admin/notice.php?op=tad_web_notice_form" class="btn btn-primary"><i class="fa fa-square-plus" aria-hidden="true"></i>  <{$smarty.const._TAD_ADD}></a>
-    <{/if}>
-    <a href="<{$action|default:''}>" class="btn btn-success"><{$smarty.const._TAD_HOME}></a>
 </div>

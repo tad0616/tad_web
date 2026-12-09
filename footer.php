@@ -8,7 +8,8 @@ use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 use Xmf\Request;
 
-$xoTheme->addStylesheet('modules/tad_web/css/module.css');
+$mod_css_v = file_exists(XOOPS_ROOT_PATH . '/modules/tad_web/css/module.css') ? filemtime(XOOPS_ROOT_PATH . '/modules/tad_web/css/module.css') : time();
+$xoTheme->addStylesheet("modules/tad_web/css/module.css?v={$mod_css_v}");
 $xoTheme->addStylesheet('modules/tadtools/css/xoops.css');
 
 $xoopsTpl->assign('op', $op);

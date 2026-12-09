@@ -1,27 +1,43 @@
+<div class="mod-tad-web">
 <{if $isMyWeb|default:false}>
     <{if $op=="delete_tad_web_chk"}>
-        <h2><{$smarty.const._MD_TCW_WILL_DEL}></h2>
-        <form action="config.php" method="post" class="myForm">
-            <table class="table table-striped table-bordered table-hover">
-                <tr>
-                    <th><{$smarty.const._MD_TCW_CATE_PLUGIN_TITLE}></th>
-                    <th><{$smarty.const._MD_TCW_PLUGIN_TOTAL}></th>
-                </tr>
-                <{foreach from=$plugins item=plugin}>
-                    <tr>
-                        <td>
-                            <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.PluginTitle|escape:'html'}></a>
-                        </td>
-                        <td style="text-align: center;">
-                            <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.total}></a>
-                        </td>
-                    </tr>
-                <{/foreach}>
-            </table>
-            <input type="hidden" name="op" value="delete_tad_web">
-            <input type="hidden" name="WebID" value="<{$WebID|default:''}>">
-            <button type="submit" class="btn btn-danger"><{$smarty.const._MD_TCW_DELETE}></button>
-        </form>
+        <div class="tw-card">
+            <div class="tw-front-header">
+                <h2 class="tw-front-title text-danger">
+                    <i class="fa fa-triangle-exclamation" aria-hidden="true"></i>
+                    <{$smarty.const._MD_TCW_WILL_DEL}>
+                </h2>
+            </div>
+            <form action="config.php" method="post" class="myForm">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th scope="col"><{$smarty.const._MD_TCW_CATE_PLUGIN_TITLE}></th>
+                                <th scope="col" class="text-center"><{$smarty.const._MD_TCW_PLUGIN_TOTAL}></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <{foreach from=$plugins item=plugin}>
+                                <tr>
+                                    <td>
+                                        <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.PluginTitle|escape:'html'}></a>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="<{$plugin.dirname}>.php?WebID=<{$WebID|default:''}>" target="_blank"><{$plugin.total}></a>
+                                    </td>
+                                </tr>
+                            <{/foreach}>
+                        </tbody>
+                    </table>
+                </div>
+                <input type="hidden" name="op" value="delete_tad_web">
+                <input type="hidden" name="WebID" value="<{$WebID|default:''}>">
+                <div class="tw-action-bar justify-content-center">
+                    <button type="submit" class="btn btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._MD_TCW_DELETE}></button>
+                </div>
+            </form>
+        </div>
     <{else}>
         <script type="text/javascript" src="<{$xoops_url}>/modules/tadtools/jqueryCookie/jquery.cookie.js"></script>
         <script type="text/javascript">
@@ -91,3 +107,4 @@
         </div>
     <{/if}>
 <{/if}>
+</div>

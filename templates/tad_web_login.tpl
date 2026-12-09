@@ -25,9 +25,9 @@
 </div>
 
 
-<nav id="c-menu--slide-right" class="c-menu c-menu--slide-right">
-    <button class="c-menu__close"><{$smarty.const._MD_TCW_WEB_CLOSE_MENU}> &rarr;</button>
-    <div style="margin-left:10px;">
+<nav id="c-menu--slide-right" class="c-menu c-menu--slide-right mod-tad-web">
+    <button type="button" class="c-menu__close"><{$smarty.const._MD_TCW_WEB_CLOSE_MENU}> &rarr;</button>
+    <div class="p-3">
         <{if $LoginMemNickName|default:''==""}>
             <script type="text/javascript">
                 $(document).ready(function() {

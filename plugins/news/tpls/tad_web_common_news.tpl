@@ -6,117 +6,116 @@
             });
         </script>
         <{foreach from=$news_data key=i item=news}>
-            <{if $news.NewsContent|default:false}>
-                <h3>
-                    <{$news.Date}>
-                    <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
-                    <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
-
-                    <{*if $news.isCanEdit*}>
+            <article class="my-border list_new">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h3 class="h5 mb-0 fw-bold">
+                        <span class="tw-pill tw-pill-muted me-2"><{$news.Date}></span>
+                        <{if isset($news.cate.CateID)}>
+                            <a href="news.php?WebID=<{$WebID|default:''}>&CateID=<{$news.cate.CateID}>" class="tw-pill me-1"><{$news.cate.CateName|escape:'html'}></a>
+                        <{/if}>
+                        <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>" class="text-decoration-none"><{$news.NewsTitle|escape:'html'}></a>
+                        <{if $news.NewsEnable!=1}><span class="badge rounded-pill bg-secondary ms-1"><{$smarty.const._MD_TCW_NEWS_DRAFT}></span><{/if}>
+                    </h3>
                     <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
-                        <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
-                        <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$news.NewsID}>"class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
-                    <{/if}>
-                </h3>
-                <div class="my-border list_new" style="min-height: 100px; overflow: auto; line-height: 1.8; ">
-                    <{if isset($news.cate.CateID)}>
-                        <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$WebID|default:''}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName|escape:'html'}></a></span>
-                    <{/if}>
-                    <{$news.NewsContent}>
-                    <{if $news.more|default:false}>
-                        <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$smarty.const._MD_TCW_READ_MORE}></a>
+                        <span class="tw-inline-tools">
+                            <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning" title="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil" aria-hidden="true"></i><span class="visually-hidden">edit</span></a>
+                            <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger" title="<{$smarty.const._TAD_DEL}>"><i class="fa fa-trash" aria-hidden="true"></i><span class="visually-hidden">delete</span></a>
+                        </span>
                     <{/if}>
                 </div>
-            <{else}>
-                <div class="my-border" style="height: 100px; overflow: auto; line-height: 1.8; ">
-                <h3>
-                    <{$news.Date}>
-                    <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
-                    <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
-
-                    <{*if $news.isCanEdit*}>
-                    <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
-                    <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
-                    <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
-                    <{/if}>
-                </h3>
-                </div>
-            <{/if}>
+                <{if $news.NewsContent|default:false}>
+                    <div class="mt-2" style="overflow: auto; line-height: 1.8;">
+                        <{$news.NewsContent}>
+                        <{if $news.more|default:false}>
+                            <div class="mt-2 text-end">
+                                <a href="news.php?WebID=<{$WebID|default:''}>&NewsID=<{$news.NewsID}>" class="tw-pill"><{$smarty.const._MD_TCW_READ_MORE}></a>
+                            </div>
+                        <{/if}>
+                    </div>
+                <{/if}>
+            </article>
         <{/foreach}>
     <{else}>
         <{if $web_display_mode=='index' and $news_data|default:false}>
-            <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
-                <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$news.PluginTitle|default:''|escape:'html'}>"></a>
-            <{else}>
-                <h3><a href="<{$xoops_url}>/modules/tad_web/news.php"><{$news.PluginTitle|default:''|escape:'html'}></a></h3>
-            <{/if}>
+            <div class="tw-section-heading">
+                <{if "$xoops_rootpath/uploads/tad_web/0/image/`$dirname`.png"|file_exists}>
+                    <a href="<{$xoops_url}>/modules/tad_web/<{$dirname|default:''}>.php"><img src="<{$xoops_url}>/uploads/tad_web/0/image/<{$dirname|default:''}>.png" alt="<{$news.PluginTitle|default:''|escape:'html'}>"></a>
+                <{else}>
+                    <h3><a href="<{$xoops_url}>/modules/tad_web/news.php" class="text-decoration-none"><{$news.PluginTitle|default:''|escape:'html'}></a></h3>
+                <{/if}>
+            </div>
         <{elseif $web_display_mode=='index_plugin'}>
-            <h2><a href="<{$xoops_url}>/modules/tad_web/"><i class="fa fa-home"></i></a> <{$news.PluginTitle|default:''|escape:'html'}></h2>
+            <div class="tw-front-header">
+                <h2 class="tw-front-title"><a href="<{$xoops_url}>/modules/tad_web/" aria-label="Home"><i class="fa fa-home" aria-hidden="true"></i></a> <{$news.PluginTitle|default:''|escape:'html'}></h2>
+            </div>
         <{/if}>
 
-        <table class="footable table common_table">
-            <thead>
-                <tr>
-                    <th data-hide="phone" style="width:100px;text-align:center;">
-                        <{$smarty.const._MD_TCW_NEWSDATE}>
-                    </th>
-                    <th data-class="expand">
-                        <{$smarty.const._MD_TCW_NEWS}>
-                    </th>
-                    <th data-hide="phone" class="common_counter" style="text-align: center;">
-                        <{$smarty.const._MD_TCW_NEWSCOUNTER}>
-                    </th>
-                    <{if $web_display_mode=="index" or $web_display_mode=="index_plugin"}>
-                        <th data-hide="phone" class="common_team" style="text-align: center;">
-                        <{$smarty.const._MD_TCW_TEAMID}>
+        <div class="table-responsive">
+            <table class="footable table common_table">
+                <thead>
+                    <tr>
+                        <th scope="col" data-hide="phone" style="width:110px;" class="text-center">
+                            <{$smarty.const._MD_TCW_NEWSDATE}>
                         </th>
-                    <{/if}>
-                </tr>
-            </thead>
-            <{foreach from=$news_data item=news}>
-                <tr>
-                    <td style="text-align:center;"><{$news.Date}></td>
-                    <td>
-                        <{if isset($news.cate.CateID)}>
-                            <span class="badge badge-success bg-success"><a href="news.php?WebID=<{$news.WebID}>&CateID=<{$news.cate.CateID}>" style="color: #FFFFFF;"><{$news.cate.CateName|escape:'html'}></a></span>
+                        <th scope="col" data-class="expand">
+                            <{$smarty.const._MD_TCW_NEWS}>
+                        </th>
+                        <th scope="col" data-hide="phone" class="common_counter text-center">
+                            <{$smarty.const._MD_TCW_NEWSCOUNTER}>
+                        </th>
+                        <{if $web_display_mode=="index" or $web_display_mode=="index_plugin"}>
+                            <th scope="col" data-hide="phone" class="common_team text-center">
+                                <{$smarty.const._MD_TCW_TEAMID}>
+                            </th>
                         <{/if}>
-                        <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>"><{$news.NewsTitle|escape:'html'}></a>
-                        <{if $news.NewsEnable!=1}>[<{$smarty.const._MD_TCW_NEWS_DRAFT}>]<{/if}>
+                    </tr>
+                </thead>
+                <tbody>
+                    <{foreach from=$news_data item=news}>
+                        <tr>
+                            <td class="text-center text-nowrap"><{$news.Date}></td>
+                            <td>
+                                <{if isset($news.cate.CateID)}>
+                                    <a href="news.php?WebID=<{$news.WebID}>&CateID=<{$news.cate.CateID}>" class="tw-pill me-1"><{$news.cate.CateName|escape:'html'}></a>
+                                <{/if}>
+                                <a href="news.php?WebID=<{$news.WebID}>&NewsID=<{$news.NewsID}>" class="fw-semibold"><{$news.NewsTitle|escape:'html'}></a>
+                                <{if $news.NewsEnable!=1}><span class="badge rounded-pill bg-secondary ms-1"><{$smarty.const._MD_TCW_NEWS_DRAFT}></span><{/if}>
 
-                        <{*if $news.isCanEdit*}>
-                        <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
-                            <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger"><i class="fa fa-trash"></i><span class="sr-only visually-hidden">delete</span></a>
-                            <a href="news.php?WebID=<{$news.WebID}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning"><i class="fa fa-pencil"></i><span class="sr-only visually-hidden">edit</span></a>
-                        <{/if}>
-                    </td>
-                    <td style="text-align:center;">
-                        <{$news.NewsCounter}>
-                    </td>
-                    <{if $web_display_mode=="index" or $web_display_mode=="index_plugin"}>
-                        <td style="text-align:center;" class="common_team_content">
-                            <{$news.WebTitle}>
-                        </td>
-                    <{/if}>
-                </tr>
-            <{/foreach}>
-        </table>
+                                <{if ($WebID|default:false && $isMyWeb|default:false) || $smarty.session.tad_web_adm|default:false || (isset($news.cate.CateID) && isset($smarty.session.isAssistant.news) && $news.cate.CateID == $smarty.session.isAssistant.news)}>
+                                    <span class="tw-inline-tools">
+                                        <a href="news.php?WebID=<{$news.WebID}>&op=edit_form&NewsID=<{$news.NewsID}>" class="text-warning" title="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil" aria-hidden="true"></i><span class="visually-hidden">edit</span></a>
+                                        <a href="javascript:delete_news_func(<{$news.NewsID}>);" class="text-danger" title="<{$smarty.const._TAD_DEL}>"><i class="fa fa-trash" aria-hidden="true"></i><span class="visually-hidden">delete</span></a>
+                                    </span>
+                                <{/if}>
+                            </td>
+                            <td class="text-center">
+                                <{$news.NewsCounter}>
+                            </td>
+                            <{if $web_display_mode=="index" or $web_display_mode=="index_plugin"}>
+                                <td class="text-center common_team_content">
+                                    <{$news.WebTitle}>
+                                </td>
+                            <{/if}>
+                        </tr>
+                    <{/foreach}>
+                </tbody>
+            </table>
+        </div>
     <{/if}>
 
-    <{if $news_data|default:false}>
-        <{if $web_display_mode=='index_plugin' or $web_display_mode=='home_plugin'}>
-            <{$bar|default:''}>
-        <{/if}>
+    <{if $web_display_mode=='index_plugin' or $web_display_mode=='home_plugin'}>
+        <{$bar|default:''}>
     <{/if}>
 
-    <div style="text-align:right; margin: 0px 0px 10px;">
+    <div class="tw-footer-actions">
         <{if $web_display_mode=='index'}>
-            <a href="news.php" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_NEWS_SHORT}></a>
+            <a href="news.php" class="btn btn-primary btn-sm"><i class="fa fa-info-circle" aria-hidden="true"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_NEWS_SHORT}></a>
         <{elseif $web_display_mode=='home' or $NewsDefCateID|default:false}>
-            <a href="news.php?WebID=<{$WebID|default:''}>" class="btn btn-primary <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-info-circle"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_NEWS_SHORT}></a>
+            <a href="news.php?WebID=<{$WebID|default:''}>" class="btn btn-primary btn-sm"><i class="fa fa-info-circle" aria-hidden="true"></i> <{$smarty.const._MD_TCW_MORE}><{$smarty.const._MD_TCW_NEWS_SHORT}></a>
         <{/if}>
 
         <{if $isMyWeb|default:false and $WebID|default:false}>
-            <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form" class="btn btn-info <{if $web_display_mode=='index'}>btn-sm btn-xs<{/if}>"><i class="fa fa-plus"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MD_TCW_NEWS_SHORT}></a>
+            <a href="news.php?WebID=<{$WebID|default:''}>&op=edit_form" class="btn btn-info btn-sm"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._MD_TCW_ADD}><{$smarty.const._MD_TCW_NEWS_SHORT}></a>
         <{/if}>
     </div>
 <{/if}>

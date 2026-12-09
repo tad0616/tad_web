@@ -43,17 +43,17 @@
     <div id="c-button--slide-right"></div>
 </div>
 
-<nav id="c-menu--slide-right" class="c-menu c-menu--slide-right" style="background: #ffffff; color:#000000;">
-    <button class="c-menu__close"><{$smarty.const._MD_TCW_WEB_CLOSE_MENU}> &rarr;</button>
+<nav id="c-menu--slide-right" class="c-menu c-menu--slide-right mod-tad-web" style="background: #ffffff; color:#1c2720;">
+    <button type="button" class="c-menu__close"><{$smarty.const._MD_TCW_WEB_CLOSE_MENU}> &rarr;</button>
     <{if $marquee_arr|default:false}>
-        <div class="marquee">
+        <div class="marquee px-2 py-1">
             <{foreach from=$marquee_arr item=marquee}>
-                <i class="fa fa-chevron-circle-right"></i> <a href="index.php?WebID=<{$WebID|default:''}>&op=notice&NoticeID=<{$marquee.NoticeID}>" class="show_notice" data-fancybox-type="iframe"><{$marquee.NoticeShortDate}> <{$marquee.NoticeTitle}></a>
+                <i class="fa fa-chevron-circle-right" aria-hidden="true"></i> <a href="index.php?WebID=<{$WebID|default:''}>&op=notice&NoticeID=<{$marquee.NoticeID}>" class="show_notice" data-fancybox-type="iframe"><{$marquee.NoticeShortDate}> <{$marquee.NoticeTitle}></a>
             <{/foreach}>
         </div>
     <{/if}>
 
-    <div style="margin-left:10px;">
+    <div class="p-3">
         <h3><{$say_hi|default:''}></h3>
         <{if $smarty.session.tad_web_adm|default:false}>
         <div style="font-size: 0.7rem; color:rgb(180, 76, 76)"><{$adm_defaltWebName|default:''}></div>

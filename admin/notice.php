@@ -1,6 +1,7 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\AccessibilityFixer;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
@@ -250,15 +251,8 @@ function list_tad_web_notice()
 
     $myts = \MyTextSanitizer::getInstance();
 
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_notice') . '` ORDER BY `NoticeTitle`';
-
-    //getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 20, 10, null, null, 3);
-    $bar     = $PageBar['bar'];
-    $sql     = $PageBar['sql'];
-    $total   = $PageBar['total'];
-
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_notice') . '` ORDER BY `NoticeDate` DESC, `NoticeID` DESC';
+    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
     $i           = 0;
@@ -283,6 +277,8 @@ function list_tad_web_notice()
         $i++;
     }
 
+    BootstrapTable::render(false, false, true);
+
     $SweetAlert = tad_web_sweet_alert();
     $SweetAlert->render(
         'delete_tad_web_notice_func',
@@ -290,7 +286,8 @@ function list_tad_web_notice()
         'NoticeID'
     );
 
-    $xoopsTpl->assign('bar', $bar);
+    $xoopsTpl->assign('bar', '');
+    $xoopsTpl->assign('notice_count', count($all_content));
     $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
 
     $xoopsTpl->assign('all_content', $all_content);

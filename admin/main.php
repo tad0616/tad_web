@@ -146,6 +146,7 @@ function list_all_web($defCateID = '')
     $total   = $PageBar['total'];
     $result  = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     $xoopsTpl->assign('bar', $bar);
+    $xoopsTpl->assign('total_count', (int) $total);
 
     $data = [];
     $i    = 1;

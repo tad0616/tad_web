@@ -1,213 +1,636 @@
 @charset "UTF-8";
 /**
- * MyLinks module
- *
- * You may not change or alter any portion of this comment or credits
- * of supporting developers from this source code or any supporting source code
- * which is considered copyrighted (c) material of the original comment or credit authors.
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- *
- * @copyright:: XOOPS Project (https://xoops.org)
- * @license::   http://www.fsf.org/copyleft/gpl.html GNU public license
- * @package::   mylinks
- * @since::     2.5.0
- * @author:     kris <http://www.xoofoo.org>
- * @version::   $Id $
-**/
-#Slideshow_Title {
-  font-size:             20px;
-  color:                 #393e41;
-  height:                50px;
-  border-bottom:         1px solid #393e41;
-  margin-bottom:         5px;
-  line-height:           50px;
-  background-position:   left top;
-  background-repeat:     no-repeat;
-  /*text-shadow: 0 1px 0 #eee,
-         0 2px 0 #e9e9e9,
-         0 3px 0 #ddd,
-         0 4px 0 #d9d9d9,
-         0 5px 0 #ccc,
-         0 6px 1px rgba(0,0,0,.1),
-         0 0 5px rgba(0,0,0,.1),
-         0 1px 3px rgba(0,0,0,.3),
-         0 3px 5px rgba(0,0,0,.2),
-         0 5px 10px rgba(0,0,0,.35),
-         0 10px 10px rgba(0,0,0,.2);*/
-}
-.Slideshow_MediumTitle {
-  font-size:             14px;
-  color:                 #393e41;
-  /*text-shadow: 0 1px 0 #eee,
-         0 2px 0 #e9e9e9,
-         0 3px 0 #ddd,
-         0 4px 0 #d9d9d9,
-         0 5px 0 #ccc,
-         0 6px 1px rgba(0,0,0,.1),
-         0 0 5px rgba(0,0,0,.1),
-         0 1px 3px rgba(0,0,0,.3),
-         0 3px 5px rgba(0,0,0,.2),
-         0 5px 10px rgba(0,0,0,.35),
-         0 10px 10px rgba(0,0,0,.2);*/
-}
-/* Index page */
-#Slideshow_Index {
-    float:                 left;
-    padding:               0 0 0 60px;
-    background-image:      url(../images/admin/index.png);
-    background-position:   left top;
-    background-repeat:     no-repeat;
-}
-/* Help page */
-#Slideshow_Help {
-    float:                 left;
-    padding:               0 0 0 60px;
-    background-image:      url(../images/admin/help.png);
-    background-position:   left top;
-    background-repeat:     no-repeat;
-}
-/* About page */
-#Slideshow_About {
-    float:                 left;
-    padding:               0 0 0 60px;
-    background-image:      url(../images/admin/about.png);
-    background-position:   left top;
-    background-repeat:     no-repeat;
-}
-#about fieldset {
-    margin:                10px;
-    padding:               5px;
-}
-#about legend {
-    margin:                0 5px;
-    padding:               0 5px 8px 5px;
-}
-#about label, #about text {
-    display:               block;
-    float:                 left;
-    margin-bottom:         12px;
-}
-#about label {
-    text-align:            right;
-    width:                 200px;
-    padding-right:         20px;
-}
-#about br {  clear:                 both;}
-#about .txtchangelog { height:350px; overflow:auto;}
+ * tad_web 後台管理介面樣式
+ * 風格：modern-clean（現代清爽低框線）
+ * 配色：松柏墨綠（WCAG AAA 高對比 >= 7:1）
+ */
 
-fieldset p { margin-bottom: .5em;}
-
-#myid {}
-
-/* Buttons style */
-.xo-buttons a, .xo-buttons button{
-    display:block-inline;
-    margin:0 5px 0 0;
-    background: #e4e4e5 url('../images/admin/bg_button.gif') repeat-x;
-    border:1px solid #d6d6d6;
-    border-top:1px solid #dedede;
-    border-left:1px solid #dedede;
-    font-family:"Lucida Grande", Tahoma, Arial, Verdana, sans-serif;
-    font-size:100%;
-    line-height:110%;
-    text-decoration:none;
-    font-weight:bold;
-    color:#454545;
-    cursor:pointer;
-    padding:3px 8px 4px 5px; /* Links */
-}
-.xo-buttons a:hover, .xo-buttons button:hover {
-    border:1px solid #ccc;
-    border-top:1px solid #d6d6d6;
-    border-left:1px solid #d6d6d6;
-}
-.xo-buttons button{
-    width:auto;
-    overflow:visible;
-    padding:3px 8px 4px 5px; /* IE6 */
-}
-.xo-buttons button[type]{
-    padding:3px 5px 4px 5px; /* Firefox */
-    line-height:15px; /* Safari */
-}
-*:first-child+html button[type]{
-    padding:3px 8px 4px 5px; /* IE7 */
-}
-.xo-buttons button img, .xo-buttons a img{
-    margin:0 3px -3px 0 !important;
-    padding:0;
-    border:none;
-    width:16px;
-    height:16px;
-}
-.ui-corner-all { -moz-border-radius: 5px; -webkit-border-radius: 5px; }
-/* Buttons style */
-
-/* align */
-.floatright{ float:right; margin:0; padding:2px; border:0; }
-.floatleft{ float:left; margin:0; padding:2px; border:0; }
-.aligncenter{ text-align:center; margin:0; padding:2px; border:0; }
-/* align */
-
-/* label */
-.label{font-size:100%; color: #2F5376; font-weight: bold;}
-
-/* label */
-
-/* menu */
-div.rmmenuicon{
-    margin: 3px;
-    font-family: Tahoma, Arial, Helvetica;
-    text-align: center;
-}
-div.rmmenuicon a {
-    display: block; float: left;
-    height: 75px !important;
-    height: 75px;
-    width: 75px !important;
-    width: 75px;
-    vertical-align: middle;
-    text-decoration : none;
-    border: 1px solid #CCCCCC;
-    padding: 2px 5px 1px 5px;
-    margin: 3px;
-    color: #666666;
-
-    background-color: #f0f0f0;
-    -moz-border-radius: 6px;
-    -webkit-border-radius: 6px;
-    -khtml-border-radius: 6px;
-     border-radius: 6px;
-
-
-}
-div.rmmenuicon img { margin-top: 8px; margin-bottom: 8px; }
-div.rmmenuicon a span {
-    font-size: 68.75%;
-    font-weight: bold;
-    display: block;
-}
-div.rmmenuicon a:hover{
-    background-color: #FFF6C1;
-    border: 1px solid #FF9900;
-    color: #1E90FF;
-}
-div.rmmenuicon a:hover span{
-    text-decoration: none;
+/* 保留關於頁變更紀錄高度 */
+.txtchangelog,
+#about .txtchangelog {
+  height: 350px;
+  overflow: auto;
 }
 
-div.CPbigTitle{
-    font-size: 80%;
-    color: #606060;
-    background: no-repeat left top;
-    font-weight: bold;
-    height: 30px;
-    vertical-align: middle;
-    padding: 5px 0 0 40px;
-    border-bottom: 1px solid #393e41;
-}
-/* menu */
+/* ==========================================================================
+   模組後台專屬命名空間與設計系統變數
+   ========================================================================== */
+.mod-tad-web-adm {
+  --mod-primary: #14532d;
+  --mod-primary-hover: #0f3f22;
+  --mod-primary-soft: #e9f3ec;
+  --mod-panel-bg: #f6f9f6;
+  --mod-surface: #ffffff;
+  --mod-border: #d5e2d9;
+  --mod-border-subtle: #e6eee8;
+  --mod-text: #1c2720;
+  --mod-muted: #46534a;
+  --mod-success: #0f5132;
+  --mod-success-bg: #e7f5ed;
+  --mod-warning: #ffc107;
+  --mod-warning-text: #1c1917;
+  --mod-danger: #8b0000;
+  --mod-danger-hover: #6c0000;
+  --mod-danger-bg: #fdeeee;
+  --mod-info: #0f5257;
+  --mod-info-hover: #0a3b3f;
+  --mod-hint: #7a2e0e;
+  --mod-radius: 0.5rem;
+  --mod-radius-lg: 0.75rem;
+  --mod-shadow-sm: 0 1px 2px rgba(20, 83, 45, 0.06);
 
-.txtchangelog { height:350px; overflow:auto;}
+  color: var(--mod-text);
+  line-height: 1.6;
+  padding-top: 0.5rem;
+  padding-bottom: 2.5rem;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* 鍵盤焦點指示器（WCAG AAA / High Contrast Mode 相容） */
+.mod-tad-web-adm :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--mod-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   頁首工具列（無底線、清爽留白）
+   ========================================================================== */
+.mod-tad-web-adm .tw-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.25rem 0;
+}
+
+.mod-tad-web-adm .tw-page-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mod-tad-web-adm .tw-page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--mod-primary);
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mod-tad-web-adm .tw-page-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--mod-muted);
+}
+
+.mod-tad-web-adm .tw-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   無外框淺色圓角面板（搜尋／篩選／表單區）
+   ========================================================================== */
+.mod-tad-web-adm .tw-panel {
+  background-color: var(--mod-panel-bg);
+  border-radius: var(--mod-radius);
+  padding: 1.125rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.mod-tad-web-adm .tw-panel-white {
+  background-color: var(--mod-surface);
+  border: 1px solid var(--mod-border-subtle);
+  border-radius: var(--mod-radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--mod-shadow-sm);
+}
+
+/* ==========================================================================
+   列表區段標題列與筆數徽章
+   ========================================================================== */
+.mod-tad-web-adm .tw-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.mod-tad-web-adm .tw-section-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--mod-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mod-tad-web-adm .tw-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background-color: var(--mod-primary-soft);
+  color: var(--mod-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   摘要指標列（空間統計等）
+   ========================================================================== */
+.mod-tad-web-adm .tw-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+}
+
+.mod-tad-web-adm .tw-stat-item {
+  background-color: var(--mod-panel-bg);
+  border-radius: var(--mod-radius);
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--mod-primary);
+}
+
+.mod-tad-web-adm .tw-stat-label {
+  font-size: 0.875rem;
+  color: var(--mod-muted);
+  margin-bottom: 0.25rem;
+}
+
+.mod-tad-web-adm .tw-stat-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--mod-primary);
+  line-height: 1.3;
+}
+
+/* ==========================================================================
+   按鈕系統（WCAG AAA 高對比 + 44x44 觸控目標 + 置中對齊）
+   ========================================================================== */
+.mod-tad-web-adm .btn,
+.mod-tad-web-adm a.btn,
+.mod-tad-web-adm button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  line-height: 1.25;
+  font-weight: 600;
+  border-radius: var(--mod-radius);
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.mod-tad-web-adm .btn-sm,
+.mod-tad-web-adm a.btn-sm,
+.mod-tad-web-adm button.btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.mod-tad-web-adm .btn-primary,
+.mod-tad-web-adm a.btn-primary {
+  background-color: var(--mod-primary) !important;
+  border-color: var(--mod-primary) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-primary:hover,
+.mod-tad-web-adm a.btn-primary:hover {
+  background-color: var(--mod-primary-hover) !important;
+  border-color: var(--mod-primary-hover) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-success,
+.mod-tad-web-adm a.btn-success {
+  background-color: var(--mod-success) !important;
+  border-color: var(--mod-success) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-success:hover,
+.mod-tad-web-adm a.btn-success:hover {
+  background-color: #0b3d25 !important;
+  border-color: #0b3d25 !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-info,
+.mod-tad-web-adm a.btn-info {
+  background-color: var(--mod-info) !important;
+  border-color: var(--mod-info) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-info:hover,
+.mod-tad-web-adm a.btn-info:hover {
+  background-color: var(--mod-info-hover) !important;
+  border-color: var(--mod-info-hover) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-warning,
+.mod-tad-web-adm a.btn-warning {
+  background-color: var(--mod-warning) !important;
+  border-color: #e0a800 !important;
+  color: var(--mod-warning-text) !important;
+}
+
+.mod-tad-web-adm .btn-warning:hover,
+.mod-tad-web-adm a.btn-warning:hover {
+  background-color: #e0a800 !important;
+  border-color: #c69500 !important;
+  color: var(--mod-warning-text) !important;
+}
+
+.mod-tad-web-adm .btn-danger,
+.mod-tad-web-adm a.btn-danger {
+  background-color: var(--mod-danger) !important;
+  border-color: var(--mod-danger) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-danger:hover,
+.mod-tad-web-adm a.btn-danger:hover {
+  background-color: var(--mod-danger-hover) !important;
+  border-color: var(--mod-danger-hover) !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-outline-dark,
+.mod-tad-web-adm a.btn-outline-dark,
+.mod-tad-web-adm .btn-outline-secondary,
+.mod-tad-web-adm a.btn-outline-secondary {
+  background-color: #ffffff !important;
+  border-color: var(--mod-primary) !important;
+  color: var(--mod-primary) !important;
+}
+
+.mod-tad-web-adm .btn-outline-dark:hover,
+.mod-tad-web-adm a.btn-outline-dark:hover,
+.mod-tad-web-adm .btn-outline-secondary:hover,
+.mod-tad-web-adm a.btn-outline-secondary:hover {
+  background-color: var(--mod-primary-soft) !important;
+  border-color: var(--mod-primary-hover) !important;
+  color: var(--mod-primary-hover) !important;
+}
+
+.mod-tad-web-adm .btn-secondary,
+.mod-tad-web-adm a.btn-secondary {
+  background-color: #3f4b43 !important;
+  border-color: #3f4b43 !important;
+  color: #ffffff !important;
+}
+
+.mod-tad-web-adm .btn-secondary:hover,
+.mod-tad-web-adm a.btn-secondary:hover {
+  background-color: #2f3832 !important;
+  border-color: #2f3832 !important;
+  color: #ffffff !important;
+}
+
+/* 連結色彩（AAA 高對比） */
+.mod-tad-web-adm a:not(.btn) {
+  color: var(--mod-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.mod-tad-web-adm a:not(.btn):hover {
+  color: var(--mod-primary-hover);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   表單元件與提示
+   ========================================================================== */
+.mod-tad-web-adm .form-control,
+.mod-tad-web-adm .form-select {
+  min-height: 44px;
+  border-color: var(--mod-border);
+  border-radius: var(--mod-radius);
+  color: var(--mod-text);
+}
+
+.mod-tad-web-adm textarea.form-control {
+  min-height: 88px;
+}
+
+.mod-tad-web-adm .form-control:focus,
+.mod-tad-web-adm .form-select:focus {
+  border-color: var(--mod-primary);
+  box-shadow: 0 0 0 0.2rem rgba(20, 83, 45, 0.18);
+}
+
+.mod-tad-web-adm .col-form-label,
+.mod-tad-web-adm .form-label {
+  font-weight: 600;
+  color: var(--mod-text);
+}
+
+.mod-tad-web-adm .tw-hint {
+  color: var(--mod-hint);
+  font-size: 0.9rem;
+  background-color: #fdf6f2;
+  border-left: 4px solid var(--mod-hint);
+  border-radius: var(--mod-radius);
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.mod-tad-web-adm .alert-info {
+  background-color: var(--mod-panel-bg);
+  border: 0;
+  border-left: 4px solid var(--mod-info);
+  color: var(--mod-text);
+  border-radius: var(--mod-radius);
+}
+
+/* ==========================================================================
+   清爽低框線資料表與 Bootstrap-Table 客製
+   ========================================================================== */
+.mod-tad-web-adm .tw-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--mod-radius);
+  background-color: var(--mod-surface);
+}
+
+.mod-tad-web-adm .table {
+  margin-bottom: 0;
+  border-collapse: collapse;
+  color: var(--mod-text);
+  vertical-align: middle;
+}
+
+.mod-tad-web-adm .table > thead > tr > th {
+  background-color: var(--mod-panel-bg);
+  color: var(--mod-primary);
+  font-weight: 700;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 2px solid var(--mod-border);
+  padding: 0.85rem 0.75rem;
+  white-space: nowrap;
+}
+
+.mod-tad-web-adm .table > tbody > tr > td {
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--mod-border-subtle);
+  padding: 0.75rem;
+  vertical-align: middle;
+}
+
+.mod-tad-web-adm .table-hover > tbody > tr:hover > td {
+  background-color: #f3f8f4;
+}
+
+/* Bootstrap-Table 移除多餘外框與左右直向格線 */
+.mod-tad-web-adm .bootstrap-table .fixed-table-toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-toolbar .search input {
+  min-height: 44px;
+  border-radius: var(--mod-radius);
+  border-color: var(--mod-border);
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-container {
+  border: 0 !important;
+  border-radius: var(--mod-radius);
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-container .table {
+  border: 0 !important;
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-container .table th,
+.mod-tad-web-adm .bootstrap-table .fixed-table-container .table td {
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-pagination {
+  padding-top: 0.75rem;
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-pagination .page-item.active .page-link {
+  background-color: var(--mod-primary);
+  border-color: var(--mod-primary);
+  color: #ffffff;
+}
+
+.mod-tad-web-adm .bootstrap-table .fixed-table-pagination .page-link {
+  color: var(--mod-primary);
+  min-height: 40px;
+  min-width: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 狀態徽章（啟用／停用） */
+.mod-tad-web-adm .tw-status-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.mod-tad-web-adm .tw-status-on {
+  background-color: var(--mod-success-bg);
+  color: var(--mod-success) !important;
+  border: 1px solid #b7dfc6;
+}
+
+.mod-tad-web-adm .tw-status-off {
+  background-color: var(--mod-danger-bg);
+  color: var(--mod-danger) !important;
+  border: 1px solid #f1c0c0;
+}
+
+/* 拖曳排序視覺回饋 */
+.mod-tad-web-adm .tw-drag-handle {
+  cursor: move;
+  color: var(--mod-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.mod-tad-web-adm .ui-sortable-helper {
+  background-color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(20, 83, 45, 0.16);
+}
+
+/* 儲存訊息列 */
+.mod-tad-web-adm .tw-save-msg {
+  font-size: 0.9rem;
+  color: var(--mod-muted);
+  margin-bottom: 0.5rem;
+  min-height: 1.5rem;
+}
+
+/* 操作欄按鈕群組 */
+.mod-tad-web-adm .tw-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* ==========================================================================
+   分類管理頁（jQuery UI Tabs 與雙欄選擇器美化）
+   ========================================================================== */
+.mod-tad-web-adm #tad_web_cate_tabs.ui-tabs {
+  border: 1px solid var(--mod-border-subtle);
+  border-radius: var(--mod-radius);
+  padding: 0;
+  background: var(--mod-surface);
+}
+
+.mod-tad-web-adm #tad_web_cate_tabs .ui-tabs-nav {
+  background: var(--mod-panel-bg);
+  border: 0;
+  border-bottom: 1px solid var(--mod-border);
+  border-radius: var(--mod-radius) var(--mod-radius) 0 0;
+  padding: 0.5rem 0.75rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.mod-tad-web-adm #tad_web_cate_tabs .ui-tabs-nav li {
+  border-radius: var(--mod-radius) var(--mod-radius) 0 0;
+  border: 1px solid transparent;
+  background: transparent;
+  margin: 0;
+}
+
+.mod-tad-web-adm #tad_web_cate_tabs .ui-tabs-nav li a {
+  padding: 0.625rem 1rem;
+  color: var(--mod-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mod-tad-web-adm #tad_web_cate_tabs .ui-tabs-nav li.ui-tabs-active {
+  background: var(--mod-surface);
+  border-color: var(--mod-border);
+  border-bottom-color: var(--mod-surface);
+}
+
+.mod-tad-web-adm #tad_web_cate_tabs .ui-tabs-nav li.ui-tabs-active a {
+  color: var(--mod-primary);
+}
+
+.mod-tad-web-adm #tad_web_cate_tabs .ui-tabs-panel {
+  padding: 1.25rem;
+}
+
+.mod-tad-web-adm .tw-linked-select-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+.mod-tad-web-adm .tw-move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--mod-radius);
+  border: 1px solid var(--mod-border);
+  background: var(--mod-panel-bg);
+  color: var(--mod-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mod-tad-web-adm .tw-move-btn:hover {
+  background: var(--mod-primary);
+  color: #ffffff;
+  border-color: var(--mod-primary);
+}
+
+/* 空間管理進度條 */
+.mod-tad-web-adm .tw-progress {
+  height: 1.25rem;
+  border-radius: 999px;
+  background-color: #e6eee8;
+  overflow: hidden;
+}
+
+.mod-tad-web-adm .tw-progress .progress-bar {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+/* 空狀態面板 */
+.mod-tad-web-adm .tw-empty-state {
+  background-color: var(--mod-panel-bg);
+  border-radius: var(--mod-radius-lg);
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--mod-muted);
+}
+
+/* 底部送出列 */
+.mod-tad-web-adm .tw-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mod-border-subtle);
+}
+
+@media (max-width: 767.98px) {
+  .mod-tad-web-adm .tw-page-header {
+    align-items: flex-start;
+  }
+
+  .mod-tad-web-adm .tw-linked-select-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

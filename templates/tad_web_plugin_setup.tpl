@@ -1,3 +1,4 @@
+<div class="mod-tad-web">
 <{if $plugin_setup|default:false}>
     <script>
         function enableBlock(BlockID){
@@ -15,10 +16,13 @@
         }
     </script>
 
-    <h2>
-        <a href="<{$plugin_arr.PluginDirname}>.php?WebID=<{$WebID|default:''}>"><{$plugin_arr.PluginTitle|escape:'html'}></a>
-        <{$smarty.const._MD_TCW_PLUGIN_TOOLS}>
-    </h2>
+    <div class="tw-front-header">
+        <h2 class="tw-front-title">
+            <i class="fa fa-wrench" aria-hidden="true"></i>
+            <a href="<{$plugin_arr.PluginDirname}>.php?WebID=<{$WebID|default:''}>"><{$plugin_arr.PluginTitle|escape:'html'}></a>
+            <{$smarty.const._MD_TCW_PLUGIN_TOOLS}>
+        </h2>
+    </div>
 
     <form action="setup.php" method="post" id="myForm" enctype="multipart/form-data" role="form" class="form-horizontal">
         <hr>
@@ -176,3 +180,4 @@
         </tr>
     <{/foreach}>
 </table>
+</div>

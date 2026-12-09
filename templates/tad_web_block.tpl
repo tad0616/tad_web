@@ -1,3 +1,4 @@
+<div class="mod-tad-web">
 <{if $op=="config" or $op=="add_block"}>
     <script type="text/javascript">
         $(document).ready(function(){
@@ -20,7 +21,14 @@
         });
     </script>
 
-    <h1 class="text-center"><{$block.BlockTitle}> <small><{$block.BlockName}></small></h2>
+    <div class="tw-front-header">
+        <h2 class="tw-front-title">
+            <i class="fa fa-cubes" aria-hidden="true"></i>
+            <{$block.BlockTitle}>
+            <small class="text-muted fw-normal fs-6"><{$block.BlockName}></small>
+        </h2>
+    </div>
+    <div class="tw-card">
     <form action="block.php" method="post" enctype="multipart/form-data" role="form" class="form-horizontal myForm">
         <div class="form-group row mb-3">
             <label class="col-md-3 col-form-label text-sm-right text-sm-end control-label ">
@@ -176,6 +184,7 @@
             <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk" aria-hidden="true"></i>  <{$smarty.const._TAD_SAVE}></button>
         </div>
     </form>
+    </div>
 
     <{if !empty($use_share_web)}>
         <h3><{$shareBlockCount|default:''}></h3>
@@ -474,13 +483,14 @@
             </div>
         </div>
 
-        <div class="text-center" stye="margin-top: 30px;">
+        <div class="text-center mt-4">
             <input type="hidden" name="WebID" value="<{$WebID|default:''}>">
             <input type="hidden" name="op" value="mk_block_pic">
             <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk" aria-hidden="true"></i>  <{$smarty.const._TAD_SAVE}></button>
         </div>
     </form>
 <{/if}>
+</div>
 
 
 <script type="text/javascript">

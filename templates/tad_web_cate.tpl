@@ -1,3 +1,4 @@
+<div class="mod-tad-web">
 <script type="text/javascript">
     $(document).ready(function(){
         $('#sort').sortable({ opacity: 0.6, cursor: 'move', update: function() {
@@ -51,7 +52,12 @@
     });
 </script>
 
-<h2><a href="<{$plugin.url}>"><{$plugin.title|escape:'html'}></a><{$smarty.const._MD_TCW_CATE_TOOLS}></h2>
+<div class="tw-front-header">
+    <h2 class="tw-front-title">
+        <i class="fa fa-folder-open" aria-hidden="true"></i>
+        <a href="<{$plugin.url}>"><{$plugin.title|escape:'html'}></a><{$smarty.const._MD_TCW_CATE_TOOLS}>
+    </h2>
+</div>
 
 <{if $cate_arr|default:false}>
     <form action="cate.php" method="post" id="myForm" enctype="multipart/form-data" role="form" class="form-horizontal">
@@ -206,8 +212,10 @@
         <{/if}>
     </div>
 <{/if}>
+</div>
 
 
+<div class="mod-tad-web">
 <script type="text/javascript">
     $(document).ready(function(){
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {

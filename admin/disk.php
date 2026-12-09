@@ -54,6 +54,8 @@ function list_all_web($defWebID = '')
 {
     global $xoopsDB, $xoopsTpl, $xoopsModuleConfig;
 
+    $bar   = '';
+    $total = 0;
     if ($defWebID) {
         $sql = "SELECT * FROM " . $xoopsDB->prefix('tad_web') . " where WebID='$defWebID'";
     } else {
@@ -69,6 +71,7 @@ function list_all_web($defWebID = '')
     $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
     $_SESSION['quota'] = '';
     $data = [];
+    $space = [];
     $dir = XOOPS_ROOT_PATH . '/uploads/tad_web/';
 
     $user_default_quota = empty($xoopsModuleConfig['user_space_quota']) ? 1 : (int) $xoopsModuleConfig['user_space_quota'];
@@ -112,6 +115,8 @@ function list_all_web($defWebID = '')
     $xoopsTpl->assign('bar', $bar);
     $xoopsTpl->assign('data', $data);
     $xoopsTpl->assign('space', $space);
+    $xoopsTpl->assign('total_count', $defWebID ? count($data) : (int) $total);
+    $xoopsTpl->assign('search_web_id', (int) $defWebID);
     $xoopsTpl->assign('free_space', get_free_space());
 
     $xoopsTpl->assign('total_space', roundsize(get_all_dir_size()));
