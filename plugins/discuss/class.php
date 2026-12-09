@@ -381,7 +381,7 @@ class tad_web_discuss
                 $MemID = (!isset($DBV['MemID'])) ? 0 : $DBV['MemID'];
 
                 //設定「ParentID」欄位預設值
-                $ParentID = (!isset($DBV['ParentID'])) ? $_SESSION['ParentID'] : $DBV['ParentID'];
+                $ParentID = (!isset($DBV['ParentID'])) ? $_SESSION['LoginParentID'] : $DBV['ParentID'];
 
                 //設定「LoginMemName」欄位預設值
                 $MemName = (!isset($DBV['MemName'])) ? $_SESSION['LoginParentName'] : $DBV['MemName'];

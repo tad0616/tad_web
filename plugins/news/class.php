@@ -207,6 +207,10 @@ class tad_web_news
         $result = Utility::query($sql, 'i', [$NewsID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $all  = $xoopsDB->fetchArray($result);
+        // 不存在或未發布（訪客看不到）的消息
+        if (empty($all)) {
+            redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
+        }
         $data = $all;
 
         //以下會產生這些變數： $NewsID , $NewsTitle , $NewsContent , $NewsDate , $toCal  , $NewsUrl , $WebID , $NewsCounter ,$uid, $NewsEnable

@@ -978,10 +978,11 @@ function send_now($email = '', $title = '', $content = '', $ColName = '', $ColSN
 {
     global $xoopsDB;
 
-    $xoopsMailer                           = &getMailer();
+    $xoopsMailer                           = getMailer();
     $xoopsMailer->multimailer->ContentType = 'text/html';
     $xoopsMailer->addHeaders('MIME-Version: 1.0');
-    $msg = ($xoopsMailer->sendMail($email, $title, $content, $headers)) ? true : false;
+    // 第 4 個參數核心未使用（標頭已由 addHeaders() 加入），原本傳入未定義的 $headers 會產生警告
+    $msg = ($xoopsMailer->sendMail($email, $title, $content, '')) ? true : false;
 
     if ($ColName and $msg) {
         $now = date('Y-m-d H:i:s');
