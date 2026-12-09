@@ -12,7 +12,7 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /*-----------執行動作判斷區----------*/
 $op           = Request::getString('op');
 // 防 CSRF：寫入動作須帶有效的 XOOPS token
-tad_web_chk_token_ops($op, ['insert', 'update', 'delete', 'insert_class', 'update_class', 'class_enable', 'class_unable', 'del_class', 'import_excel', 'import2DB', 'save_seat', 'reset_position', 'update_photo', 'save_parent']);
+tad_web_chk_token_ops($op, ['insert', 'update', 'delete', 'insert_class', 'update_class', 'class_enable', 'class_unable', 'del_class', 'import_excel', 'import2DB', 'save_seat', 'reset_position', 'update_photo', 'save_parent', 'send_parents_passwd']);
 $MemID        = Request::getInt('MemID');
 $year         = Request::getString('year');
 $newCateName  = Request::getString('newCateName');
@@ -242,7 +242,8 @@ switch ($op) {
     //送出密碼
     case 'send_parents_passwd':
         $email = $tad_web_aboutus->send_parents_passwd($MemID, $Reationship);
-        redirect_header("aboutus.php?WebID={$WebID}", 3, sprintf(_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD, $email));
+        $msg   = false === $email ? _MD_TCW_ABOUTUS_SEND_PARENT_PASSWD_FAILED : sprintf(_MD_TCW_ABOUTUS_SEND_PARENT_PASSWD, htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'));
+        redirect_header("aboutus.php?WebID={$WebID}", 3, $msg);
         break;
     //小瑪莉
     case 'mem_slot':

@@ -163,6 +163,47 @@ class Update
         }
     }
 
+    // 將家長的明文密碼轉為雜湊（已雜湊或空白者略過，可重複執行）
+    // bcrypt 每筆約 50～180 毫秒，超過時間預算就先停，剩下的於下次更新模組或家長登入時再轉
+    public static function hash_parent_passwords($time_budget = 20)
+    {
+        global $xoopsDB;
+
+        $table = $xoopsDB->prefix('tad_web_mem_parents');
+        if (!self::chk_table($table)) {
+            return 0;
+        }
+        $sql    = "SELECT `ParentID`, `ParentPasswd` FROM `{$table}` WHERE `ParentPasswd` != ''";
+        $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        $plain = [];
+        while (list($ParentID, $ParentPasswd) = $xoopsDB->fetchRow($result)) {
+            if (empty(password_get_info((string) $ParentPasswd)['algo'])) {
+                $plain[(int) $ParentID] = (string) $ParentPasswd;
+            }
+        }
+
+        if (empty($plain)) {
+            return 0;
+        }
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
+        $start = microtime(true);
+        $done  = 0;
+        $sql   = "UPDATE `{$table}` SET `ParentPasswd`=? WHERE `ParentID`=?";
+        foreach ($plain as $ParentID => $ParentPasswd) {
+            if (microtime(true) - $start > $time_budget) {
+                break;
+            }
+            Utility::query($sql, 'si', [password_hash($ParentPasswd, PASSWORD_DEFAULT), $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $done++;
+        }
+
+        return count($plain) - $done;
+    }
+
     // 檢查欄位是否存在
     public static function chk_col($table, $col)
     {

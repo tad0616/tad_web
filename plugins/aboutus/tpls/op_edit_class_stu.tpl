@@ -22,12 +22,12 @@
             <tr>
                 <td style="text-align: center;"><{$stud.MemNum}></td>
                 <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a></td>
-                <td style="text-align: center;"><{$stud.MemUnicode}></td>
-                <td style="text-align: center;"><{$stud.MemBirthday}></td>
+                <td style="text-align: center;"><{$stud.MemUnicode|escape:'html'}></td>
+                <td style="text-align: center;"><{$stud.MemBirthday|escape:'html'}></td>
                 <td style="text-align: center;"><{$stud.MemSex}></td>
                 <td><{$stud.MemNickName|escape:'html'}></td>
-                <td><{$stud.MemUname}></td>
-                <td><{$stud.MemPasswd}></td>
+                <td><{$stud.MemUname|escape:'html'}></td>
+                <td><{$stud.MemPasswd|escape:'html'}></td>
                 <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&MemID=<{$stud.MemID}>&op=edit_stu" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a></td>
             </tr>
         <{/foreach}>

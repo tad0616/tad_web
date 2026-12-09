@@ -1347,7 +1347,7 @@ class tad_web_aboutus
         $code         = Utility::randStr(16);
 
         $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_mem_parents') . '` (`MemID`, `Reationship`, `ParentEmail`, `ParentPasswd`, `ParentEnable`, `code`) VALUES (?, ?, ?, ?, ?, ?)';
-        Utility::query($sql, 'isssss', [$MemID, $Reationship, $ParentEmail, $ParentPasswd, '0', $code]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 'isssss', [$MemID, $Reationship, $ParentEmail, password_hash($ParentPasswd, PASSWORD_DEFAULT), '0', $code]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         //取得最後新增資料的流水編號
         $ParentID = $xoopsDB->getInsertId();
@@ -1468,10 +1468,18 @@ class tad_web_aboutus
             return false;
         }
 
-        $sql    = 'SELECT a.`ParentID`, a.`MemID`, a.`Reationship`, a.`ParentEnable`, a.`code`, b.`WebID`, b.`CateID`, c.`MemName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE a.`MemID`=? AND a.`ParentPasswd`=? AND b.`WebID`=? ORDER BY b.`MemNum`';
-        $result = Utility::query($sql, 'isi', [$MemID, $ParentPasswd, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        // 同一位學生可能有多位家長，逐筆以 password_verify 比對，取第一筆密碼正確者
+        $sql    = 'SELECT a.`ParentID`, a.`MemID`, a.`Reationship`, a.`ParentEnable`, a.`code`, a.`ParentPasswd`, b.`WebID`, b.`CateID`, c.`MemName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE a.`MemID`=? AND b.`WebID`=? ORDER BY b.`MemNum`';
+        $result = Utility::query($sql, 'ii', [$MemID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        list($ParentID, $MemID, $Reationship, $ParentEnable, $code, $WebID, $CateID, $MemName) = $xoopsDB->fetchRow($result);
+        $ParentID = $ParentEnable = $code = $Reationship = $CateID = $MemName = '';
+        while (list($rowParentID, $rowMemID, $rowReationship, $rowParentEnable, $rowCode, $storedPasswd, $rowWebID, $rowCateID, $rowMemName) = $xoopsDB->fetchRow($result)) {
+            if (!$this->verify_parent_passwd((int) $rowParentID, (string) $ParentPasswd, (string) $storedPasswd)) {
+                continue;
+            }
+            list($ParentID, $MemID, $Reationship, $ParentEnable, $code, $WebID, $CateID, $MemName) = [$rowParentID, $rowMemID, $rowReationship, $rowParentEnable, $rowCode, $rowWebID, $rowCateID, $rowMemName];
+            break;
+        }
 
         if (!empty($ParentID) and '1' == $ParentEnable) {
             $_SESSION['LoginParentID']    = $ParentID;
@@ -1487,6 +1495,36 @@ class tad_web_aboutus
         }
 
         return false;
+    }
+
+    //比對家長密碼；舊版明文密碼（尚未執行模組更新）比對成功時立即改存雜湊
+    private function verify_parent_passwd(int $ParentID, string $input, string $stored)
+    {
+        global $xoopsDB;
+        if ('' === $input || '' === $stored) {
+            return false;
+        }
+        if (!empty(password_get_info($stored)['algo'])) {
+            return password_verify($input, $stored);
+        }
+        if (!hash_equals($stored, $input)) {
+            return false;
+        }
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `ParentPasswd`=? WHERE `ParentID`=?';
+        Utility::query($sql, 'si', [password_hash($input, PASSWORD_DEFAULT), $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
+
+        return true;
+    }
+
+    //遮蔽 Email 帳號部分，避免把家長完整信箱顯示給送出忘記密碼的人
+    private function mask_email(string $email)
+    {
+        $at = strpos($email, '@');
+        if (false === $at || $at < 1) {
+            return '***';
+        }
+
+        return mb_substr($email, 0, 1) . '***' . substr($email, $at);
     }
 
     //顯示某個學生家長
@@ -1576,19 +1614,31 @@ class tad_web_aboutus
         $ParentEmail = (string) ($_POST['ParentEmail'] ?? '');
 
         $and_passwd = '';
-        if (!empty($_POST['ParentPasswd'])) {
-            $ParentPasswd = $xoopsDB->escape($_POST['ParentPasswd']);
-            $and_passwd   = ", `ParentPasswd` ='{$ParentPasswd}'";
+        $types      = 'ss';
+        $params     = [$Reationship, $ParentEmail];
+        $ParentPasswd = (string) ($_POST['ParentPasswd'] ?? '');
+        if ('' !== $ParentPasswd) {
+            $and_passwd = ', `ParentPasswd` =?';
+            $types     .= 's';
+            $params[]   = password_hash($ParentPasswd, PASSWORD_DEFAULT);
         }
+        $types   .= 'i';
+        $params[] = (int) $ParentID;
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `Reationship` =?, `ParentEmail` =? ' . $and_passwd . ' WHERE `ParentID`=?';
-        Utility::query($sql, 'ssi', [$Reationship, $ParentEmail, $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('ParentID', $ParentID, 1);
-        $TadUpFiles->upload_file('upfile', 180, null, null, null, true);
-        check_quota($this->WebID);
+        // 家長不是 XOOPS 使用者，TadUpFiles 預設會直接結束程式（空白頁）；
+        // 只在有選擇照片時上傳，並僅於此次上傳允許已登入的家長、限定圖片格式
+        if (!empty($_FILES['upfile']['name'][0])) {
+            $TadUpFiles->set_col('ParentID', $ParentID, 1);
+            $TadUpFiles->allow_guest = true;
+            $TadUpFiles->upload_file('upfile', 180, null, null, null, true, false, 'file_name', 'jpg;jpeg;png;gif;webp');
+            $TadUpFiles->allow_guest = false;
+            check_quota($this->WebID);
+        }
 
-        return $uid;
+        return (int) $ParentID;
     }
 
     //家長忘記密碼
@@ -1624,22 +1674,35 @@ class tad_web_aboutus
     public function send_parents_passwd($MemID = '', $Reationship = '')
     {
         global $xoopsDB, $WebName;
-        if (empty($MemID) or empty($Reationship)) {
+        if (empty($MemID) or empty($Reationship) or '1' != $this->setup['mem_parents']) {
             return false;
         }
 
-        $sql    = 'SELECT a.`ParentID`, a.`MemID`, a.`Reationship`, a.`ParentPasswd`, a.`ParentEmail`, b.`WebID`, b.`CateID`, c.`MemName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE a.`MemID`=? AND a.`Reationship`=? AND a.`ParentEnable`=? AND b.`WebID`=? ORDER BY b.`MemNum`';
+        $sql    = 'SELECT a.`ParentID`, a.`MemID`, a.`Reationship`, a.`ParentEmail`, b.`WebID`, b.`CateID`, c.`MemName` FROM `' . $xoopsDB->prefix('tad_web_mem_parents') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS b ON a.`MemID`=b.`MemID` LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS c ON a.`MemID`=c.`MemID` WHERE a.`MemID`=? AND a.`Reationship`=? AND a.`ParentEnable`=? AND b.`WebID`=? ORDER BY b.`MemNum`';
         $result = Utility::query($sql, 'issi', [$MemID, $Reationship, '1', $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        list($ParentID, $MemID, $Reationship, $ParentPasswd, $ParentEmail, $WebID, $CateID, $MemName) = $xoopsDB->fetchRow($result);
+        $row = $xoopsDB->fetchRow($result);
+        // 查無啟用中的家長帳號時不重設、不寄信
+        if (empty($row) || empty($row[0])) {
+            return false;
+        }
+        list($ParentID, $MemID, $Reationship, $ParentEmail, $WebID, $CateID, $MemName) = $row;
+
+        // 密碼以雜湊儲存無法還原，改為產生新的隨機密碼寄給家長
+        $NewPasswd = Utility::randStr(8);
 
         $today   = date('Y-m-d H:i:s');
         $title   = $WebName . _MD_TCW_ABOUTUS_YOUR_PASSWD;
-        $content = sprintf(_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL, $MemName, $Reationship, $today, $ParentPasswd, XOOPS_URL . "/modules/tad_web/index.php?WebID={$this->WebID}", $WebName);
+        $content = sprintf(_MD_TCW_ABOUTUS_YOUR_PASSWD_EMAIL, htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8'), htmlspecialchars((string) $Reationship, ENT_QUOTES, 'UTF-8'), $today, $NewPasswd, XOOPS_URL . "/modules/tad_web/index.php?WebID={$this->WebID}", htmlspecialchars((string) $WebName, ENT_QUOTES, 'UTF-8'));
 
-        send_now($ParentEmail, $title, $content);
+        // 信寄出成功才換掉舊密碼，避免寄信失敗時家長的舊密碼已失效又收不到新密碼
+        if (!send_now($ParentEmail, $title, $content)) {
+            return false;
+        }
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `ParentPasswd`=? WHERE `ParentID`=?';
+        Utility::query($sql, 'si', [password_hash($NewPasswd, PASSWORD_DEFAULT), (int) $ParentID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        return $ParentEmail;
+        return $this->mask_email((string) $ParentEmail);
     }
 
     //小瑪莉

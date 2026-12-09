@@ -77,6 +77,7 @@ function xoops_module_update_tad_web($module, $old_version)
     Update::del_dir_plugins_json();
     Update::fix_sql_tables();
     Update::add_query_indexes();
+    Update::hash_parent_passwords();
 
     return true;
 }

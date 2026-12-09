@@ -85,9 +85,9 @@
                     </label>
                     <div class="col-md-9">
                         <{if $LoginMemID|default:false}>
-                            <input type="hidden" name="MemUnicode" value="<{$MemUnicode|default:''}>"><{$MemUnicode|default:''}>
+                            <input type="hidden" name="MemUnicode" value="<{$MemUnicode|default:''|escape:'html'}>"><{$MemUnicode|default:''|escape:'html'}>
                         <{else}>
-                            <input type="text" name="MemUnicode" value="<{$MemUnicode|default:''}>" id="MemUnicode" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_UNICODE}>">
+                            <input type="text" name="MemUnicode" value="<{$MemUnicode|default:''|escape:'html'}>" id="MemUnicode" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_UNICODE}>">
                         <{/if}>
                     </div>
                 </div>
@@ -100,7 +100,7 @@
                         <{$smarty.const._MD_TCW_MEM_BIRTHDAY}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="MemBirthday" value="<{$MemBirthday|default:''}>" id="MemBirthday" class="form-control" onClick="WdatePicker({dateFmt:'yyyy-MM-dd' , startDate:'%y-%M-%d'})" placeholder="<{$smarty.const._MD_TCW_MEM_BIRTHDAY}>">
+                        <input type="text" name="MemBirthday" value="<{$MemBirthday|default:''|escape:'html'}>" id="MemBirthday" class="form-control" onClick="WdatePicker({dateFmt:'yyyy-MM-dd' , startDate:'%y-%M-%d'})" placeholder="<{$smarty.const._MD_TCW_MEM_BIRTHDAY}>">
                     </div>
                 </div>
             <{/if}>
@@ -124,7 +124,7 @@
                         <{$smarty.const._MD_TCW_MEM_EXPERTISES}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="MemExpertises" value="<{$MemExpertises|default:''}>" id="MemExpertises" class="form-control" placeholder="<{$smarty.const._MD_TCW_MEM_EXPERTISES}>">
+                        <input type="text" name="MemExpertises" value="<{$MemExpertises|default:''|escape:'html'}>" id="MemExpertises" class="form-control" placeholder="<{$smarty.const._MD_TCW_MEM_EXPERTISES}>">
                     </div>
                 </div>
             <{/if}>
@@ -136,7 +136,7 @@
                         <{$smarty.const._MD_TCW_MEM_CLASSORGAN}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="MemClassOrgan" value="<{$MemClassOrgan|default:''}>" id="MemClassOrgan" class="form-control" placeholder="<{$smarty.const._MD_TCW_MEM_CLASSORGAN}>">
+                        <input type="text" name="MemClassOrgan" value="<{$MemClassOrgan|default:''|escape:'html'}>" id="MemClassOrgan" class="form-control" placeholder="<{$smarty.const._MD_TCW_MEM_CLASSORGAN}>">
                     </div>
                 </div>
             <{/if}>
@@ -160,7 +160,7 @@
                         <{$smarty.const._MD_TCW_MEM_UNAME}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="MemUname" value="<{$MemUname|default:''}>" title="<{$smarty.const._MD_TCW_MEM_UNAME}>" id="MemUname" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_UNAME}>">
+                        <input type="text" name="MemUname" value="<{$MemUname|default:''|escape:'html'}>" title="<{$smarty.const._MD_TCW_MEM_UNAME}>" id="MemUname" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_UNAME}>">
                     </div>
                 </div>
 
@@ -170,7 +170,7 @@
                         <{$smarty.const._MD_TCW_MEM_PASSWD}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="MemPasswd" value="<{$MemPasswd|default:''}>" title="<{$smarty.const._MD_TCW_MEM_PASSWD}>" id="MemPasswd" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_PASSWD}>">
+                        <input type="text" name="MemPasswd" value="<{$MemPasswd|default:''|escape:'html'}>" title="<{$smarty.const._MD_TCW_MEM_PASSWD}>" id="MemPasswd" class="validate[required] form-control" placeholder="<{$smarty.const._MD_TCW_MEM_PASSWD}>">
                     </div>
                 </div>
             </div>
