@@ -16,5 +16,6 @@ CREATE TABLE `tad_web_discuss` (
   KEY `CateID` (`CateID`),
   KEY `WebID` (`WebID`),
   KEY `ParentID` (`ParentID`),
-  KEY `ReDiscussID` (`ReDiscussID`)
+  KEY `ReDiscussID` (`ReDiscussID`),
+  KEY `WebID_ReDiscussID_LastTime` (`WebID`,`ReDiscussID`,`LastTime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;

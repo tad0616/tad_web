@@ -76,6 +76,7 @@ function xoops_module_update_tad_web($module, $old_version)
     Update::fiexd_block();
     Update::del_dir_plugins_json();
     Update::fix_sql_tables();
+    Update::add_query_indexes();
 
     return true;
 }

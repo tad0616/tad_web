@@ -135,6 +135,34 @@ class Update
         }
     }
 
+    // 補上高頻查詢用的複合索引（不受 fix_sql_tables() 早退影響，已轉換過的網站也會補上）
+    public static function add_query_indexes()
+    {
+        global $xoopsDB;
+
+        $indexes = [
+            // 標籤：依網站列出標籤雲、刪除網站標籤、熱門標籤統計
+            ['tad_web_tags', 'WebID_tag_name', '`WebID`,`tag_name`'],
+            // 角色：取得使用者擔任管理員或助手的網站
+            ['tad_web_roles', 'uid', '`uid`'],
+            // 討論區：依網站列出主題並依最後發表時間排序
+            ['tad_web_discuss', 'WebID_ReDiscussID_LastTime', '`WebID`,`ReDiscussID`,`LastTime`'],
+        ];
+        foreach ($indexes as [$name, $indexName, $columns]) {
+            $fullTable = $xoopsDB->prefix($name);
+            if (!self::chk_table($fullTable)) {
+                continue;
+            }
+            $sql    = "SHOW INDEX FROM `{$fullTable}` WHERE Key_name = '{$indexName}'";
+            $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            if ($xoopsDB->getRowsNum($result) > 0) {
+                continue;
+            }
+            $sql = "ALTER TABLE `{$fullTable}` ADD INDEX `{$indexName}` ({$columns})";
+            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        }
+    }
+
     // 檢查欄位是否存在
     public static function chk_col($table, $col)
     {

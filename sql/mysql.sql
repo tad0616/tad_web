@@ -176,7 +176,8 @@ CREATE TABLE `tad_web_discuss` (
   KEY `CateID` (`CateID`),
   KEY `WebID` (`WebID`),
   KEY `ParentID` (`ParentID`),
-  KEY `ReDiscussID` (`ReDiscussID`)
+  KEY `ReDiscussID` (`ReDiscussID`),
+  KEY `WebID_ReDiscussID_LastTime` (`WebID`,`ReDiscussID`,`LastTime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
 
@@ -405,7 +406,8 @@ CREATE TABLE `tad_web_roles` (
   `term` date NOT NULL DEFAULT '0000-00-00' COMMENT '期限',
   `enable` enum('1','0') NOT NULL DEFAULT '1' COMMENT '狀態',
   `WebID` smallint unsigned NOT NULL DEFAULT '0' COMMENT '所屬班級',
-  PRIMARY KEY (`WebID`,`uid`,`role`)
+  PRIMARY KEY (`WebID`,`uid`,`role`),
+  KEY `uid` (`uid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
 
@@ -442,7 +444,8 @@ CREATE TABLE `tad_web_tags` (
   `col_name` varchar(100) NOT NULL DEFAULT '' COMMENT '權限名稱',
   `col_sn` mediumint unsigned NOT NULL DEFAULT '0' COMMENT '對應編號',
   `tag_name` varchar(100) NOT NULL DEFAULT '' COMMENT '權限名稱',
-  PRIMARY KEY (`col_name`,`col_sn`,`tag_name`)
+  PRIMARY KEY (`col_name`,`col_sn`,`tag_name`),
+  KEY `WebID_tag_name` (`WebID`,`tag_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
 
