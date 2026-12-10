@@ -745,16 +745,18 @@ class Update
         $sql    = 'SELECT bid,name,visible,show_func,template FROM ' . $xoopsDB->prefix('newblocks') . " WHERE `dirname` = 'tad_web' ORDER BY `func_num`";
         $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($bid, $name, $visible, $show_func, $template) = $xoopsDB->fetchRow($result)) {
+            $bid = (int) $bid;
             //假如現有的區塊和樣板對不上就刪掉
-            if ($template != $tpl_file_arr[$show_func]) {
+            if ($template != ($tpl_file_arr[$show_func] ?? '')) {
                 $sql = 'delete from ' . $xoopsDB->prefix('newblocks') . " where bid='{$bid}'";
                 $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
-                //連同樣板以及樣板實體檔案也要刪掉
-                $sql = 'delete from ' . $xoopsDB->prefix('tplfile') . ' as a left join ' . $xoopsDB->prefix('tplsource') . "  as b on a.tpl_id=b.tpl_id where a.tpl_refid='$bid' and a.tpl_module='tad_web' and a.tpl_type='block'";
+                //連同樣板以及樣板實體檔案也要刪掉（多表刪除須寫成 DELETE a, b FROM ...）
+                $sql = 'DELETE a, b FROM ' . $xoopsDB->prefix('tplfile') . ' AS a LEFT JOIN ' . $xoopsDB->prefix('tplsource') . " AS b ON a.tpl_id=b.tpl_id WHERE a.tpl_refid='{$bid}' AND a.tpl_module='tad_web' AND a.tpl_type='block'";
                 $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
             } else {
-                $sql = 'update ' . $xoopsDB->prefix('tplfile') . " set tpl_file='{$template}' , tpl_desc='{$tpl_desc_arr[$show_func]}' where tpl_refid='{$bid}'";
+                // tpl_refid 在模組樣板代表模組 mid、在區塊樣板代表 bid，必須限定本模組的區塊樣板，否則會改到其他模組的樣板
+                $sql = 'update ' . $xoopsDB->prefix('tplfile') . ' set tpl_file=' . self::quote($template) . ', tpl_desc=' . self::quote($tpl_desc_arr[$show_func] ?? '') . " where tpl_refid='{$bid}' and tpl_module='tad_web' and tpl_type='block'";
                 $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
             }
         }
