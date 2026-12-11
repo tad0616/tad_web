@@ -1206,6 +1206,27 @@ class Update
             $sql = "ALTER TABLE `{$table}` CHANGE `plugin` `plugin` VARCHAR(100) COLLATE 'utf8_general_ci' NOT NULL COMMENT '所屬外掛' AFTER `WebID`;";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
+            // 建立唯一索引前先清除重複列，否則已有重複資料的站台會在此失敗。
+            // 保留規則：啟用中優先；其次首頁區塊區（block*）優先於 side、side 優先於其他位置；
+            // 條件相同時保留 BlockID 較小者，避免清掉實際在用的首頁版面安排。
+            $sql = "DELETE `b` FROM `{$table}` AS `b`
+                JOIN `{$table}` AS `a`
+                  ON `a`.`BlockName` = `b`.`BlockName`
+                 AND `a`.`BlockCopy` = `b`.`BlockCopy`
+                 AND `a`.`WebID` = `b`.`WebID`
+                 AND `a`.`plugin` = `b`.`plugin`
+                 AND (
+                     (`a`.`BlockEnable` = '1' AND `b`.`BlockEnable` <> '1')
+                     OR (`a`.`BlockEnable` = `b`.`BlockEnable`
+                         AND (CASE WHEN `a`.`BlockPosition` LIKE 'block%' THEN 2 WHEN `a`.`BlockPosition` = 'side' THEN 1 ELSE 0 END)
+                           > (CASE WHEN `b`.`BlockPosition` LIKE 'block%' THEN 2 WHEN `b`.`BlockPosition` = 'side' THEN 1 ELSE 0 END))
+                     OR (`a`.`BlockEnable` = `b`.`BlockEnable`
+                         AND (CASE WHEN `a`.`BlockPosition` LIKE 'block%' THEN 2 WHEN `a`.`BlockPosition` = 'side' THEN 1 ELSE 0 END)
+                           = (CASE WHEN `b`.`BlockPosition` LIKE 'block%' THEN 2 WHEN `b`.`BlockPosition` = 'side' THEN 1 ELSE 0 END)
+                         AND `a`.`BlockID` < `b`.`BlockID`)
+                 )";
+            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+
             $sql = "ALTER TABLE `{$table}` ADD UNIQUE `BlockName_BlockCopy_WebID_plugin` (`BlockName`, `BlockCopy`, `WebID`, `plugin`);";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         }
