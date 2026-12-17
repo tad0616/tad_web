@@ -1,5 +1,6 @@
 <?php
 use XoopsModules\Tadtools\ColorBox;
+use XoopsModules\Tadtools\Countdown;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Tags;
 
@@ -134,6 +135,17 @@ function countdown($WebID, $config = [])
     $block['main_data'] = true;
     $block['config']    = $config;
     $block['randStr']   = Utility::randStr(4);
+
+    // 改用 tadtools 共用的倒數計時元件
+    $Countdown          = new Countdown('countdown_' . $block['randStr']);
+    $block['countdown'] = $Countdown->render((string) ($config['countdown_date'] ?? ''), [
+        'title'       => (string) ($config['countdown_title'] ?? ''),
+        'displayDays' => 3,
+        'theme'       => 'black',
+        'fontSize'    => 22,
+        'captionSize' => 12,
+        'lang'        => 'zh',
+    ]);
 
     return $block;
 }
