@@ -7,6 +7,7 @@ $plugin = 'aboutus';
 require_once __DIR__ . '/plugin_header.php';
 require_once XOOPS_ROOT_PATH . '/header.php';
 //$xoopsTpl->assign('plugin', $plugin);
+$tad_web_aboutus->assign_setup_maps();
 /*-----------function區--------------*/
 
 /*-----------執行動作判斷區----------*/
