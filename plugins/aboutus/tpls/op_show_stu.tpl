@@ -8,7 +8,7 @@
     <{/if}>
     <{$mem.MemName|escape:'html'}>
     <{if isset($mem_column_map.MemUnicode)}>
-        (<{$mem.MemUnicode}>)
+        (<{$mem.MemUnicode|escape:'html'}>)
     <{/if}>
 </div>
 
@@ -37,7 +37,7 @@
                     <div class="row">
                         <label class="col-sm-3"><{$smarty.const._MD_TCW_MEM_BIRTHDAY}></label>
                         <div class="col-sm-9">
-                            <{$mem.MemBirthday}>
+                            <{$mem.MemBirthday|escape:'html'}>
                         </div>
                     </div>
                 <{/if}>
@@ -57,7 +57,7 @@
                     <div class="row">
                         <label class="col-sm-3"><{$smarty.const._MD_TCW_MEM_EXPERTISES}></label>
                         <div class="col-sm-9">
-                            <{$mem.MemExpertises}>
+                            <{$mem.MemExpertises|escape:'html'}>
                         </div>
                     </div>
                 <{/if}>
@@ -67,7 +67,7 @@
                     <div class="row">
                         <label class="col-sm-3"><{$smarty.const._MD_TCW_MEM_CLASSORGAN}></label>
                         <div class="col-sm-9">
-                            <{$class_mem.MemClassOrgan}>
+                            <{$class_mem.MemClassOrgan|escape:'html'}>
                         </div>
                     </div>
                 <{/if}>
@@ -117,7 +117,7 @@
                     <{/if}>
                     <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemName|escape:'html'}></a></td>
                     <{if isset($mem_column_map.MemUnicode)}>
-                        <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemUnicode}></a></td>
+                        <td style="text-align: center;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$cate.CateID}>&MemID=<{$stud.MemID}>&op=show_stu"><{$stud.MemUnicode|escape:'html'}></a></td>
                     <{/if}>
                     <td style="text-align: center; color: <{$stud.color}>;<{if $stud.MemID==$mem.MemID}>background: yellow;<{/if}>"><{$stud.MemSex}></td>
                     </tr>

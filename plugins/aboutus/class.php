@@ -221,7 +221,7 @@ class tad_web_aboutus
             }
             $all_main[$i]['pic']      = $pic;
             $all_main[$i]['cover']    = $cover;
-            $all_main[$i]['AboutMem'] = nl2br($AboutMem);
+            $all_main[$i]['AboutMem'] = nl2br(htmlspecialchars((string) $AboutMem, ENT_QUOTES, 'UTF-8'));
 
             if (!$isMyWeb and '1' != $this->setup['mem_fullname']) {
                 $MemName = empty($MemNickName) ? mb_substr($MemName, 0, 1, _CHARSET) . _MD_TCW_SOMEBODY : $MemNickName;
@@ -595,7 +595,7 @@ class tad_web_aboutus
         $mem                   = get_tad_web_mems($MemID);
         $class_mem             = get_tad_web_link_mems($MemID, $DefCateID);
         $class_mem             = is_array($class_mem) ? $class_mem : [];
-        $class_mem['AboutMem'] = nl2br(isset($class_mem['AboutMem']) ? (string) $class_mem['AboutMem'] : '');
+        $class_mem['AboutMem'] = nl2br(htmlspecialchars((string) ($class_mem['AboutMem'] ?? ''), ENT_QUOTES, 'UTF-8'));
 
         // die(var_export($class_mem));
         $TadUpFiles->set_col('MemID', $MemID, 1);
@@ -1549,7 +1549,7 @@ class tad_web_aboutus
         $mem                   = get_tad_web_mems($parent['MemID']);
         $class_mem             = get_tad_web_link_mems($parent['MemID'], $DefCateID);
         $class_mem             = is_array($class_mem) ? $class_mem : [];
-        $class_mem['AboutMem'] = nl2br(isset($class_mem['AboutMem']) ? (string) $class_mem['AboutMem'] : '');
+        $class_mem['AboutMem'] = nl2br(htmlspecialchars((string) ($class_mem['AboutMem'] ?? ''), ENT_QUOTES, 'UTF-8'));
 
         // die(var_export($class_mem));
         $TadUpFiles->set_col('ParentID', $ParentID, 1);

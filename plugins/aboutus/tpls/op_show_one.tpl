@@ -139,20 +139,20 @@
                         <td style="text-align: center;"><{$stud.MemNickName|escape:'html'}></td>
                     <{/if}>
                     <{if isset($mem_column_map.MemExpertises)}>
-                        <td style="text-align: center;"><{$stud.MemExpertises}></td>
+                        <td style="text-align: center;"><{$stud.MemExpertises|escape:'html'}></td>
                     <{/if}>
                     <{if isset($mem_column_map.MemClassOrgan)}>
-                        <td style="text-align: center;"><{$stud.MemClassOrgan}></td>
+                        <td style="text-align: center;"><{$stud.MemClassOrgan|escape:'html'}></td>
                     <{/if}>
                     <{if isset($mem_column_map.AboutMem)}>
                         <td><{$stud.AboutMem}></td>
                     <{/if}>
                     <{if $isMyWeb|default:false}>
                         <{if isset($mem_column_map.MemUnicode)}>
-                            <td style="text-align: center;"><{$stud.MemUnicode}></td>
+                            <td style="text-align: center;"><{$stud.MemUnicode|escape:'html'}></td>
                         <{/if}>
                         <{if isset($mem_column_map.MemBirthday)}>
-                            <td style="text-align: center;"><{$stud.MemBirthday}></td>
+                            <td style="text-align: center;"><{$stud.MemBirthday|escape:'html'}></td>
                         <{/if}>
                         <td style="text-align: center;"><a href="aboutus.php?WebID=<{$WebID|default:''}>&CateID=<{$CateID|default:''}>&MemID=<{$stud.MemID}>&op=edit_stu" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a></td>
                     <{/if}>
@@ -203,21 +203,21 @@
                             <{if isset($mem_column_map.MemUnicode) and $stud.MemUnicode}>
                                 <div style="margin: 2px;">
                                     <span class="badge badge-danger bg-danger"><{$smarty.const._MD_TCW_MEM_UNICODE}></span>
-                                <{$stud.MemUnicode}>
+                                <{$stud.MemUnicode|escape:'html'}>
                                 </div>
                             <{/if}>
 
                             <{if isset($mem_column_map.MemBirthday) and $stud.MemBirthday}>
                                 <div style="margin: 2px;">
                                     <span class="badge badge-danger bg-danger"><{$smarty.const._MD_TCW_MEM_BIRTHDAY}></span>
-                                <{$stud.MemBirthday}>
+                                <{$stud.MemBirthday|escape:'html'}>
                                 </div>
                             <{/if}>
 
                             <{if isset($mem_column_map.MemExpertises) and $stud.MemExpertises}>
                                 <div style="margin: 2px;">
                                     <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_EXPERTISES}></span>
-                                <{$stud.MemExpertises}>
+                                <{$stud.MemExpertises|escape:'html'}>
                                 </div>
                             <{/if}>
                         <{/if}>
@@ -226,7 +226,7 @@
                         <{if isset($mem_column_map.MemClassOrgan) and $stud.MemClassOrgan and $stud.MemClassOrgan}>
                             <div style="margin: 2px;">
                                 <span class="badge badge-secondary bg-secondary"><{$smarty.const._MD_TCW_MEM_CLASSORGAN}></span>
-                                <{$stud.MemClassOrgan}>
+                                <{$stud.MemClassOrgan|escape:'html'}>
                             </div>
                         <{/if}>
 

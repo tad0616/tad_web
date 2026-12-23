@@ -8,15 +8,15 @@
     <{/if}>
     <{$mem.MemName|escape:'html'}>
     <{if isset($mem_column_map.MemUnicode)}>
-        (<{$mem.MemUnicode}>)
+        (<{$mem.MemUnicode|escape:'html'}>)
     <{/if}>
-    <{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship}>
+    <{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship|escape:'html'}>
 </div>
 
 <form action="aboutus.php?WebID=<{$WebID|default:''}>" method="post" enctype="multipart/form-data" role="form" class="form-horizontal">
     <div class="row">
         <div class="col-md-3">
-            <img src="<{$pic|default:''}>" alt="<{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship}>" class="img-fluid img-rounded">
+            <img src="<{$pic|default:''}>" alt="<{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship|escape:'html'}>" class="img-fluid img-rounded">
             <br>
             <input type="file" name="upfile[]"  maxlength="1" accept="gif|jpg|png|GIF|JPG|PNG">
         </div>
@@ -35,7 +35,7 @@
                     <{$smarty.const._MD_TCW_ABOUTUS_YOUR_ARE}><{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_S}>
                 </label>
                 <div class="col-md-8">
-                    <input type="text" name="Reationship"  class="form-control" value="<{$parent.Reationship}>">
+                    <input type="text" name="Reationship"  class="form-control" value="<{$parent.Reationship|escape:'html'}>">
                 </div>
             </div>
 
