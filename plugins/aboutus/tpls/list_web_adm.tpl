@@ -1,10 +1,11 @@
-<{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_title.tpl"}>
-<ul class="list-group">
-    <{if $admin_arr|default:false}>
-        <{foreach from=$admin_arr item=admin}>
-            <li class="list-group-item">
-                <a href="mailto:<{$admin.email}>"><{if $admin.name|default:''}><{$admin.name|default:''}> (<{$admin.uname|default:''}>)<{else}><{$admin.uname|default:''}><{/if}></a>
-            </li>
+<{assign var="bc" value=$block.BlockContent}>
+<{if $bc.main_data|default:false}>
+    <{include file="$xoops_rootpath/modules/tad_web/templates/tad_web_block_title.tpl"}>
+    <{* 沒有設定過是否顯示標題時也要有標題，否則只有姓名看不出是什麼 *}>
+    <{if !isset($block.config.show_title)}><h3><{$block.BlockTitle|escape:'html'}></h3><{/if}>
+    <ul class="list-group">
+        <{foreach from=$bc.main_data item=name}>
+            <li class="list-group-item"><{$name|escape:'html'}></li>
         <{/foreach}>
-    <{/if}>
-</ul>
+    </ul>
+<{/if}>

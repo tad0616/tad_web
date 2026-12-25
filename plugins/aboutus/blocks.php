@@ -3,46 +3,42 @@ use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
+//本站管理員：老師與共同管理員的姓名。訪客也看得到，不可顯示登入帳號與電子郵件
 function list_web_adm($WebID, $config = [])
 {
-    global $xoopsDB, $xoopsTpl;
+    global $xoopsDB;
     if (empty($WebID)) {
         return;
     }
 
-    $sql    = 'SELECT `WebOwnerUid` FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebID` = ?';
+    //老師
+    $sql    = 'SELECT a.`WebOwnerUid` AS `uid`, a.`WebOwner`, b.`name`, b.`uname`, b.`email` FROM `' . $xoopsDB->prefix('tad_web') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('users') . '` AS b ON a.`WebOwnerUid`=b.`uid` WHERE a.`WebID`=?';
     $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    while (list($uid) = $xoopsDB->fetchRow($result)) {
-        $admin[$uid] = $uid;
+    $admins = [];
+    while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        $admins[$all['uid']] = $all;
     }
 
-    $sql    = 'SELECT `uid` FROM `' . $xoopsDB->prefix('tad_web_roles') . '` WHERE `WebID` = ? AND `role` = ?';
+    //共同管理員，不含已停用的帳號。老師也可能被加進來，不重複列出
+    $sql    = 'SELECT b.`uid`, b.`name`, b.`uname`, b.`email` FROM `' . $xoopsDB->prefix('tad_web_roles') . '` AS a JOIN `' . $xoopsDB->prefix('users') . '` AS b ON a.`uid`=b.`uid` WHERE a.`WebID`=? AND a.`role`=? AND b.`level`>0 ORDER BY a.`uid`';
     $result = Utility::query($sql, 'is', [$WebID, 'admin']) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    while (list($uid) = $xoopsDB->fetchRow($result)) {
-        $admin[$uid] = $uid;
+    while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        $admins[$all['uid']] ??= $all;
     }
 
-    $admin_ids = isset($admin) ? array_values(array_filter(array_map('intval', $admin))) : [];
-    $admin_arr = [];
-    if ($admin_ids) {
-        $placeholders = implode(',', array_fill(0, count($admin_ids), '?'));
-        $types        = str_repeat('i', count($admin_ids));
-        $sql          = 'SELECT `uid`,`name`,`uname`,`email` FROM `' . $xoopsDB->prefix('users') . "` WHERE `uid` IN ({$placeholders})";
-        $result       = Utility::query($sql, $types, $admin_ids) or Utility::web_error($sql, __FILE__, __LINE__);
-
-        $i = 0;
-        while (list($uid, $name, $uname, $email) = $xoopsDB->fetchRow($result)) {
-            $admin_arr[$i]['uid']   = $uid;
-            $admin_arr[$i]['name']  = $name;
-            $admin_arr[$i]['uname'] = $uname;
-            $admin_arr[$i]['email'] = $email;
-            $i++;
+    $names = [];
+    foreach ($admins as $admin) {
+        //老師優先用網站設定的姓名，和班級首頁相同。姓名空白，或填的就是登入帳號、電子郵件時不使用
+        foreach ([$admin['WebOwner'] ?? '', $admin['name']] as $name) {
+            $name = trim((string) $name);
+            if ('' !== $name && 0 !== strcasecmp($name, (string) $admin['uname']) && 0 !== strcasecmp($name, (string) $admin['email'])) {
+                $names[] = $name;
+                break;
+            }
         }
     }
 
-    $xoopsTpl->assign('admin_arr', $admin_arr);
+    return ['main_data' => array_values(array_unique($names))];
 }
 
 //以流水號秀出某筆tad_web_mems資料內容

@@ -35,6 +35,7 @@ Tad Web 2.5 (Released 2026-12-25)
 33. Fixed the "QR Code" and "Web List" blocks possibly taking visitors to another page or another website
 34. For work set to "Uploaded by students, and displayed after the deadline", students now only see their own files before the deadline, and parents only see the files of their own child
 35. Fixed an error page that appeared when a class website was the first page opened after clearing the cache or updating the module
+36. Fixed the "Administrator" block always being empty. It now shows the names of the teacher and co-administrators, without login accounts or e-mail addresses
 
 Tad Web 2.4 (Released 2026-12-09)
 ====================================
