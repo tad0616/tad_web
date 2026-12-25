@@ -137,8 +137,8 @@ class tad_web_works
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'works');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'WorksID', $WorksID, $CateID, 'works')) {
                 continue;
             }
 
@@ -210,6 +210,8 @@ class tad_web_works
 
         $all = $xoopsDB->fetchArray($result);
 
+        tad_web_chk_owner($all, 'WorksID', $WorksID, $this->WebID);
+
         //以下會產生這些變數： $WorksID , $WorkName , $WorkDesc , $WorksDate , $uid , $WebID , $WorksCount
         foreach ($all as $k => $v) {
             $$k = $v;
@@ -232,7 +234,7 @@ class tad_web_works
         $is_mem_upload        = (isset($_SESSION['LoginWebID']) and $_SESSION['LoginWebID'] == $WebID and !empty($_SESSION['LoginWebID']) and !empty($_SESSION['LoginMemID']) and '' != $WorksKind) ? true : false;
         $show_mem_upload_form = ($is_mem_upload and $deadline >= $time) ? true : false;
 
-        if ('mem_after_end' === $WorksKind and $deadline >= $time and !$isMyWeb and ($_SESSION['LoginWebID'] != $WebID or empty($_SESSION['LoginWebID']))) {
+        if (!tad_web_works_is_open($WebID, $WorksKind, $WorksDate)) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID=$WebID", 3, sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate));
         }
 
@@ -481,10 +483,15 @@ class tad_web_works
         if (empty($_SESSION['LoginMemID']) || !isset($_SESSION['LoginWebID']) || (int) $_SESSION['LoginWebID'] !== (int) $this->WebID) {
             redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
         }
-        $sql    = 'SELECT `WorksID` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=? AND `WebID`=?';
+        $sql    = 'SELECT `WorksKind`, `WorksDate` FROM `' . $xoopsDB->prefix('tad_web_works') . '` WHERE `WorksID`=? AND `WebID`=?';
         $result = Utility::query($sql, 'ii', [(int) $WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        if (!$xoopsDB->fetchRow($result)) {
+        $work   = $xoopsDB->fetchArray($result);
+        if (!$work) {
             redirect_header("index.php?WebID={$this->WebID}", 3, _MD_TCW_NOT_OWNER);
+        }
+        // 只接受開放學生上傳、且還沒截止的作品
+        if ('' === (string) $work['WorksKind'] || strtotime((string) $work['WorksDate']) < time()) {
+            redirect_header("works.php?WebID={$this->WebID}&WorksID=" . (int) $WorksID, 5, _MD_TCW_WORKS_UPLOAD_CLOSED);
         }
 
         $WorkDesc = (string) ($_POST['WorkDesc'] ?? '');
@@ -657,6 +664,8 @@ class tad_web_works
     public function score_form($WorksID = '')
     {
         global $xoopsDB, $xoopsTpl, $isMyWeb;
+        chk_self_web($this->WebID);
+        chk_edit_data('tad_web_works', 'WorksID', $WorksID, $this->WebID, 'works');
         $work = $this->get_one_data($WorksID);
         foreach ($work as $k => $v) {
             $$k = $v;

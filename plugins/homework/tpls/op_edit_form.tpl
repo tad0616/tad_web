@@ -43,7 +43,7 @@ function chang_title(){
                 <{$smarty.const._MD_TCW_HOMEWORK_TITLE}>
             </label>
             <div class="col-md-9">
-                <input name="HomeworkTitle" id="HomeworkTitle" class="validate[required] form-control" type="text" value="<{$HomeworkTitle|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_HOMEWORKTITLE}>">
+                <input name="HomeworkTitle" id="HomeworkTitle" class="validate[required] form-control" type="text" value="<{$HomeworkTitle|default:''|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_HOMEWORK_TITLE}>">
             </div>
         </div>
 

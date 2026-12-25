@@ -120,8 +120,8 @@ class tad_web_account
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'account');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'AccountID', $AccountID, $CateID, 'account')) {
                 continue;
             }
 
@@ -197,6 +197,8 @@ class tad_web_account
         $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_account') . '` WHERE `AccountID`=?';
         $result = Utility::query($sql, 'i', [$AccountID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $all = $xoopsDB->fetchArray($result);
+
+        tad_web_chk_owner($all, 'AccountID', $AccountID, $this->WebID);
 
         //以下會產生這些變數： $AccountID ,$CateID, $AccountTitle , $AccountDesc , $AccountDate , $AccountIncome ,$AccountOutgoings , $uid , $WebID , $AccountCount
         foreach ($all as $k => $v) {

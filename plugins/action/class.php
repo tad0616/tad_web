@@ -138,16 +138,8 @@ class tad_web_action
             foreach ($all as $k => $v) {
                 $$k = $v;
             }
-            //檢查權限
-            $power = $this->Power->check_power('read', 'ActionID', $ActionID);
-            // Utility::test($power, 'power', 'dd');
-            if (!$power) {
-                continue;
-            }
-
-            // Utility::test($CateID, 'power', 'dd');
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'action');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'ActionID', $ActionID, $CateID, 'action')) {
                 continue;
             }
 
@@ -252,6 +244,8 @@ class tad_web_action
         $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `ActionID`=?';
         $result = Utility::query($sql, 'i', [$ActionID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $all = $xoopsDB->fetchArray($result);
+
+        tad_web_chk_owner($all, 'ActionID', $ActionID, $this->WebID);
 
         //以下會產生這些變數： $ActionID ,$CateID , $ActionName , $ActionDesc , $ActionDate , $ActionPlace , $uid , $WebID , $ActionCount, $gphoto_link
         foreach ($all as $k => $v) {

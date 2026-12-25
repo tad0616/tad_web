@@ -122,8 +122,8 @@ class tad_web_files
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'files');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'fsn', $fsn, $CateID, 'files')) {
                 continue;
             }
 

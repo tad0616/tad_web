@@ -99,6 +99,7 @@ define('_MD_TCW_ABOUTUS_S2_DESC', 'The "class" is replaced by the new string, fo
 define('_MD_TCW_ABOUTUS_S2_DEFAULT', 'class');
 define('_MD_TCW_ABOUTUS_S3_TEXT', 'The "student" to');
 define('_MD_TCW_ABOUTUS_S3_DESC', 'The "student" to the new string, for example: members, players and so on。');
+define('_MD_TCW_ABOUTUS_S3_DEFAULT', 'student');
 
 define('_MD_TCW_ABOUT_RESET', 'Reset');
 

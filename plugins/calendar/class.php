@@ -76,19 +76,24 @@ class tad_web_calendar
 
         $CalendarID = (int) $CalendarID;
 
-        if (_IS_EZCLASS) {
-            $CalendarCount = $data['CalendarCount'] = $this->add_counter($CalendarID);
-        } else {
-            $this->add_counter($CalendarID);
-        }
-
         $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_calendar') . '` WHERE `CalendarID`=?';
         $result = Utility::query($sql, 'i', [$CalendarID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $all = $xoopsDB->fetchArray($result);
+        tad_web_chk_owner($all, 'CalendarID', $CalendarID, $this->WebID);
 
         //以下會產生這些變數： $CalendarID , $CalendarName , $CalendarType , $CalendarDesc , $CalendarDate , $uid , $WebID , $CalendarCount
         foreach ($all as $k => $v) {
             $$k = $v;
+        }
+
+        if (!tad_web_can_read($WebID, 'CalendarID', $CalendarID, $CateID, 'calendar')) {
+            redirect_header("calendar.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
+        }
+
+        if (_IS_EZCLASS) {
+            $CalendarCount = $data['CalendarCount'] = $this->add_counter($CalendarID);
+        } else {
+            $this->add_counter($CalendarID);
         }
 
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
@@ -123,6 +128,7 @@ class tad_web_calendar
 
         //抓取預設值
         if (!empty($CalendarID)) {
+            chk_edit_data('tad_web_calendar', 'CalendarID', $CalendarID, $this->WebID, 'calendar');
             $DBV = $this->get_one_data($CalendarID);
         } else {
             $DBV = [];

@@ -105,8 +105,8 @@ class tad_web_schedule
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'schedule');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'ScheduleID', $ScheduleID, $CateID, 'schedule')) {
                 continue;
             }
 
@@ -164,6 +164,8 @@ class tad_web_schedule
         $result = Utility::query($sql, 'i', [$ScheduleID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $all = $xoopsDB->fetchArray($result);
+
+        tad_web_chk_owner($all, 'ScheduleID', $ScheduleID, $this->WebID);
 
         //以下會產生這些變數： $ScheduleID , $ScheduleName , $ScheduleDisplay , $uid , $WebID , $ScheduleCount ,$ScheduleTime
         foreach ($all as $k => $v) {
@@ -232,6 +234,7 @@ class tad_web_schedule
 
         //抓取預設值
         if (!empty($ScheduleID)) {
+            chk_edit_data('tad_web_schedule', 'ScheduleID', $ScheduleID, $this->WebID, 'schedule');
             $DBV = $this->get_one_data($ScheduleID);
         } else {
             $DBV = [];

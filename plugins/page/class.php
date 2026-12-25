@@ -117,8 +117,8 @@ class tad_web_page
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'page');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'PageID', $PageID, $CateID, 'page')) {
                 continue;
             }
 
@@ -195,6 +195,7 @@ class tad_web_page
         if ('return' === $mode) {
             return $all;
         }
+        tad_web_chk_owner($all, 'PageID', $PageID, $this->WebID);
 
         //以下會產生這些變數： $PageID , $PageTitle , $PageContent , $PageDate , $PageSort , $uid , $WebID , $PageCount, $PageCSS
         foreach ($all as $k => $v) {
@@ -233,8 +234,7 @@ class tad_web_page
         $xoopsTpl->assign('isCanEdit', isCanEdit($this->WebID, 'page', $CateID, 'PageID', $PageID));
 
         //取消換頁符號
-        $pattern     = "/<div style=\"page-break-after: always;?\">\s*<span style=\"display: none;?\">&nbsp;<\/span>\s*<\/div>/";
-        $PageContent = preg_replace($pattern, '', $PageContent);
+        $PageContent = implode('', tad_web_split_pages($PageContent));
 
         $xoopsTpl->assign('PageTitle', $PageTitle);
         $xoopsTpl->assign('PageDate', $PageDate);

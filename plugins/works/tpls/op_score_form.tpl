@@ -25,7 +25,7 @@
                         <{$work.MemName|escape:'html'}><{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>
                     </label>
                     <div class="col-md-9">
-                        <input type="text" name="WorkScore[<{$work.MemID}>]" class="form-control" value="<{$work.WorkScore}>" placeholder="<{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>">
+                        <input type="text" name="WorkScore[<{$work.MemID}>]" class="form-control" value="<{$work.WorkScore|escape:'html'}>" placeholder="<{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>">
                     </div>
                 </div>
             </div>
@@ -36,7 +36,7 @@
                 <{$work.list_del_file}>
             </div>
             <div class="col-md-6">
-                <textarea type="text" name="WorkJudgment[<{$work.MemID}>]" class="form-control" placeholder="<{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>" style="height:150px;"><{$work.WorkJudgment}></textarea>
+                <textarea type="text" name="WorkJudgment[<{$work.MemID}>]" class="form-control" placeholder="<{$smarty.const._MD_TCW_WORKS_WORKS_SCORE}>" style="height:150px;"><{$work.WorkJudgment|escape:'html'}></textarea>
             </div>
         </div>
         <hr>

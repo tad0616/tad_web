@@ -137,8 +137,8 @@ class tad_web_discuss
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'discuss');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'DiscussID', $DiscussID, $CateID, 'discuss')) {
                 continue;
             }
 
@@ -207,6 +207,8 @@ class tad_web_discuss
         $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=?';
         $result = Utility::query($sql, 'i', [$DiscussID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $all    = $xoopsDB->fetchArray($result);
+
+        tad_web_chk_owner($all, 'DiscussID', $DiscussID, $this->WebID);
 
         //以下會產生這些變數： $DiscussID , $ReDiscussID, $CateID , $uid , $DiscussTitle , $DiscussContent , $DiscussDate , $WebID , $LastTime , $DiscussCounter
         foreach ($all as $k => $v) {

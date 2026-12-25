@@ -135,8 +135,8 @@ class tad_web_homework
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'homework');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'HomeworkID', $HomeworkID, $CateID, 'homework')) {
                 continue;
             }
 
@@ -236,6 +236,8 @@ class tad_web_homework
         $result = Utility::query($sql, 'i', [$HomeworkID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $all = $xoopsDB->fetchArray($result);
+
+        tad_web_chk_owner($all, 'HomeworkID', $HomeworkID, $this->WebID);
 
         //以下會產生這些變數： $HomeworkID , $HomeworkTitle , $HomeworkContent , $HomeworkDate , $toCal , $WebID , $HomeworkCounter ,$uid ,$HomeworkPostDate
         foreach ($all as $k => $v) {

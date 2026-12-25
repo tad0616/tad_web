@@ -1856,6 +1856,7 @@ function delete_tad_web_chk($WebID = '', $g2p = 0)
 function delete_tad_web($WebID = '')
 {
     global $xoopsDB;
+    $WebID = (int) $WebID;
     if (empty($WebID)) {
         return;
     }
@@ -1906,7 +1907,9 @@ function delete_tad_web($WebID = '')
     $file = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/web_config.php";
     is_file($file) && unlink($file);
 
-    TadWebTools::files($WebID)->item('WebOwner', $WebID)->deleteAll(true);
+    //網站的檔案會整個目錄移除，附件紀錄（背景圖、標題圖、LOGO、老師與班級照片等）也依目錄一併清除
+    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_files_center') . '` WHERE `sub_dir` = ? OR `sub_dir` LIKE ?';
+    Utility::query($sql, 'ss', ["/{$WebID}", "/{$WebID}/%"]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //刪除所有附檔
     if (!delete_tad_web_directory(XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}")) {
@@ -1951,6 +1954,14 @@ function redis_do($WebID, $act = 'set', $plugin = '', $key = '', $value = '')
     }
 }
 
+//依編輯器插入的分頁記號拆開內文；不斷行空白可能存成 &nbsp; 或字元本身，樣式裡的空格也可能不同
+function tad_web_split_pages($content)
+{
+    $pattern = '~<div style="page-break-after:\s*always;?">\s*<span style="display:\s*none;?">(?:&nbsp;|\xC2\xA0)</span>\s*</div>~';
+
+    return preg_split($pattern, (string) $content) ?: [(string) $content];
+}
+
 /**  * 獲取文章內容(當前分頁)
  * @param string $content 文章內容
  * @param int $page 頁數
@@ -1963,8 +1974,7 @@ function get_article_content($content, $page = 1)
     $article = ['info' => [], 'pages' => 1];
 
     if (!empty($content)) {
-        $pattern  = "/<div style=\"page-break-after: always;?\">\s*<span style=\"display: none;?\">&nbsp;<\/span>\s*<\/div>/";
-        $contents = preg_split($pattern, $content);
+        $contents = tad_web_split_pages($content);
 
         $article['pages'] = count($contents);
 
@@ -2148,6 +2158,37 @@ function is_my_web_id($WebID)
     return in_array($WebID, array_map('intval', $MyWebs), true);
 }
 
+// 以內容所屬的網站（不是網址上的網站）檢查資料本身與所屬分類的觀看權限
+function tad_web_can_read($WebID, $ColName, $ColSN, $CateID, $plugin)
+{
+    $power   = new \XoopsModules\Tad_web\Power($WebID);
+    $isOwner = is_my_web_id($WebID);
+
+    return $power->check_power('read', $ColName, $ColSN, $plugin, $isOwner)
+        && (empty($CateID) || $power->check_power('read', 'CateID', $CateID, $plugin, $isOwner));
+}
+
+// 內容頁檢查：資料不存在時回到列表；不屬於網址上的網站時，轉到所屬網站的同一筆資料，由該網站檢查觀看權限
+function tad_web_chk_owner($data, $ColName, $ColSN, $WebID)
+{
+    $page = basename((string) $_SERVER['SCRIPT_NAME']);
+    if (empty($data)) {
+        redirect_header("{$page}?WebID=" . (int) $WebID, 3, _MD_TCW_DATA_NOT_EXIST);
+    }
+    // 全站共用的行事曆事件不屬於任何網站（WebID 為 0），留在目前的網站顯示
+    if (!empty($data['WebID']) && (int) $data['WebID'] !== (int) $WebID) {
+        header("location: {$page}?WebID=" . (int) $data['WebID'] . "&{$ColName}=" . (int) $ColSN);
+        exit;
+    }
+}
+
+// 「由學生上傳，並於截止日後公開」的作品，截止前只有網站管理者和登入此網站的學生、家長可以看
+function tad_web_works_is_open($WebID, $WorksKind, $WorksDate)
+{
+    return 'mem_after_end' !== $WorksKind || strtotime((string) $WorksDate) < time() || is_my_web_id($WebID)
+        || (!empty($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === (int) $WebID);
+}
+
 //以資料表與主鍵查出所屬網站，判斷目前使用者是否為該網站管理者
 function is_my_web_data($table, $ColName, $ColSN)
 {
@@ -2193,7 +2234,9 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
 
     $file = TadWebTools::files($WebID)->find((int) $files_sn);
     if ($file && $file->itemName === $ColName && $table) {
-        $sql    = 'SELECT `WebID`, `CateID` FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
+        $isWorks = 'tad_web_works' === $table;
+
+        $sql    = 'SELECT `WebID`, `CateID`' . ($isWorks ? ', `WorksKind`, `WorksDate`' : '') . ' FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
         $result = Utility::query($sql, 'i', [(int) $file->itemSn]) or Utility::web_error($sql, __FILE__, __LINE__);
         $row    = $xoopsDB->fetchArray($result);
         // 舊的下載連結沒有 WebID，此時以資料所屬網站檢查權限
@@ -2206,7 +2249,8 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
                 $ok = true;
             } else {
                 $power = new \XoopsModules\Tad_web\Power($WebID);
-                $ok    = $power->check_power('read', $ColName, $file->itemSn) && $power->check_power('read', 'CateID', $row['CateID']);
+                $ok    = $power->check_power('read', $ColName, $file->itemSn) && $power->check_power('read', 'CateID', $row['CateID'])
+                    && (!$isWorks || tad_web_works_is_open($WebID, $row['WorksKind'], $row['WorksDate']));
             }
         }
     }

@@ -100,6 +100,8 @@
             </tr>
         <{/foreach}>
     </table>
+<{else}>
+    <div class="alert alert-info"><{$no_student|default:''}></div>
 <{/if}>
 
 <{if $smarty.session.tad_web_adm|default:false}>

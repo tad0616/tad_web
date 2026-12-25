@@ -66,13 +66,6 @@ class ContentFilter
             restore_error_handler();
         }
 
-        //分頁記號改回編輯器的寫法，列表才找得到分頁的位置
-        $html = preg_replace(
-            '~<div style="page-break-after:always;">\s*<span style="display:none;">\x{00a0}</span>\s*</div>~u',
-            '<div style="page-break-after: always;"><span style="display: none;">&nbsp;</span></div>',
-            $html
-        ) ?? $html;
-
         //過濾後的屬性都用雙引號，裡面的角括號也都跳脫了
         return preg_replace_callback('~<[a-z][^>]*>~i', static fn(array $tag): string => preg_replace_callback('~(?<=\s)([a-z-]+)="([^"]*)"~i', self::defuse(...), $tag[0]), $html) ?? '';
     }

@@ -16,6 +16,13 @@ Tad Web 2.5 (Unreleased)
 14. Fixed non-image attachments in the Account Book and the Gallery that could not be downloaded
 15. Teacher, student, parent and class photos now only accept jpg, png, gif and webp images
 16. Improved the speed of loading attachments on list pages
+17. Fixed a security issue where changing the website number in the URL showed content and attachments with restricted access
+18. Fixed student work set to be shown after the deadline being downloadable earlier, and work still being accepted after the deadline or when student upload was not open
+19. Fixed work scores and comments not being escaped when displayed
+20. Added missing English texts and fixed class websites that might not open on English sites
+21. Fixed an error page when opening "Slot" for a class with no students
+22. Fixed the news list showing the whole article when the content uses page breaks
+23. Fixed attachment records such as background and header images staying in the database after a class website was deleted
 
 Tad Web 2.4 (Released 2026-12-09)
 ====================================

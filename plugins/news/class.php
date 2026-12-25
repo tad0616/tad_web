@@ -127,14 +127,8 @@ class tad_web_news
                 $$k = $v;
             }
 
-            //檢查權限
-            $power = $this->Power->check_power('read', 'NewsID', $NewsID);
-            if (!$power) {
-                continue;
-            }
-
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'news');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'NewsID', $NewsID, $CateID, 'news')) {
                 continue;
             }
 
@@ -208,10 +202,8 @@ class tad_web_news
         $result = Utility::query($sql, 'i', [$NewsID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $all  = $xoopsDB->fetchArray($result);
-        // 不存在或未發布（訪客看不到）的消息
-        if (empty($all)) {
-            redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
-        }
+        // 不存在、未發布（訪客看不到）或屬於其他網站的消息
+        tad_web_chk_owner($all, 'NewsID', $NewsID, $this->WebID);
         $data = $all;
 
         //以下會產生這些變數： $NewsID , $NewsTitle , $NewsContent , $NewsDate , $toCal  , $NewsUrl , $WebID , $NewsCounter ,$uid, $NewsEnable
@@ -252,8 +244,7 @@ class tad_web_news
         $NewsFiles = TadWebTools::files($this->WebID, 'news')->item('NewsID', $NewsID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;');
 
         //取消換頁符號
-        $pattern     = "/<div style=\"page-break-after: always;?\">\s*<span style=\"display: none;?\">&nbsp;<\/span>\s*<\/div>/";
-        $NewsContent = preg_replace($pattern, '', $NewsContent);
+        $NewsContent = implode('', tad_web_split_pages($NewsContent));
 
         $assistant   = is_assistant($this->WebID, 'news', $CateID, 'NewsID', $NewsID);
         $isAssistant = !empty($assistant) ? true : false;

@@ -120,8 +120,8 @@ class tad_web_link
                 $$k = $v;
             }
 
-            $power = $this->Power->check_power("read", "CateID", $CateID, 'link');
-            if (!$power) {
+            //以資料所屬的網站檢查權限（標籤頁、RSS 等沒有指定網站時會列出各網站的資料）
+            if (!tad_web_can_read($WebID, 'LinkID', $LinkID, $CateID, 'link')) {
                 continue;
             }
 
@@ -178,9 +178,11 @@ class tad_web_link
 
         $LinkID = (int) $LinkID;
 
-        $sql = 'SELECT `CateID`, `LinkUrl` FROM `' . $xoopsDB->prefix('tad_web_link') . '` WHERE `LinkID`=?';
+        $sql = 'SELECT `WebID`, `CateID`, `LinkUrl` FROM `' . $xoopsDB->prefix('tad_web_link') . '` WHERE `LinkID`=?';
         $result = Utility::query($sql, 'i', [$LinkID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($CateID, $LinkUrl) = $xoopsDB->fetchRow($result);
+        $all = $xoopsDB->fetchArray($result);
+        tad_web_chk_owner($all, 'LinkID', $LinkID, $this->WebID);
+        ['CateID' => $CateID, 'LinkUrl' => $LinkUrl] = $all;
 
         $power = $this->Power->check_power("read", "CateID", $CateID, 'link');
         if (!$power) {
@@ -217,6 +219,7 @@ class tad_web_link
 
         //抓取預設值
         if (!empty($LinkID)) {
+            chk_edit_data('tad_web_link', 'LinkID', $LinkID, $this->WebID, 'link');
             $DBV = $this->get_one_data($LinkID);
         } else {
             $DBV = [];

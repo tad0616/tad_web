@@ -1754,6 +1754,10 @@ class tad_web_aboutus
         $sql       = 'SELECT a.*, b.* FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_web_mems') . '` AS b ON a.MemID = b.MemID WHERE a.WebID = ? AND a.MemEnable = ? AND a.CateID = ? ORDER BY RAND()';
         $result    = Utility::query($sql, 'isi', [$this->WebID, '1', $DefCateID]) or Utility::web_error($sql, __FILE__, __LINE__);
         $mem_total = $xoopsDB->getRowsNum($result);
+        if (!$mem_total) {
+            $xoopsTpl->assign('no_student', sprintf(_MD_TCW_NO_MEM, $this->setup['student_title']));
+            return;
+        }
         $row_num   = ceil($mem_total / 4) + 1;
 
         $i         = 1;
