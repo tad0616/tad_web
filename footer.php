@@ -429,85 +429,120 @@ function tad_web_login($WebID, $config = [])
 //取得多人網頁的內部區塊(在footer.php執行)
 function get_tad_web_blocks($WebID = null)
 {
-    global $xoopsTpl, $xoopsDB, $Web, $web_all_config;
+    global $xoopsTpl, $Web;
 
-    $power           = new Power($WebID);
-    $myts            = \MyTextSanitizer::getInstance();
-    $block['block1'] = $block['block2'] = $block['block3'] = $block['block4'] = $block['block5'] = $block['block6'] = $block['side'] = [];
-
-    $web_blocks_file = XOOPS_VAR_PATH . "/tad_web/$WebID/web_blocks.json";
-
-    if (!file_exists($web_blocks_file)) {
-        $block_tpl = get_all_blocks('tpl');
-        $dir       = XOOPS_ROOT_PATH . '/modules/tad_web/plugins/';
-
-        // 只列出有啟用的區塊
-        $web_plugin_enable_arr = $web_all_config['web_plugin_enable_arr'];
-
-        $andPlugin = $web_plugin_enable_arr ? "AND `plugin` IN ('custom','system','share','" . str_replace(',', "','", $web_plugin_enable_arr) . "')" : '';
-
-        $block_read_power = $power->get_power('read', 'BlockID');
-
-        //取得區塊位置
-        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_blocks') . '` WHERE `WebID`=? AND `BlockEnable`=? ' . $andPlugin . ' ORDER BY `BlockPosition`, `BlockSort`';
-        $result = Utility::query($sql, 'is', [$WebID, '1']) or Utility::web_error($sql, __FILE__, __LINE__);
-
-        while (false !== ($all = $xoopsDB->fetchArray($result))) {
-            foreach ($all as $k => $v) {
-                $$k = $v;
-            }
-
-            //檢查權限（改到樣板去檢查）誰可以看得見區塊
-            $all['who_can_read'] = $block_read_power[$BlockID] ?? '';
-
-            if ('1' != $Web['WebEnable']) {
-                $all['BlockPosition'] = $BlockPosition = 'side';
-            }
-            $blocks_arr           = $all;
-            $config               = json_decode($BlockConfig, true);
-            $blocks_arr['config'] = $config;
-
-            if ('xoops' === $plugin) {
-                $blocks_arr['tpl'] = '';
-            } elseif ('custom' === $plugin or 'share' === $plugin) {
-                if ('iframe' === $config['content_type']) {
-                    $blocks_arr['BlockContent'] = "<iframe title=\"{$BlockTitle}\" src=\"{$BlockContent}\" style=\"width: 100%; height: 300px; overflow: auto; border:none;\"></iframe>";
-                } elseif ('js' === $config['content_type']) {
-                    $blocks_arr['BlockContent'] = $BlockContent;
-                } else {
-                    $blocks_arr['BlockContent'] = $myts->displayTarea($BlockContent, 1, 1, 1, 1, 0);
-                }
-            } else {
-                if (file_exists("{$dir}{$plugin}/blocks.php")) {
-                    require_once "{$dir}{$plugin}/blocks.php";
-                }
-
-                $blocks_arr['tpl']          = $block_tpl[$BlockName];
-                $blocks_arr['BlockContent'] = call_user_func($BlockName, $WebID, $config);
-                $blocks_arr['config']       = $config;
-            }
-            $block[$BlockPosition][$BlockSort] = $blocks_arr;
+    $block = [];
+    if ('no' === _DISPLAY_MODE) {
+        // 網站已關閉，只顯示關閉畫面，不產生區塊
+    } elseif (tad_web_is_guest()) {
+        // 每位訪客看到的內容都相同，共用暫存檔。最多保留 10 分鐘，截止後才公開的作品才會自動出現
+        $web_blocks_file = XOOPS_VAR_PATH . "/tad_web/{$WebID}/web_blocks_guest.json";
+        if (is_file($web_blocks_file) && filemtime($web_blocks_file) > time() - 600) {
+            $block = json_decode((string) file_get_contents($web_blocks_file), true);
         }
-
-        file_put_contents($web_blocks_file, json_encode($block, 256));
+        if (empty($block)) {
+            $block = mk_tad_web_blocks($WebID);
+            file_put_contents($web_blocks_file, json_encode($block, 256), LOCK_EX);
+        }
     } else {
-        $block = json_decode(file_get_contents($web_blocks_file), true);
+        // 已登入的人看得到的內容各不相同，依本人的權限產生，不寫入暫存檔。
+        // 中間的區塊只有網站首頁會顯示，其他頁面只需要側邊區塊（網站關閉時，所有區塊都放在側邊）
+        $only_side = 'home' !== _DISPLAY_MODE && '1' == ($Web['WebEnable'] ?? '');
+        $block     = mk_tad_web_blocks($WebID, $only_side);
     }
 
     Utility::test($block, 'block', 'dd');
+    $powers           = [];
     $power_cache_file = XOOPS_VAR_PATH . "/tad_web/{$WebID}/web_power.json";
     if (\file_exists($power_cache_file)) {
         $powers = \json_decode(\file_get_contents($power_cache_file), true);
-        $xoopsTpl->assign('powers', $powers);
     }
+    $xoopsTpl->assign('powers', $powers);
 
     Utility::test($powers, 'powers', 'dd');
 
-    $xoopsTpl->assign('center_block1', $block['block1']);
-    $xoopsTpl->assign('center_block2', $block['block2']);
-    $xoopsTpl->assign('center_block3', $block['block3']);
-    $xoopsTpl->assign('center_block4', $block['block4']);
-    $xoopsTpl->assign('center_block5', $block['block5']);
-    $xoopsTpl->assign('center_block6', $block['block6']);
-    $xoopsTpl->assign('side_block', $block['side']);
+    for ($i = 1; $i <= 6; $i++) {
+        $xoopsTpl->assign("center_block{$i}", $block["block{$i}"] ?? []);
+    }
+    $xoopsTpl->assign('side_block', $block['side'] ?? []);
+}
+
+//依目前使用者的權限產生內部區塊的內容；$only_side 為 true 時只產生側邊區塊
+function mk_tad_web_blocks($WebID, $only_side = false)
+{
+    global $xoopsTpl, $xoopsDB, $Web, $web_all_config;
+
+    $power     = new Power($WebID);
+    $myts      = \MyTextSanitizer::getInstance();
+    $block     = array_fill_keys(['block1', 'block2', 'block3', 'block4', 'block5', 'block6', 'side'], []);
+    $block_tpl = get_all_blocks('tpl');
+    $dir       = XOOPS_ROOT_PATH . '/modules/tad_web/plugins/';
+
+    // 區塊會用到各外掛的列表函式：不套用目前頁面的頁碼，產生後也還原它們改過的樣板變數，避免影響頁面本身的內容
+    $page     = $_GET['g2p'] ?? null;
+    $tpl_vars = $xoopsTpl->getTemplateVars();
+    unset($_GET['g2p']);
+
+    // 只列出有啟用的區塊
+    $web_plugin_enable_arr = $web_all_config['web_plugin_enable_arr'] ?? '';
+
+    $andPlugin   = $web_plugin_enable_arr ? "AND `plugin` IN ('custom','system','share','" . str_replace(',', "','", $web_plugin_enable_arr) . "')" : '';
+    $andPosition = $only_side ? "AND `BlockPosition`='side'" : '';
+
+    $block_read_power = $power->get_power('read', 'BlockID');
+
+    //取得區塊位置
+    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_blocks') . "` WHERE `WebID`=? AND `BlockEnable`=? {$andPlugin} {$andPosition} ORDER BY `BlockPosition`, `BlockSort`";
+    $result = Utility::query($sql, 'is', [$WebID, '1']) or Utility::web_error($sql, __FILE__, __LINE__);
+
+    while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        foreach ($all as $k => $v) {
+            $$k = $v;
+        }
+
+        //檢查權限（改到樣板去檢查）誰可以看得見區塊
+        $all['who_can_read'] = $block_read_power[$BlockID] ?? '';
+
+        if ('1' != ($Web['WebEnable'] ?? '')) {
+            $all['BlockPosition'] = $BlockPosition = 'side';
+        }
+        $blocks_arr           = $all;
+        $config               = json_decode((string) $BlockConfig, true);
+        $blocks_arr['config'] = $config;
+
+        if ('xoops' === $plugin) {
+            $blocks_arr['tpl'] = '';
+        } elseif ('custom' === $plugin or 'share' === $plugin) {
+            $content_type = $config['content_type'] ?? '';
+            if ('iframe' === $content_type) {
+                $blocks_arr['BlockContent'] = "<iframe title=\"{$BlockTitle}\" src=\"{$BlockContent}\" style=\"width: 100%; height: 300px; overflow: auto; border:none;\"></iframe>";
+            } elseif ('js' === $content_type) {
+                $blocks_arr['BlockContent'] = $BlockContent;
+            } else {
+                $blocks_arr['BlockContent'] = $myts->displayTarea($BlockContent, 1, 1, 1, 1, 0);
+            }
+        } else {
+            if (file_exists("{$dir}{$plugin}/blocks.php")) {
+                require_once "{$dir}{$plugin}/blocks.php";
+            }
+
+            $blocks_arr['tpl']          = $block_tpl[$BlockName];
+            $blocks_arr['BlockContent'] = call_user_func($BlockName, $WebID, $config);
+            $blocks_arr['config']       = $config;
+        }
+        $block[$BlockPosition][$BlockSort] = $blocks_arr;
+    }
+
+    if (null !== $page) {
+        $_GET['g2p'] = $page;
+    }
+    foreach ($xoopsTpl->getTemplateVars() as $name => $value) {
+        if (!array_key_exists($name, $tpl_vars)) {
+            $xoopsTpl->clearAssign($name);
+        } elseif ($value !== $tpl_vars[$name]) {
+            $xoopsTpl->assign($name, $tpl_vars[$name]);
+        }
+    }
+
+    return $block;
 }

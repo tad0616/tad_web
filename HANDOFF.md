@@ -13,7 +13,7 @@
 2. MC-037（utf8mb4）、MC-045（零日期改 NULL，使用者已選方案 C）：需使用者提供正式站（含 EZCLASS）MySQL 版本、sql_mode、子網站數與最大表筆數，再決定一次轉換／分批／手動轉換程式。兩者都是 33 表 `ALTER` 重建，注意更新逾時與 MySQL 5.6 索引長度上限。
 3. MC-044 已 commit（c8f641d）但仍在「目前問題清單」，可移到已結案。
 4. 兩個佈景 repo（`for_tad_web_theme`、`_2`）的 `<title>` 跳脫修改仍未提交，待使用者決定。
-5. 正式釋出前提醒：正式站需執行「更新模組」（更新樣板、清 `web_blocks.json`、補索引、轉家長密碼；家長多的站可能需更新兩次以上）。
+5. 正式釋出前提醒：正式站需執行「更新模組」（更新樣板、清 `web_blocks*.json`、補索引、轉家長密碼；家長多的站可能需更新兩次以上）。
 
 ## 已做的決策
 - 明顯錯誤直接修並記入稽核紀錄；範圍外問題另開編號。
@@ -25,7 +25,7 @@
 
 ## 試過但行不通的方法
 - Git Bash `sed -i` 會改壞 CRLF → 用 PHP 腳本或 Edit；改前先 `file` 看換行（`class/Update.php`、`xoops_version.php` 本來就是 LF）。
-- 頁面顯示舊區塊 → 刪 `C:/Users/tad/tn/UniServerZ/xoops_data/tad_web/<WebID>/web_blocks.json`；外掛設定快取在 `.../<WebID>/<plugin>/setup_values.json`。
+- 頁面顯示舊區塊 → 只有訪客的區塊有暫存（最多 10 分鐘），刪 `C:/Users/tad/tn/UniServerZ/xoops_data/tad_web/<WebID>/web_blocks_guest.json`；RSS 區塊另存 `web_blocks_rss.json`；已登入者的區塊每次即時產生；外掛設定快取在 `.../<WebID>/<plugin>/setup_values.json`。
 - `git stash` 比對前後 → PHP opcache 約 4 秒才生效（`ping -n 5`）。
 - PHP CLI 載入 XOOPS：需設 `$_SERVER['SCRIPT_FILENAME']` 為模組內路徑再 `require mainfile.php`，必要時補 `include/common.php`。
 - 語系字串給 `sprintf()` 用時 `%` 要寫 `%%`（原忘記密碼信因 `150%;` 在 PHP 8 直接出錯）。

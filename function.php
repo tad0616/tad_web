@@ -95,11 +95,13 @@ $BlockPositionTitle = ['block1' => _MD_TCW_TOP_CENTER_BLOCK, 'block2' => _MD_TCW
 
 /********************* 自訂函數 *********************/
 
-// 清除多人網頁的內部區塊的值
+// 清除多人網頁的內部區塊的值（web_blocks.json 是舊版所有人共用的暫存檔）
 function clear_block_cache($WebID)
 {
-    $web_blocks_file = XOOPS_VAR_PATH . "/tad_web/$WebID/web_blocks.json";
-    is_file($web_blocks_file) && unlink($web_blocks_file);
+    foreach (['web_blocks.json', 'web_blocks_guest.json', 'web_blocks_rss.json'] as $name) {
+        $web_blocks_file = XOOPS_VAR_PATH . "/tad_web/$WebID/{$name}";
+        is_file($web_blocks_file) && unlink($web_blocks_file);
+    }
     clear_power_cache($WebID);
 }
 
@@ -2054,6 +2056,16 @@ function save_assistant_post($WebID, $plugin = '', $CateID = '', $ColName = '', 
     clear_assistant_cache($WebID, $plugin);
 }
 
+//刪除資料時，一併刪除小幫手的編輯紀錄
+function delete_assistant_post($WebID, $plugin, $ColName, $ColSN)
+{
+    global $xoopsDB;
+
+    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_assistant_post') . '` WHERE `plugin`=? AND `ColName`=? AND `ColSN`=?';
+    Utility::query($sql, 'ssi', [$plugin, $ColName, (int) $ColSN]) or Utility::web_error($sql, __FILE__, __LINE__);
+    clear_assistant_cache($WebID, $plugin);
+}
+
 //檢查某個內容是否是小幫手發的
 function is_assistant($WebID, $plugin = '', $DefCateID = '', $DefColName = '', $DefColSN = '')
 {
@@ -2158,6 +2170,56 @@ function is_my_web_id($WebID)
     return in_array($WebID, array_map('intval', $MyWebs), true);
 }
 
+//是否為訪客（沒有以網站帳號、學生或家長身分登入）
+function tad_web_is_guest()
+{
+    global $xoopsUser;
+
+    return !is_object($xoopsUser) && empty($_SESSION['tad_web_adm']) && empty($_SESSION['LoginWebID'])
+        && empty($_SESSION['LoginMemID']) && empty($_SESSION['LoginParentID']);
+}
+
+//網站是否已關閉，且目前使用者不是該網站的管理者（直接查資料表，工作階段裡的可能是關閉前的資料）
+function tad_web_is_closed($WebID)
+{
+    global $xoopsDB;
+
+    if (is_my_web_id($WebID)) {
+        return false;
+    }
+    $sql    = 'SELECT `WebEnable` FROM `' . $xoopsDB->prefix('tad_web') . '` WHERE `WebID`=?';
+    $result = Utility::query($sql, 'i', [(int) $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $row    = $xoopsDB->fetchArray($result);
+
+    return '1' !== (string) ($row['WebEnable'] ?? '');
+}
+
+// 查詢條件：排除目前使用者沒有觀看權限的分類與資料，讓筆數限制和分頁只計算看得到的資料。$alias 為資料表的別名
+function tad_web_readable_sql($WebID, $ColName = '', $alias = '')
+{
+    if (empty($WebID) || is_my_web_id($WebID)) {
+        return '';
+    }
+
+    $power  = new \XoopsModules\Tad_web\Power($WebID);
+    $prefix = $alias ? "`{$alias}`." : '';
+    $and    = '';
+    foreach (array_filter(['CateID', $ColName]) as $col) {
+        $deny = $can = [];
+        foreach ((array) $power->get_power('read', $col) as $sn => $power_val) {
+            // 權限設定相同時，判斷結果也相同，每種設定只檢查一次
+            if (!empty($power_val) && !($can[$power_val] ??= $power->check_power('read', $col, $sn, '', false))) {
+                $deny[] = (int) $sn;
+            }
+        }
+        if ($deny) {
+            $and .= " AND {$prefix}`{$col}` NOT IN (" . implode(',', $deny) . ')';
+        }
+    }
+
+    return $and;
+}
+
 // 以內容所屬的網站（不是網址上的網站）檢查資料本身與所屬分類的觀看權限
 function tad_web_can_read($WebID, $ColName, $ColSN, $CateID, $plugin)
 {
@@ -2187,6 +2249,53 @@ function tad_web_works_is_open($WebID, $WorksKind, $WorksDate)
 {
     return 'mem_after_end' !== $WorksKind || strtotime((string) $WorksDate) < time() || is_my_web_id($WebID)
         || (!empty($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === (int) $WebID);
+}
+
+// 留言簿的回覆沒有自己的分類，觀看權限依所屬主題的分類
+function tad_web_discuss_cate($ReDiscussID, $CateID)
+{
+    global $xoopsDB;
+
+    if (empty($ReDiscussID)) {
+        return $CateID;
+    }
+    $sql    = 'SELECT `CateID` FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=?';
+    $result = Utility::query($sql, 'i', [(int) $ReDiscussID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $row    = $xoopsDB->fetchArray($result);
+
+    return $row['CateID'] ?? $CateID;
+}
+
+// 目前使用者能不能看到某筆資料，供附件下載檢查，規則和內容頁相同。$row 為該筆資料的內容
+function tad_web_can_view($WebID, $plugin, $ColName, $ColSN, $row)
+{
+    // 網站管理者看得到自己網站的所有資料
+    if (is_my_web_id($WebID)) {
+        return true;
+    }
+    if (tad_web_is_closed($WebID)) {
+        return false;
+    }
+    // 小幫手編輯自己發布的資料時（包括草稿），要能開啟原有的附件
+    if (isMyAssistantPost($WebID, $plugin, $row['CateID'], $ColName, $ColSN)) {
+        return true;
+    }
+
+    $CateID = $row['CateID'];
+    $show   = true;
+    if ('news' === $plugin) {
+        // 草稿
+        $show = '1' == $row['NewsEnable'];
+    } elseif ('homework' === $plugin) {
+        // 還沒到發布時間的聯絡簿
+        $show = !empty($row['HomeworkPostDate']) && $row['HomeworkPostDate'] <= date('Y-m-d H:i:s');
+    } elseif ('works' === $plugin) {
+        $show = tad_web_works_is_open($WebID, $row['WorksKind'], $row['WorksDate']);
+    } elseif ('discuss' === $plugin) {
+        $CateID = tad_web_discuss_cate($row['ReDiscussID'], $CateID);
+    }
+
+    return $show && tad_web_can_read($WebID, $ColName, $ColSN, $CateID, $plugin);
 }
 
 //以資料表與主鍵查出所屬網站，判斷目前使用者是否為該網站管理者
@@ -2222,7 +2331,7 @@ function tad_web_download($WebID, $files_sn, $table, $ColName): never
     TadWebTools::files($WebID)->downloadOrRedirect((int) $files_sn);
 }
 
-//附件下載前檢查：檔案須屬於此網站的某筆資料，且目前使用者具備該資料與分類的閱讀權限。傳回檔案所屬的網站編號
+//附件下載前檢查：檔案須屬於此網站的某筆資料，且目前使用者看得到那筆資料。傳回檔案所屬的網站編號
 function chk_file_download($WebID, $files_sn, $table, $ColName)
 {
     global $xoopsDB;
@@ -2234,9 +2343,7 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
 
     $file = TadWebTools::files($WebID)->find((int) $files_sn);
     if ($file && $file->itemName === $ColName && $table) {
-        $isWorks = 'tad_web_works' === $table;
-
-        $sql    = 'SELECT `WebID`, `CateID`' . ($isWorks ? ', `WorksKind`, `WorksDate`' : '') . ' FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
+        $sql    = 'SELECT * FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
         $result = Utility::query($sql, 'i', [(int) $file->itemSn]) or Utility::web_error($sql, __FILE__, __LINE__);
         $row    = $xoopsDB->fetchArray($result);
         // 舊的下載連結沒有 WebID，此時以資料所屬網站檢查權限
@@ -2244,14 +2351,7 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
             $WebID = (int) $row['WebID'];
         }
         if (!empty($row) && (int) $row['WebID'] === $WebID) {
-            if (is_my_web_id($WebID)) {
-                // 網站管理者可下載自己網站的所有附件
-                $ok = true;
-            } else {
-                $power = new \XoopsModules\Tad_web\Power($WebID);
-                $ok    = $power->check_power('read', $ColName, $file->itemSn) && $power->check_power('read', 'CateID', $row['CateID'])
-                    && (!$isWorks || tad_web_works_is_open($WebID, $row['WorksKind'], $row['WorksDate']));
-            }
+            $ok = tad_web_can_view($WebID, substr($table, strlen('tad_web_')), $ColName, (int) $file->itemSn, $row);
         }
     }
 

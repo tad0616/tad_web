@@ -15,11 +15,11 @@ $ScheduleID = empty($_REQUEST['ScheduleID']) ? '' : (int) $_REQUEST['ScheduleID'
 
 $schedule = new tad_web_schedule($WebID);
 $schedule_data = $schedule->get_one_data($ScheduleID);
-//以課表所屬的網站檢查觀看權限
+//以課表所屬的網站檢查是否開放與觀看權限
 if (empty($schedule_data['ScheduleID'])) {
     redirect_header(XOOPS_URL . '/modules/tad_web/schedule.php?WebID=' . (int) $WebID, 3, _MD_TCW_DATA_NOT_EXIST);
 }
-if (!tad_web_can_read($schedule_data['WebID'], 'ScheduleID', $ScheduleID, $schedule_data['CateID'], 'schedule')) {
+if (tad_web_is_closed($schedule_data['WebID']) || !tad_web_can_read($schedule_data['WebID'], 'ScheduleID', $ScheduleID, $schedule_data['CateID'], 'schedule')) {
     redirect_header(XOOPS_URL . '/modules/tad_web/schedule.php?WebID=' . (int) $schedule_data['WebID'], 3, _MD_TCW_NOW_READ_POWER);
 }
 $content = "<h2>{$schedule_data['ScheduleName']}</h2>";

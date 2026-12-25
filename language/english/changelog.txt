@@ -23,6 +23,15 @@ Tad Web 2.5 (Unreleased)
 21. Fixed an error page when opening "Slot" for a class with no students
 22. Fixed the news list showing the whole article when the content uses page breaks
 23. Fixed attachment records such as background and header images staying in the database after a class website was deleted
+24. Fixed a security issue where visitors could see content with restricted access after the teacher opened the class home page
+25. Fixed the "Random Video" and "Latest Video" blocks showing videos with restricted access
+26. Fixed the "Page Menu" block listing titles of pages with restricted access
+27. Fixed the site search finding content with restricted access, news drafts and Contact book entries that are not published yet
+28. Fixed attachments of news drafts and of Contact book entries that are not published yet still being downloadable
+29. Fixed replies to a ChatBox topic with restricted access still opening directly
+30. Fixed the page source still containing article titles and part of the content after a class website was closed
+31. Fixed posting records of student assistants staying in the database after their content was deleted
+32. The "News RSS widget" block now updates every hour and waits at most 5 seconds when the source site does not respond
 
 Tad Web 2.4 (Released 2026-12-09)
 ====================================

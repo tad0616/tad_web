@@ -40,7 +40,7 @@ class tad_web_account
             redirect_header("account.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }
 
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'AccountID', 'a');
         if (empty($CateID)) {
             $CateID = $this->get_last_account_book();
         }
@@ -458,6 +458,7 @@ class tad_web_account
         Utility::query($sql, 'ii', [$AccountID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         TadWebTools::files($this->WebID)->item('AccountID', $AccountID)->deleteAll(true);
+        delete_assistant_post($this->WebID, 'account', 'AccountID', $AccountID);
         check_quota($this->WebID);
 
         // $this->Power->delete_power("AccountID", $AccountID, 'read');

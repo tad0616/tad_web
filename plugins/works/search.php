@@ -17,6 +17,7 @@ function works_search($WebID, $queryarray, $limit = 10, $andor = 'AND')
     $queryarray = $arr;
 
     $and_web = $WebID ? " and `WebID`='{$WebID}'" : '';
+    $and_web .= tad_web_readable_sql($WebID, $id_col);
     $sql = "SELECT `{$id_col}`,`{$title_col}`,`{$date_col}`, `WebID` FROM " . $xoopsDB->prefix($plugin_tbl) . ' WHERE 1' . $and_web;
 
     if (is_array($queryarray) && $count = count($queryarray)) {

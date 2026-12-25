@@ -37,7 +37,7 @@ class tad_web_discuss
             redirect_header("discuss.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }
 
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'DiscussID', 'a');
 
         $andCateID = '';
         if ('assign' === $mode) {
@@ -215,7 +215,7 @@ class tad_web_discuss
             $$k = $v;
         }
 
-        $power = $this->Power->check_power("read", "CateID", $CateID, 'discuss');
+        $power = $this->Power->check_power("read", "CateID", tad_web_discuss_cate($ReDiscussID, $CateID), 'discuss');
         if (!$power) {
             redirect_header("discuss.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }

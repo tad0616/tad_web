@@ -36,10 +36,14 @@ class tad_web_page
 
         $power = $this->Power->check_power("read", "CateID", $CateID, 'page');
         if (!$power) {
+            // 「文章列表」區塊指定的分類不開放時不顯示內容；若轉址，區塊所在的頁面會打不開
+            if ('return' === $mode) {
+                return;
+            }
             redirect_header("page.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }
 
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'PageID', 'a');
 
         //取得tad_web_cate所有資料陣列
         $cate_arr = $this->WebCate->get_tad_web_cate_arr(null, null, 'page');
@@ -461,6 +465,7 @@ class tad_web_page
         Utility::query($sql, 'ii', [$PageID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         TadWebTools::files($this->WebID)->item('PageID', $PageID)->deleteAll(true);
+        delete_assistant_post($this->WebID, 'page', 'PageID', $PageID);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('PageID', $PageID);

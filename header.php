@@ -16,7 +16,8 @@ $Web     = $menu_var     = $plugin_menu_var     = $web_all_config     = [];
 
 $i = 0;
 if (!empty($WebID)) {
-    $Web = get_tad_web($WebID);
+    // 直接讀取資料表，網站關閉後，先前開過網頁的人也會看到關閉畫面
+    $Web = get_tad_web($WebID, false, false);
 
     if ($Web) {
         $web_all_config = get_web_all_config($WebID);
@@ -209,4 +210,19 @@ if (isset($_SESSION['tad_web_adm']) && $_SESSION['tad_web_adm']) {
 
     $menu_var[$i]['submenu'] = $sub_menu_var;
     $i++;
+}
+
+// 網站已關閉，且目前使用者不是網站管理者：只顯示關閉畫面（由子網站佈景輸出），不執行後面的頁面程式。
+// 登出仍要能執行；RSS 和行事曆資料有固定格式，而且本來就只列出開放中的網站
+if (defined('_DISPLAY_MODE') && 'no' === _DISPLAY_MODE) {
+    $script    = basename((string) $_SERVER['SCRIPT_NAME']);
+    $is_logout = 'aboutus.php' === $script && in_array(Request::getString('op'), ['mem_logout', 'parent_logout'], true);
+    if (!$is_logout && !in_array($script, ['rss.php', 'get_event.php'], true)) {
+        $op = '';
+        require XOOPS_ROOT_PATH . '/header.php';
+        common_template($WebID, $web_all_config);
+        require __DIR__ . '/footer.php';
+        require XOOPS_ROOT_PATH . '/footer.php';
+        exit;
+    }
 }

@@ -31,7 +31,7 @@ class tad_web_schedule
             redirect_header("schedule.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }
 
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'ScheduleID', 'a');
 
         $andCateID = '';
         if ('assign' === $mode) {
@@ -419,6 +419,7 @@ class tad_web_schedule
         } else {
             Utility::web_error($sql, __FILE__, __LINE__);
         }
+        delete_assistant_post($this->WebID, 'schedule', 'ScheduleID', $ScheduleID);
         check_quota($this->WebID);
     }
 

@@ -17,6 +17,11 @@ function discuss_search($WebID, $queryarray, $limit = 10, $andor = 'AND')
     $queryarray = $arr;
 
     $and_web = $WebID ? " and `WebID`='{$WebID}'" : '';
+    // 回覆沒有自己的分類，和主題一樣依主題的分類判斷
+    $readable = tad_web_readable_sql($WebID, $id_col);
+    if ($readable) {
+        $and_web .= ' and IF(`ReDiscussID`, `ReDiscussID`, `DiscussID`) IN (SELECT `DiscussID` FROM ' . $xoopsDB->prefix($plugin_tbl) . " WHERE `WebID`='{$WebID}'{$readable})";
+    }
     $sql = "SELECT `{$id_col}`,`{$title_col}`,`{$date_col}`, `WebID` FROM " . $xoopsDB->prefix($plugin_tbl) . ' WHERE 1' . $and_web;
 
     if (is_array($queryarray) && $count = count($queryarray)) {

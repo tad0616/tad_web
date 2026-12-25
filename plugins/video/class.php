@@ -34,7 +34,7 @@ class tad_web_video
             redirect_header("video.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }
 
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'VideoID', 'a');
 
         $andCateID = $andCateDataSort = '';
         if ('assign' === $mode) {
@@ -428,6 +428,7 @@ class tad_web_video
 
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `VideoID`=? AND `WebID`=?';
         Utility::query($sql, 'ii', [$VideoID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        delete_assistant_post($this->WebID, 'video', 'VideoID', $VideoID);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('VideoID', $VideoID);

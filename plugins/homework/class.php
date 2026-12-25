@@ -38,7 +38,7 @@ class tad_web_homework
         }
 
         $myts     = \MyTextSanitizer::getInstance();
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'HomeworkID', 'a');
 
         $andCateID = '';
         if ('assign' === $mode) {
@@ -660,6 +660,7 @@ class tad_web_homework
         Utility::query($sql, 'ii', [$HomeworkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         TadWebTools::files($this->WebID)->item('HomeworkID', $HomeworkID)->deleteAll(true);
+        delete_assistant_post($this->WebID, 'homework', 'HomeworkID', $HomeworkID);
         check_quota($this->WebID);
     }
 

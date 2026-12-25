@@ -38,7 +38,7 @@ class tad_web_news
             redirect_header("news.php?WebID={$this->WebID}", 3, _MD_TCW_NOW_READ_POWER);
         }
 
-        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'";
+        $andWebID = (empty($this->WebID)) ? '' : "and a.WebID='{$this->WebID}'" . tad_web_readable_sql($this->WebID, 'NewsID', 'a');
 
         $andCateID = '';
         if ('assign' === $mode) {
@@ -509,6 +509,7 @@ class tad_web_news
         Utility::query($sql, 'ii', [$NewsID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         TadWebTools::files($this->WebID)->item('NewsID', $NewsID)->deleteAll(true);
+        delete_assistant_post($this->WebID, 'news', 'NewsID', $NewsID);
         check_quota($this->WebID);
         //刪除權限
         $this->Power->delete_power('NewsID', $NewsID, 'read');

@@ -28,7 +28,7 @@ function page_menu($WebID, $config = [])
 
     $sql = 'SELECT `CateName`, `CateID`
     FROM `' . $xoopsDB->prefix('tad_web_cate') . '`
-    WHERE `WebID` =? AND `ColName` = ? AND `CateEnable` = ?
+    WHERE `WebID` =? AND `ColName` = ? AND `CateEnable` = ?' . tad_web_readable_sql($WebID) . '
     ORDER BY `CateSort` ' . $limit;
 
     $result = Utility::query($sql, 'iss', [$WebID, 'page', '1']) or Utility::web_error($sql, __FILE__, __LINE__);

@@ -34,7 +34,7 @@ function random_video($WebID, $config = [])
     }
     $block = [];
 
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `WebID`=? ORDER BY RAND() LIMIT 0,1';
+    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `WebID`=?' . tad_web_readable_sql($WebID, 'VideoID') . ' ORDER BY RAND() LIMIT 0,1';
     $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
     $all = $xoopsDB->fetchArray($result);
 
@@ -69,7 +69,7 @@ function latest_video($WebID, $config = [])
         return;
     }
     $block = [];
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `WebID`=? ORDER BY `VideoDate` DESC, `VideoID` DESC LIMIT 0,1';
+    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_web_video') . '` WHERE `WebID`=?' . tad_web_readable_sql($WebID, 'VideoID') . ' ORDER BY `VideoDate` DESC, `VideoID` DESC LIMIT 0,1';
     $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
     $all = $xoopsDB->fetchArray($result);
 
