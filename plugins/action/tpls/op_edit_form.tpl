@@ -54,7 +54,7 @@
         <!--活動說明-->
         <div class="form-group row mb-3">
             <div class="col-md-12">
-                <textarea name="ActionDesc"  rows=4 id="ActionDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_ACTIONDESC}>"><{$ActionDesc|default:''}></textarea>
+                <textarea name="ActionDesc"  rows=4 id="ActionDesc"  class="form-control" placeholder="<{$smarty.const._MD_TCW_ACTIONDESC}>"><{$ActionDesc|default:''|escape:'html'}></textarea>
             </div>
         </div>
 

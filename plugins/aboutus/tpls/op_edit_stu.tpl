@@ -8,12 +8,12 @@
         <form action="aboutus.php" method="post" id="myForm" enctype="multipart/form-data" role="form" class="form-horizontal">
             <!--學生相片-->
             <div class="form-group row mb-3">
-                <label class="col-md-4 col-form-label text-sm-right text-sm-end control-label">
+                <div class="col-md-4">
                     <{$show_files|default:''}>
-                </label>
+                </div>
                 <div class="col-md-8">
                     <h2><{$MemName|default:''|escape:'html'}></h2>
-                    <input type="file" name="upfile[]"  maxlength="1" accept="gif|jpg|png|GIF|JPG|PNG">
+                    <input type="file" name="upfile[]"  maxlength="1" accept="image/*">
                 </div>
             </div>
 

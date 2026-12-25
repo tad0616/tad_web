@@ -1,13 +1,14 @@
 <?php
 use Xmf\Request;
-use XoopsModules\Tadtools\AccessibilityFixer;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\JqueryPrintPreview;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_web\ContentFilter;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tags;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_page
@@ -31,7 +32,7 @@ class tad_web_page
     //所有文章
     public function list_all($CateID = '', $limit = null, $mode = 'assign', $tag = '', $show_count = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $MyWebs, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $MyWebs, $isMyWeb;
 
         $power = $this->Power->check_power("read", "CateID", $CateID, 'page');
         if (!$power) {
@@ -180,7 +181,7 @@ class tad_web_page
     //以流水號秀出某筆tad_web_page資料內容
     public function show_one($PageID = '', $mode = 'assign')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $isMyWeb;
         if (empty($PageID)) {
             return;
         }
@@ -218,10 +219,7 @@ class tad_web_page
         $prev_next = $this->get_prev_next($PageID, $CateID);
         $xoopsTpl->assign('prev_next', $prev_next);
         // die(var_export($prev_next));
-        $TadUpFiles->set_col('PageID', $PageID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
-        $files = $TadUpFiles->show_files('upfile', true, '', true, false, null, null, false, '');
+        $files = TadWebTools::files($this->WebID, 'page')->item('PageID', $PageID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;');
 
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
         if (empty($uid_name)) {
@@ -273,7 +271,7 @@ class tad_web_page
     //tad_web_page編輯表單
     public function edit_form($PageID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
+        global $xoTheme, $xoopsUser, $xoopsTpl, $plugin_menu_var;
 
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['page'])) {
@@ -286,6 +284,8 @@ class tad_web_page
 
         //抓取預設值
         if (!empty($PageID)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_page', 'PageID', $PageID, $this->WebID, 'page');
             $DBV = $this->get_one_data($PageID);
         } else {
             $DBV = [];
@@ -347,9 +347,7 @@ class tad_web_page
 
         $xoopsTpl->assign('next_op', $op);
 
-        $TadUpFiles->set_col('PageID', $PageID); //若 $show_list_del_file ==true 時一定要有
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($this->WebID)->item('PageID', $PageID)->form());
 
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/page");
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/page/image");
@@ -366,7 +364,7 @@ class tad_web_page
     //新增資料到tad_web_page中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['page'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['page']);
         } else {
@@ -380,13 +378,12 @@ class tad_web_page
         }
 
         $PageTitle   = (string) ($_POST['PageTitle'] ?? '');
-        $PageContent = (string) ($_POST['PageContent'] ?? '');
-        $PageContent = AccessibilityFixer::of($PageContent);
+        $PageContent = ContentFilter::fix($_POST['PageContent'] ?? '');
         $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'page');
         $WebID       = (int) $this->WebID;
         $PageSort    = $this->max_sort($WebID, $CateID);
         $PageDate    = date('Y-m-d H:i:s');
-        $PageCSS     = (string) ($_POST['PageCSS'] ?? '');
+        $PageCSS     = ContentFilter::fix_css($_POST['PageCSS'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name    = (string) ($_POST['tag_name'] ?? '');
         if ($newCateName != '') {
@@ -402,8 +399,7 @@ class tad_web_page
         $PageID = $xoopsDB->getInsertId();
         save_assistant_post($WebID, 'page', $CateID, 'PageID', $PageID);
 
-        $TadUpFiles->set_col('PageID', $PageID);
-        $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('PageID', $PageID), maxWidth: 800);
         check_quota($this->WebID);
         //儲存標籤
         $this->tags->save_tags('PageID', $PageID, $tag_name, $_POST['tags'] ?? []);
@@ -414,7 +410,7 @@ class tad_web_page
     //更新tad_web_page某一筆資料
     public function update($PageID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['page'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['page']);
         } else {
@@ -423,11 +419,10 @@ class tad_web_page
         chk_edit_data('tad_web_page', 'PageID', $PageID, $this->WebID, 'page');
 
         $PageTitle   = (string) ($_POST['PageTitle'] ?? '');
-        $PageContent = (string) ($_POST['PageContent'] ?? '');
-        $PageContent = AccessibilityFixer::of($PageContent);
+        $PageContent = ContentFilter::fix($_POST['PageContent'] ?? '');
         $CateID      = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'page');
         $PageDate    = date('Y-m-d H:i:s');
-        $PageCSS     = (string) ($_POST['PageCSS'] ?? '');
+        $PageCSS     = ContentFilter::fix_css($_POST['PageCSS'] ?? '');
         $newCateName = (string) ($_POST['newCateName'] ?? '');
         $tag_name    = (string) ($_POST['tag_name'] ?? '');
         if ($newCateName != '') {
@@ -443,8 +438,7 @@ class tad_web_page
         WHERE `PageID` = ? AND `WebID` = ?';
         Utility::query($sql, 'issssii', [$CateID, $PageTitle, $PageContent, $PageDate, $PageCSS, $PageID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('PageID', $PageID);
-        $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('PageID', $PageID), maxWidth: 800);
         check_quota($this->WebID);
         //儲存標籤
         $this->tags->save_tags('PageID', $PageID, $tag_name, $_POST['tags'] ?? []);
@@ -455,7 +449,7 @@ class tad_web_page
     //刪除tad_web_page某筆資料資料
     public function delete($PageID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['page'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['page']);
         } else {
@@ -466,8 +460,7 @@ class tad_web_page
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_page') . '` WHERE `PageID` = ? AND `WebID` = ?';
         Utility::query($sql, 'ii', [$PageID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('PageID', $PageID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('PageID', $PageID)->deleteAll(true);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('PageID', $PageID);

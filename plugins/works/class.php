@@ -2,9 +2,12 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tags;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_works
@@ -27,7 +30,7 @@ class tad_web_works
     //作品分享
     public function list_all($CateID = '', $limit = null, $mode = 'assign', $tag = '', $kind = '', $order = '', $pic = false)
     {
-        global $xoopsDB, $xoopsTpl, $MyWebs, $isMyWeb, $TadUpFiles, $plugin_menu_var;
+        global $xoopsDB, $xoopsTpl, $MyWebs, $isMyWeb, $plugin_menu_var;
 
         $power = $this->Power->check_power("read", "CateID", $CateID, 'works');
         if (!$power) {
@@ -156,10 +159,7 @@ class tad_web_works
                     $pic = 12;
                 }
 
-                $TadUpFiles->set_col('WorksID', $WorksID);
-                $TadUpFiles->set_var('other_css', 'margin:6px;');
-                $TadUpFiles->set_var('background_size', 'cover');
-                $main_data[$i]['pics'] = $TadUpFiles->show_files('upfile', true, null, true, null, $pic);
+                $main_data[$i]['pics'] = TadWebTools::files($WebID, 'works')->item('WorksID', $WorksID)->render(limit: (int) $pic, description: true, fit: 'cover', itemStyle: 'margin:6px;');
             } else {
                 $main_data[$i]['pics'] = '';
             }
@@ -197,7 +197,7 @@ class tad_web_works
     //以流水號秀出某筆tad_web_works資料內容
     public function show_one($WorksID = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $isMyWeb;
 
         if (empty($WorksID)) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
@@ -229,20 +229,14 @@ class tad_web_works
         $deadline             = strtotime((string) $WorksDate);
         $time                 = time();
         $show_score_form      = ($isMyWeb and '' != $WorksKind) ? true : false;
-        $is_mem_upload        = (isset($_SESSION['LoginWebID']) and $_SESSION['LoginWebID'] == $WebID and !empty($_SESSION['LoginWebID']) and '' != $WorksKind) ? true : false;
+        $is_mem_upload        = (isset($_SESSION['LoginWebID']) and $_SESSION['LoginWebID'] == $WebID and !empty($_SESSION['LoginWebID']) and !empty($_SESSION['LoginMemID']) and '' != $WorksKind) ? true : false;
         $show_mem_upload_form = ($is_mem_upload and $deadline >= $time) ? true : false;
 
         if ('mem_after_end' === $WorksKind and $deadline >= $time and !$isMyWeb and ($_SESSION['LoginWebID'] != $WebID or empty($_SESSION['LoginWebID']))) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID=$WebID", 3, sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate));
         }
 
-        $TadUpFiles->set_col('WorksID', $WorksID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
-        $pics = $TadUpFiles->show_files('upfile', true, null, true); //是否縮圖,顯示模式 filename、small,顯示描述,顯示下載次數
-        $xoopsTpl->assign('pics', $pics);
-        $attachments = $TadUpFiles->show_files('attachments', true, null, true); //是否縮圖,顯示模式 filename、small,顯示描述,顯示下載次數
-        $xoopsTpl->assign('attachments', $attachments);
+        $xoopsTpl->assign('pics', TadWebTools::files($this->WebID, 'works')->item('WorksID', $WorksID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;'));
 
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
         if (empty($uid_name)) {
@@ -281,15 +275,13 @@ class tad_web_works
         $SweetAlert = tad_web_sweet_alert();
         $SweetAlert->render('delete_works_func', "works.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&WorksID=", 'WorksID');
 
-        $TadUpFiles->set_col('WorksID', $WorksID); //若 $show_list_del_file ==true 時一定要有
-        $attachments = $TadUpFiles->upform(true, 'attachments', null, false);
-        $xoopsTpl->assign('attachments', $attachments);
-
         $xoopsTpl->assign('show_mem_upload_form', $show_mem_upload_form);
         if ($show_mem_upload_form) {
-            $upform = $TadUpFiles->upform(false, 'upfile', null, false);
-            $xoopsTpl->assign('upform', $upform);
-            $mem_upload_content = $this->get_mem_upload_content($WorksID, $_SESSION['LoginMemID'] ?? null);
+            $item = TadWebTools::files($this->WebID)->item('WorksID', $WorksID);
+            $xoopsTpl->assign('upform', $item->form(edit: 'none'));
+            $mem_upload_content = $this->get_mem_upload_content($WorksID, $_SESSION['LoginMemID']);
+            // 所有人的作品放在一起，只列出自己上傳的檔案供修改與刪除
+            $mem_upload_content['list_del_file'] = $item->editList(names: false, hint: false, only: $this->files_sn_arr($mem_upload_content['all_files_sn'] ?? ''));
             $xoopsTpl->assign('mem_upload_content', $mem_upload_content);
         }
         $xoopsTpl->assign('show_score_form', $show_score_form);
@@ -300,7 +292,7 @@ class tad_web_works
     //tad_web_works編輯表單
     public function edit_form($WorksID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
+        global $xoTheme, $xoopsUser, $xoopsTpl, $plugin_menu_var;
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['works'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
@@ -312,6 +304,8 @@ class tad_web_works
 
         //抓取預設值
         if (!empty($WorksID)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_works', 'WorksID', $WorksID, $this->WebID, 'works');
             $DBV = $this->get_one_data($WorksID);
         } else {
             $DBV = [];
@@ -370,12 +364,10 @@ class tad_web_works
 
         $xoopsTpl->assign('next_op', $op);
 
-        $TadUpFiles->set_col('WorksID', $WorksID); //若 $show_list_del_file ==true 時一定要有
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign('upform', $upform);
-
-        $attachments = $TadUpFiles->upform(true, 'attachments');
-        $xoopsTpl->assign('attachments', $attachments);
+        // 作品與相關附檔放在一起，既有檔案只列在一定會顯示的「相關附檔」
+        $item = TadWebTools::files($this->WebID)->item('WorksID', $WorksID);
+        $xoopsTpl->assign('upform', $item->form(edit: 'none'));
+        $xoopsTpl->assign('attachments', $item->form('attachments'));
 
         $tags_form = $this->tags->tags_menu('WorksID', $WorksID);
         $xoopsTpl->assign('tags_form', $tags_form);
@@ -384,7 +376,7 @@ class tad_web_works
     //新增資料到tad_web_works中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['works'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
         } else {
@@ -419,9 +411,7 @@ class tad_web_works
         $WorksID = $xoopsDB->getInsertId();
         save_assistant_post($WebID, 'works', $CateID, 'WorksID', $WorksID);
 
-        $TadUpFiles->set_col('WorksID', $WorksID);
-        $TadUpFiles->upload_file('upfile', 1280, null, null, null, true);
-        $TadUpFiles->upload_file('attachments', 1920, null, null, null, true);
+        $this->save_works_files($WorksID);
 
         check_quota($this->WebID);
         //儲存標籤
@@ -432,7 +422,7 @@ class tad_web_works
     //更新tad_web_works某一筆資料
     public function update($WorksID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['works'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
         } else {
@@ -455,9 +445,7 @@ class tad_web_works
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_works') . '` SET `CateID` = ?, `WorkName` = ?, `WorkDesc` = ?, `WorksDate` = ?, `WorksKind` = ?, `WorksEnable` = ? WHERE `WorksID` = ? AND `WebID` = ?';
         Utility::query($sql, 'isssssii', [$CateID, $WorkName, $WorkDesc, $WorksDate, $WorksKind, $WorksEnable, $WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('WorksID', $WorksID);
-        $TadUpFiles->upload_file('upfile', 1280, null, null, null, true);
-        $TadUpFiles->upload_file('attachments', 1920, null, null, null, true);
+        $this->save_works_files($WorksID);
 
         check_quota($this->WebID);
         //儲存標籤
@@ -465,10 +453,29 @@ class tad_web_works
         return $WorksID;
     }
 
+    //儲存表單的兩個上傳欄位（作品、相關附檔）
+    private function save_works_files($WorksID)
+    {
+        $item   = TadWebTools::files($this->WebID)->item('WorksID', $WorksID);
+        $errors = [];
+        foreach (['upfile' => 1280, 'attachments' => 1920] as $field => $width) {
+            TadWebTools::$file_error = '';
+            TadWebTools::save_files($item, $field, maxWidth: $width);
+            $errors[] = TadWebTools::$file_error;
+        }
+        TadWebTools::$file_error = implode('<br>', array_filter($errors));
+    }
+
+    //將資料表中以逗號分隔的檔案編號轉成陣列
+    private function files_sn_arr($all_files_sn)
+    {
+        return array_filter(array_map('intval', explode(',', (string) $all_files_sn)));
+    }
+
     //交作業
     public function mem_upload($WorksID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
 
         // 僅限登入此網站的學生，且作品須屬於此網站
         if (empty($_SESSION['LoginMemID']) || !isset($_SESSION['LoginWebID']) || (int) $_SESSION['LoginWebID'] !== (int) $this->WebID) {
@@ -482,28 +489,40 @@ class tad_web_works
 
         $WorkDesc = (string) ($_POST['WorkDesc'] ?? '');
 
-        //讀出原有分數及評語
-        $sql                            = 'SELECT `WorkScore`, `WorkJudgment` FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID` =? AND `MemID` =? AND `WebID` =?';
-        $result                         = Utility::query($sql, 'iii', [$WorksID, $_SESSION['LoginMemID'] ?? null, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($WorkScore, $WorkJudgment) = $xoopsDB->fetchRow($result);
+        //讀出原有分數、評語及先前上傳的檔案
+        $sql    = 'SELECT `WorkScore`, `WorkJudgment`, `all_files_sn` FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID` =? AND `MemID` =? AND `WebID` =?';
+        $result = Utility::query($sql, 'iii', [$WorksID, $_SESSION['LoginMemID'] ?? null, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $old    = $xoopsDB->fetchRow($result);
+        list($WorkScore, $WorkJudgment, $all_files_sn) = $old ?: [0, '', ''];
 
-        //若已有上傳圖片
-        // foreach ($_POST['save_description'] as $files_sn => $desc) {
-        //     $all_files_sn[$files_sn] = $files_sn;
+        //所有人的作品放在一起，所以不用 saveForm()，只處理自己先前上傳的檔案與這次的新檔案
+        $item = TadWebTools::files($this->WebID)->item('WorksID', $WorksID);
+        $mine = $item->files(only: $this->files_sn_arr($all_files_sn));
+        foreach (array_intersect_key(Request::getArray('upfile_save_description'), $mine) as $files_sn => $desc) {
+            is_string($desc) && $item->files->update($files_sn, ['description' => $desc]);
+        }
+        $errors = [];
+        foreach (TadFiles::uploadedFiles('upfile') as $file) {
+            //檔案編號存在 255 個字元的欄位，快放不下時不再接受新檔案
+            if (strlen(implode(',', array_keys($mine))) > 240) {
+                $errors[] = sprintf(_MD_TCW_WORKS_FILES_LIMIT, count($mine));
+                break;
+            }
+            try {
+                $record = $item->store($file, maxWidth: 800, description: "{$_SESSION['LoginMemName']}-{$WorkDesc}");
+                $mine[$record->id] = $record;
+            } catch (TadFilesException $e) {
+                $errors[] = TadFiles::escape($e->getMessage());
+            }
+        }
+        TadWebTools::$file_error = implode('<br>', $errors);
 
-        //     $desc = str_replace("{$_SESSION['LoginMemName']}-", '', $xoopsDB->escape($desc));
-
-        //     $_POST['save_description'][$files_sn] = "{$_SESSION['LoginMemName']}-{$desc}";
-        // }
-
-        $TadUpFiles->set_col('WorksID', $WorksID);
-        $files_sn_arr = $TadUpFiles->upload_file('upfile', 800, null, null, "{$_SESSION['LoginMemName']}-{$WorkDesc}", true, false, 'files_sn');
-
-        foreach ($files_sn_arr as $files_sn) {
-            $all_files_sn[$files_sn] = $files_sn;
+        //什麼都沒有交時不留下繳交紀錄
+        if (!$old && !$mine && '' === trim($WorkDesc)) {
+            return $WorksID;
         }
 
-        $all_files_arr = implode(',', $all_files_sn);
+        $all_files_arr = implode(',', array_keys($mine));
         $UploadDate    = date('Y-m-d H:i:s');
 
         $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_web_works_content') . '` (`WorksID`, `MemID`, `MemName`, `WebID`, `WorkDesc`, `UploadDate`, `WorkScore`, `WorkJudgment`, `all_files_sn`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
@@ -516,7 +535,7 @@ class tad_web_works
     //刪除tad_web_works某筆資料資料
     public function delete($WorksID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['works'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['works']);
         } else {
@@ -530,8 +549,7 @@ class tad_web_works
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID`=? AND `WebID`=?';
         Utility::query($sql, 'ii', [$WorksID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('WorksID', $WorksID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('WorksID', $WorksID)->deleteAll(true);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('WorksID', $WorksID);
@@ -607,13 +625,10 @@ class tad_web_works
     //取得某人上傳資料
     public function get_mem_upload_content($WorksID = '', $MemID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (empty($WorksID)) {
             return;
         }
-        $TadUpFiles->set_col('WorksID', $WorksID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
 
         $andMemID = empty($MemID) ? '' : "AND `MemID`='$MemID'";
 
@@ -623,9 +638,9 @@ class tad_web_works
         if (empty($MemID)) {
             $i    = 0;
             $data = [];
+            $item = TadWebTools::files($this->WebID, 'works')->item('WorksID', $WorksID);
             while (false !== ($all = $xoopsDB->fetchArray($result))) {
-                $TadUpFiles->set_files_sn(explode(',', $all['all_files_sn']));
-                $all['list_del_file'] = $TadUpFiles->show_files('upfile', true, null, true);
+                $all['list_del_file'] = $item->render(description: true, fit: 'cover', itemStyle: 'margin:6px;', only: $this->files_sn_arr($all['all_files_sn']));
                 $data[$i]             = $all;
                 $i++;
             }
@@ -634,7 +649,6 @@ class tad_web_works
             if (!is_array($data)) {
                 return [];
             }
-            $data['list_del_file'] = $TadUpFiles->list_del_file(true, true, explode(',', (string) $data['all_files_sn']), false, false);
         }
 
         return $data;
@@ -642,7 +656,7 @@ class tad_web_works
 
     public function score_form($WorksID = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $isMyWeb;
         $work = $this->get_one_data($WorksID);
         foreach ($work as $k => $v) {
             $$k = $v;

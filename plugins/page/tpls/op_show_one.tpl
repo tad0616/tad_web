@@ -24,7 +24,7 @@
 </nav>
 
 <{if $PageContent|default:false}>
-    <article id="list_page" class="my-border" style="min-height: 100px; overflow: auto;<{if $PageCSS|default:false}><{$PageCSS|default:''}><{else}>line-height: 1.9; font-size: 1.0625rem;<{/if}>">
+    <article id="list_page" class="my-border" style="min-height: 100px; overflow: auto;<{if $PageCSS|default:false}><{$PageCSS|default:''|escape:'html'}><{else}>line-height: 1.9; font-size: 1.0625rem;<{/if}>">
         <{$PageContent|default:''}>
     </article>
 <{/if}>

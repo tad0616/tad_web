@@ -26,7 +26,7 @@
                 <{$smarty.const._MD_TCW_PAGECSS}>
             </label>
             <div class="col-md-10">
-                <input type="text" name="PageCSS" value="<{$PageCSS|default:''}>" id="PageCSS" class="form-control" placeholder="">
+                <input type="text" name="PageCSS" value="<{$PageCSS|default:''|escape:'html'}>" id="PageCSS" class="form-control" placeholder="">
                 <span class="form-text text-muted"><{$smarty.const._MD_TCW_PAGECSS_DESC}></span>
             </div>
         </div>

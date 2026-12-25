@@ -1,5 +1,6 @@
 <?php
 
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Tools as TadWebTools;
@@ -55,14 +56,11 @@ defined('_EZCLASS') || define('_EZCLASS', 'https://class.tn.edu.tw');
 defined('_IS_EZCLASS') || define('_IS_EZCLASS', XOOPS_URL == _EZCLASS);
 $is_ezclass = _IS_EZCLASS;
 
+// 本模組的附件改用 TadWebTools::files()；其他模組（例如 apply）載入本檔後仍會用到 $TadUpFiles
 $TadUpFiles = new TadUpFiles('tad_web');
 
 $subdir = isset($WebID) ? "/{$WebID}" : '';
 $TadUpFiles->set_dir('subdir', $subdir);
-
-if ((isset($_SESSION['isAssistant']) && $_SESSION['isAssistant'] && isset($_SESSION['LoginWebID']) && $WebID == $_SESSION['LoginWebID']) || (isset($_SESSION['LoginMemID']) && $_SESSION['LoginMemID'] && $_SESSION['LoginWebID'] == $WebID)) {
-    $TadUpFiles->set_var('allow_guest', true);
-}
 
 require_once XOOPS_ROOT_PATH . '/modules/tad_web/class/WebCate.php';
 
@@ -1205,7 +1203,7 @@ function import_img($path = '', $col_name = 'logo', $col_sn = '', $desc = '', $s
 }
 
 //移除預設圖片
-function fixed_img($TadUpFiles, $uploads_path = '', $col_name = 'logo', $col_sn = '')
+function fixed_img($uploads_path = '', $col_name = 'logo', $col_sn = '')
 {
     global $xoopsDB;
 
@@ -1220,8 +1218,6 @@ function fixed_img($TadUpFiles, $uploads_path = '', $col_name = 'logo', $col_sn 
     if (!is_dir($uploads_path)) {
         return;
     }
-
-    $TadUpFiles->set_col($col_name, $col_sn);
 
     $db_files = [];
 
@@ -1259,8 +1255,8 @@ function fixed_img($TadUpFiles, $uploads_path = '', $col_name = 'logo', $col_sn 
                 if ('dir' !== $type) {
                     if (in_array($file, $db_files)) {
                         $files_sn = array_search($file, $db_files);
-                        $TadUpFiles->del_files($files_sn);
-                        unlink($pic);
+                        TadWebTools::img_files($col_sn, $col_name)->item($col_name, $col_sn)->delete($files_sn, true);
+                        is_file($pic) && unlink($pic);
                     } elseif (is_link($pic)) {
                         unlink($pic);
                     } elseif (!file_exists($thumb_pic)) {
@@ -1310,34 +1306,58 @@ function get_default_img($dir)
 function import_file($file_name = '', $col_name = '', $col_sn = '', $main_width = '', $thumb_width = '90', $desc = '', $safe_name = false)
 {
 
-    $slink = (PATH_SEPARATOR === ':') ? true : false;
-    if ('bg' === $col_name) {
-        $TadUpFilesBg = TadUpFilesBg($col_sn);
-        if (is_object($TadUpFilesBg)) {
-            $TadUpFilesBg->set_col($col_name, $col_sn);
-            $TadUpFilesBg->import_one_file($file_name, null, $main_width, $thumb_width, null, $desc, $safe_name, false, $slink);
-        } else {
-            die('Need TadUpFilesBg Object!');
-        }
-    } elseif ('logo' === $col_name) {
-        $TadUpFilesLogo = TadUpFilesLogo($col_sn);
-        if (is_object($TadUpFilesLogo)) {
-            $TadUpFilesLogo->set_col($col_name, $col_sn);
-            $TadUpFilesLogo->import_one_file($file_name, null, $main_width, $thumb_width, null, $desc, $safe_name, false, $slink);
-        } else {
-            die('Need TadUpFilesLogo Object!');
-        }
-    } elseif ('head' === $col_name) {
-        $TadUpFilesHead = TadUpFilesHead($col_sn);
-        if (is_object($TadUpFilesHead)) {
-            $TadUpFilesHead->set_col($col_name, $col_sn);
-            $TadUpFilesHead->import_one_file($file_name, null, $main_width, $thumb_width, null, $desc, $safe_name, false, $slink);
-        } else {
-            die('Need TadUpFilesHead Object!');
-        }
+    if (!in_array($col_name, ['bg', 'logo', 'head'], true)) {
+        return;
+    }
+
+    try {
+        TadWebTools::img_files($col_sn, $col_name)->item($col_name, $col_sn)->import(
+            $file_name,
+            mode: PATH_SEPARATOR === ':' ? 'link' : 'copy',
+            thumbWidth: (int) $thumb_width,
+            description: (string) $desc,
+            keepName: !$safe_name
+        );
+    } catch (TadFilesException $e) {
+        // 預設圖片無法匯入時略過，仍可使用其他圖片
     }
 }
 
+//依網站名稱重新產生文字圖，放在 logo 的第一張，並更新標題圖
+function update_auto_logo($WebID)
+{
+    mklogoPic($WebID);
+
+    try {
+        // 同一位置的舊圖會一併移除；網站設定以檔名指定 logo，所以檔名要固定
+        TadWebTools::img_files($WebID, 'logo')->item('logo', $WebID, 1)->import(
+            XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/auto_logo/auto_logo.png",
+            thumbWidth: 150,
+            description: 'auto_logo.png',
+            fileName: 'auto_logo'
+        );
+    } catch (TadFilesException $e) {
+        // 沒有網站名稱時不會產生文字圖，沿用原本的 logo
+    }
+
+    output_head_file($WebID);
+    output_head_file_480($WebID);
+}
+
+//取得子網站的背景、標題圖或 logo，供設定頁選擇；實體檔已不存在的不列出
+function get_web_imgs($WebID, $kind)
+{
+    $imgs = [];
+    foreach (TadWebTools::img_files($WebID, $kind)->item($kind, $WebID)->files() as $files_sn => $file) {
+        if ($file->exists()) {
+            $imgs[] = ['files_sn' => $files_sn, 'file_name' => $file->fileName, 'tb_path' => $file->thumbUrl()];
+        }
+    }
+
+    return $imgs;
+}
+
+// 以下三個舊版附件物件供其他模組（例如 apply）使用，本模組改用 TadWebTools::img_files()
 function TadUpFilesBg($WebID)
 {
     $TadUpFilesBg = new TadUpFiles('tad_web', "/{$WebID}/bg", null, '', '/thumbs');
@@ -1835,7 +1855,7 @@ function delete_tad_web_chk($WebID = '', $g2p = 0)
 //刪除tad_web某筆資料資料
 function delete_tad_web($WebID = '')
 {
-    global $xoopsDB, $TadUpFiles;
+    global $xoopsDB;
     if (empty($WebID)) {
         return;
     }
@@ -1886,8 +1906,7 @@ function delete_tad_web($WebID = '')
     $file = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/web_config.php";
     is_file($file) && unlink($file);
 
-    $TadUpFiles->set_col('WebOwner', $WebID);
-    $TadUpFiles->del_files();
+    TadWebTools::files($WebID)->item('WebOwner', $WebID)->deleteAll(true);
 
     //刪除所有附檔
     if (!delete_tad_web_directory(XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}")) {
@@ -2145,22 +2164,39 @@ function is_my_web_data($table, $ColName, $ColSN)
     return is_my_web_id($WebID);
 }
 
-//附件下載前檢查：檔案須屬於此網站的某筆資料，且目前使用者具備該資料與分類的閱讀權限
+//儲存後轉到指定頁面；有附件不符規定而沒有存入時，先顯示原因
+function tad_web_go($url): never
+{
+    if ('' !== TadWebTools::$file_error) {
+        redirect_header($url, 5, TadWebTools::$file_error);
+    }
+    header("location: {$url}");
+    exit;
+}
+
+//檢查權限後送出附件
+function tad_web_download($WebID, $files_sn, $table, $ColName): never
+{
+    $WebID = chk_file_download($WebID, $files_sn, $table, $ColName);
+    TadWebTools::files($WebID)->downloadOrRedirect((int) $files_sn);
+}
+
+//附件下載前檢查：檔案須屬於此網站的某筆資料，且目前使用者具備該資料與分類的閱讀權限。傳回檔案所屬的網站編號
 function chk_file_download($WebID, $files_sn, $table, $ColName)
 {
-    global $xoopsDB, $TadUpFiles;
+    global $xoopsDB;
 
     $WebID   = (int) $WebID;
     $table   = preg_replace('/[^a-z0-9_]/', '', (string) $table);
     $ColName = preg_replace('/[^A-Za-z0-9_]/', '', (string) $ColName);
     $ok      = false;
 
-    $file = $TadUpFiles->get_one_file((int) $files_sn);
-    if (!empty($file) && $file['col_name'] === $ColName && $table) {
+    $file = TadWebTools::files($WebID)->find((int) $files_sn);
+    if ($file && $file->itemName === $ColName && $table) {
         $sql    = 'SELECT `WebID`, `CateID` FROM `' . $xoopsDB->prefix($table) . "` WHERE `{$ColName}`=?";
-        $result = Utility::query($sql, 'i', [(int) $file['col_sn']]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $result = Utility::query($sql, 'i', [(int) $file->itemSn]) or Utility::web_error($sql, __FILE__, __LINE__);
         $row    = $xoopsDB->fetchArray($result);
-        // 下載連結可能未帶 WebID（TadUpFiles 預設以目前頁面網址組成），此時以資料所屬網站檢查權限
+        // 舊的下載連結沒有 WebID，此時以資料所屬網站檢查權限
         if (!empty($row) && empty($WebID)) {
             $WebID = (int) $row['WebID'];
         }
@@ -2170,7 +2206,7 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
                 $ok = true;
             } else {
                 $power = new \XoopsModules\Tad_web\Power($WebID);
-                $ok    = $power->check_power('read', $ColName, $file['col_sn']) && $power->check_power('read', 'CateID', $row['CateID']);
+                $ok    = $power->check_power('read', $ColName, $file->itemSn) && $power->check_power('read', 'CateID', $row['CateID']);
             }
         }
     }
@@ -2178,6 +2214,8 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
     if (!$ok) {
         redirect_header("index.php?WebID={$WebID}", 3, _MD_TCW_NOW_READ_POWER);
     }
+
+    return $WebID;
 }
 
 //AJAX 端點：非該網站管理者時回應 403 並結束

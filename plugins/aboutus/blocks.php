@@ -48,7 +48,7 @@ function list_web_adm($WebID, $config = [])
 //以流水號秀出某筆tad_web_mems資料內容
 function list_web_student($WebID, $config = [])
 {
-    global $xoopsDB, $xoopsTpl, $MyWebs, $op, $TadUpFiles, $isMyWeb;
+    global $xoopsDB, $xoopsTpl, $MyWebs, $op, $isMyWeb;
     // require_once XOOPS_ROOT_PATH . '/modules/tad_web/function.php';
     $Web = get_tad_web($WebID, true);
     // die('WebID=' . $WebID);
@@ -70,9 +70,7 @@ function list_web_student($WebID, $config = [])
     $mode = '';
 
     //班級圖片
-    $TadUpFiles->set_col('ClassPic', $DefCateID, 1);
-    $class_pic_thumb          = $TadUpFiles->get_pic_file('thumb');
-    $block['class_pic_thumb'] = $class_pic_thumb;
+    $block['class_pic_thumb'] = TadWebTools::thumbs('ClassPic', [(int) $DefCateID => $WebID])[(int) $DefCateID] ?? '';
 
     $ys          = get_seme();
     $block['ys'] = $ys;

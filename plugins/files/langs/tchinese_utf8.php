@@ -14,3 +14,4 @@ define('_MD_TCW_FILES_METHOD', '加入檔案方式');
 define('_MD_TCW_FILES_LINK', '外部檔案連結');
 define('_MD_TCW_FILES_LINK_DESC', '請填入完整的檔案下載網址，如：http://xxx.xx.xx/ooo.pdf');
 define('_MD_TCW_FILES_DESC', '檔案說明或檔名');
+define('_MD_TCW_FILES_NEED_FILE', '沒有選擇檔案，所以沒有儲存。');

@@ -32,7 +32,7 @@
             <!--內容-->
             <div class="form-group row mb-3">
                 <div class="col-sm-12">
-                    <textarea name="DiscussContent" class="form-control" rows=15 id="DiscussContent" placehold="<{$smarty.const._MD_TCW_DISCUSSCONTENT}>"><{$DiscussContent|default:''}></textarea>
+                    <textarea name="DiscussContent" class="form-control" rows=15 id="DiscussContent" placehold="<{$smarty.const._MD_TCW_DISCUSSCONTENT}>"><{$DiscussContent|default:''|escape:'html'}></textarea>
                 </div>
             </div>
 

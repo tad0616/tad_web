@@ -7,6 +7,7 @@ use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Crawler;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tags;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_action
@@ -29,7 +30,7 @@ class tad_web_action
     //活動剪影
     public function list_all($CateID = '', $limit = null, $mode = 'assign', $tag = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $MyWebs, $isMyWeb, $plugin_menu_var;
+        global $xoopsDB, $xoopsTpl, $MyWebs, $isMyWeb, $plugin_menu_var;
 
         $power = $this->Power->check_power("read", "CateID", $CateID, 'action');
         // Utility::test($power, 'power', 'dd');
@@ -116,18 +117,21 @@ class tad_web_action
 
         $cate = $this->WebCate->get_tad_web_cate_arr(null, null, 'action');
 
-        // 先取出本頁資料，再一次取得各 Google 相簿的隨機封面，避免迴圈內逐筆查詢
+        // 先取出本頁資料，再一次取得各相簿的封面，避免迴圈內逐筆查詢
         $rows = [];
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
             $rows[] = $all;
         }
-        $gphoto_ids = [];
+        $gphoto_ids = $webs = [];
         foreach ($rows as $row) {
             if ('' != ($row['gphoto_link'] ?? '')) {
                 $gphoto_ids[] = (int) $row['ActionID'];
+            } else {
+                $webs[(int) $row['ActionID']] = (int) $row['WebID'];
             }
         }
         $rand_gphotos = $this->get_rand_gphotos($gphoto_ids);
+        $thumbs = TadWebTools::thumbs('ActionID', $webs);
 
         foreach ($rows as $all) {
             //以下會產生這些變數： $ActionID , $ActionName , $ActionDesc , $ActionDate , $ActionPlace , $uid , $WebID , $ActionCount, $gphoto_link
@@ -166,11 +170,7 @@ class tad_web_action
             if ($gphoto_link != '') {
                 $main_data[$i]['ActionPic'] = tad_web_safe_url($rand_gphotos[$ActionID] ?? '');
             } else {
-                $subdir = isset($WebID) ? "/{$WebID}" : '';
-                $TadUpFiles->set_dir('subdir', $subdir);
-                $TadUpFiles->set_col('ActionID', $ActionID);
-                $ActionPic = $TadUpFiles->get_pic_file('thumb');
-                $main_data[$i]['ActionPic'] = $ActionPic;
+                $main_data[$i]['ActionPic'] = $thumbs[$ActionID] ?? '';
             }
 
             $i++;
@@ -235,7 +235,7 @@ class tad_web_action
     //以流水號秀出某筆tad_web_action資料內容
     public function show_one($ActionID = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $isMyWeb, $xoopsUser;
+        global $xoopsDB, $xoopsTpl, $isMyWeb, $xoopsUser;
 
         if (empty($ActionID)) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
@@ -269,16 +269,13 @@ class tad_web_action
             $this->add_counter($ActionID);
         }
 
-        $TadUpFiles->set_col('ActionID', $ActionID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
         if ($gphoto_link != '') {
             $fancybox = new FancyBox('.fancybox_ActionID', 640, 480);
             $fancybox->render(false, null, false);
             list($url, $key) = array_pad(explode('?key=', $gphoto_link, 2), 2, '');
             $pics = $this->tad_gphotos_list($ActionID, $url, $key);
         } else {
-            $pics = $TadUpFiles->show_files('upfile', null, null, null, null, null, null, null, $this->setup['auto_play_images']); //是否縮圖,顯示模式 filename、small,顯示描述,顯示下載次數
+            $pics = TadWebTools::files($this->WebID, 'action')->item('ActionID', $ActionID)->render(fullImage: true, fit: 'cover', itemStyle: 'margin:6px;', slideshow: (int) ($this->setup['auto_play_images'] ?? 0));
         }
 
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
@@ -295,7 +292,7 @@ class tad_web_action
         $xoopsTpl->assign('ActionName', $ActionName);
         $xoopsTpl->assign('ActionDate', $ActionDate);
         $xoopsTpl->assign('ActionPlace', $ActionPlace);
-        $xoopsTpl->assign('ActionDesc', nl2br($ActionDesc));
+        $xoopsTpl->assign('ActionDesc', nl2br(htmlspecialchars((string) $ActionDesc, ENT_QUOTES, 'UTF-8')));
         $xoopsTpl->assign('uid_name', $uid_name);
         $xoopsTpl->assign('ActionCount', $ActionCount);
         $xoopsTpl->assign('pics', $pics);
@@ -346,7 +343,7 @@ class tad_web_action
     //tad_web_action編輯表單
     public function edit_form($ActionID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
+        global $xoTheme, $xoopsUser, $xoopsTpl, $plugin_menu_var;
 
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['action'])) {
@@ -359,6 +356,8 @@ class tad_web_action
 
         //抓取預設值
         if (!empty($ActionID)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_action', 'ActionID', $ActionID, $this->WebID, 'action');
             $DBV = $this->get_one_data($ActionID);
         } else {
             $DBV = [];
@@ -419,11 +418,7 @@ class tad_web_action
 
         $xoopsTpl->assign('next_op', $op);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('ActionID', $ActionID); //若 $show_list_del_file ==true 時一定要有
-        $upform = $TadUpFiles->upform(true, 'upfile', '', true, "image/*");
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($this->WebID)->item('ActionID', $ActionID)->form(accept: 'image/*'));
 
         $power_form = $this->Power->power_menu('read', 'ActionID', $ActionID);
         $xoopsTpl->assign('power_form', $power_form);
@@ -435,7 +430,7 @@ class tad_web_action
     //新增資料到tad_web_action中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['action'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['action']);
         } else {
@@ -471,11 +466,7 @@ class tad_web_action
         if ($gphoto_link != '') {
             $this->fetch_gphotos($ActionID, $gphoto_link);
         } else {
-
-            // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-            // $TadUpFiles->set_dir('subdir', $subdir);
-            $TadUpFiles->set_col('ActionID', $ActionID);
-            $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
+            TadWebTools::save_files(TadWebTools::files($this->WebID)->item('ActionID', $ActionID), maxWidth: 800);
         }
         check_quota($this->WebID);
 
@@ -531,7 +522,7 @@ class tad_web_action
     //更新tad_web_action某一筆資料
     public function update($ActionID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['action'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['action']);
         } else {
@@ -555,10 +546,7 @@ class tad_web_action
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_action') . '` SET `CateID` = ?, `ActionName` = ?, `ActionDesc` = ?, `ActionDate` = ?, `ActionPlace` = ?, `gphoto_link` = ? WHERE `ActionID`=? AND `WebID`=?';
         Utility::query($sql, 'isssssii', [$CateID, $ActionName, $ActionDesc, $ActionDate, $ActionPlace, $gphoto_link, $ActionID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('ActionID', $ActionID);
-        $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('ActionID', $ActionID), maxWidth: 800);
         check_quota($this->WebID);
 
         //儲存權限
@@ -571,7 +559,7 @@ class tad_web_action
     //刪除tad_web_action某筆資料資料
     public function delete($ActionID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['action'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['action']);
         } else {
@@ -581,10 +569,7 @@ class tad_web_action
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `ActionID`=? AND `WebID`=?';
         Utility::query($sql, 'ii', [$ActionID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('ActionID', $ActionID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('ActionID', $ActionID)->deleteAll(true);
         check_quota($this->WebID);
 
         $this->Power->delete_power('ActionID', $ActionID, 'read');

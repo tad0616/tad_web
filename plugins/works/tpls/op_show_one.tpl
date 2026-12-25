@@ -40,7 +40,7 @@
                     <{$smarty.const._MD_TCW_WORKS_DESCRIPTION}>
                 </label>
                 <div class="col-md-10">
-                    <textarea name="WorkDesc" id="WorkDesc" cols="30" rows="3" class="form-control"></textarea>
+                    <textarea name="WorkDesc" id="WorkDesc" cols="30" rows="3" class="form-control"><{$mem_upload_content.WorkDesc|default:''|escape:'html'}></textarea>
                 </div>
             </div>
 
@@ -49,7 +49,7 @@
                     <{$smarty.const._MD_TCW_WORKS_UPLOADED_WORKS}>
                 </label>
                 <div class="col-md-10">
-                    <{$mem_upload_content.list_del_file}>
+                    <{$mem_upload_content.list_del_file|default:''}>
                 </div>
             </div>
 

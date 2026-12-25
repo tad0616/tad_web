@@ -5,6 +5,7 @@ use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tags;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_files
@@ -108,7 +109,7 @@ class tad_web_files
 
         $i        = 0;
         $fsn = '';
-        $need_del = $no_need_del = [];
+        $need_del = [];
 
         $Webs = getAllWebInfo();
 
@@ -126,11 +127,10 @@ class tad_web_files
                 continue;
             }
 
-            //偵測是否有已刪儲檔案，但tad_web_files未刪的檔案
-            if (!empty($fsn) and empty($files_sn) and empty($file_link)) {
-                $need_del[$fsn] = $fsn;
-            } else {
-                $no_need_del[$fsn] = $fsn;
+            //檔案已刪除也沒有連結的紀錄不列出
+            if (empty($files_sn) and empty($file_link)) {
+                $need_del[] = $fsn;
+                continue;
             }
 
             $main_data[$i]            = $all;
@@ -172,12 +172,10 @@ class tad_web_files
         $SweetAlert = tad_web_sweet_alert();
         $SweetAlert->render('delete_files_func', "files.php?op=delete&WebID={$this->WebID}&" . tad_web_token_query() . "&fsn=", 'fsn');
 
-        //刪除檔案
-        if (is_array($need_del)) {
-            foreach ($need_del as $fsn) {
-                if (!in_array($fsn, $no_need_del)) {
-                    $this->delete($fsn);
-                }
+        //沒有檔案的紀錄，網站管理者瀏覽時才清除
+        if ($isMyWeb) {
+            foreach ($need_del as $del_fsn) {
+                $this->delete($del_fsn);
             }
         }
 
@@ -204,7 +202,7 @@ class tad_web_files
     //tad_web_files編輯表單
     public function edit_form($fsn = '', $WebID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
+        global $xoTheme, $xoopsUser, $xoopsTpl, $plugin_menu_var;
 
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['files'])) {
@@ -217,6 +215,8 @@ class tad_web_files
 
         //抓取預設值
         if (!empty($fsn)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_files', 'fsn', $fsn, $this->WebID, 'files');
             $DBV = $this->get_one_data($fsn);
         } else {
             $DBV = [];
@@ -261,12 +261,7 @@ class tad_web_files
 
         $xoopsTpl->assign('next_op', $op);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('fsn', $fsn);
-
-        $upform = $TadUpFiles->upform(true, 'upfile', '1', true);
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($this->WebID)->item('fsn', $fsn)->form(maxFiles: 1, required: true));
 
         $FormValidator = new FormValidator('#myForm', true);
         $FormValidator->render();
@@ -278,7 +273,7 @@ class tad_web_files
     //新增資料到tad_web_files中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['files'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['files']);
         } else {
@@ -310,8 +305,13 @@ class tad_web_files
         save_assistant_post($WebID, 'files', $CateID, 'fsn', $fsn);
 
         if ('upload_file' === $file_method) {
-            $TadUpFiles->set_col('fsn', $fsn);
-            $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+            $saved = TadWebTools::save_files(TadWebTools::files($this->WebID)->item('fsn', $fsn), maxWidth: 640);
+            //沒有檔案存入時不留下紀錄
+            if (!$saved || $saved->isEmpty()) {
+                $this->delete($fsn);
+                TadWebTools::$file_error = TadWebTools::$file_error ?: _MD_TCW_FILES_NEED_FILE;
+                return;
+            }
             check_quota($this->WebID);
         }
 
@@ -324,7 +324,7 @@ class tad_web_files
     //更新tad_web_files某一筆資料
     public function update($fsn = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['files'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['files']);
         } else {
@@ -347,8 +347,7 @@ class tad_web_files
         Utility::query($sql, 'iissii', [$CateID, $WebID, $file_link, $file_description, $fsn, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         if ('upload_file' === $file_method) {
-            $TadUpFiles->set_col('fsn', $fsn);
-            $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+            TadWebTools::save_files(TadWebTools::files($this->WebID)->item('fsn', $fsn), maxWidth: 640);
             check_quota($this->WebID);
         }
 
@@ -361,24 +360,22 @@ class tad_web_files
     //刪除tad_web_files某筆資料資料
     public function delete($fsn = '', $files_sn = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['files'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['files']);
         } else {
             chk_self_web($this->WebID);
         }
         if (empty($fsn) and !empty($files_sn)) {
-            $file = $TadUpFiles->get_one_file($files_sn);
-            $fsn  = $file['col_sn'];
+            $file = TadWebTools::files($this->WebID)->find((int) $files_sn);
+            $fsn  = $file && 'fsn' === $file->itemName ? $file->itemSn : 0;
         }
         chk_edit_data('tad_web_files', 'fsn', $fsn, $this->WebID, 'files');
 
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_files') . '` WHERE `fsn`=? AND `WebID`=?';
         Utility::query($sql, 'si', [$fsn, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('fsn', $fsn);
-
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('fsn', $fsn)->deleteAll(true);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('fsn', $fsn);

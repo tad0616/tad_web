@@ -1,14 +1,14 @@
 <?php
 use XoopsModules\Tadtools\FancyBox;
 use XoopsModules\Tadtools\ResponsiveSlides;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Power;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 
 //活動剪影
 function list_action($WebID, $config = [])
 {
-    global $xoopsDB, $xoopsTpl, $TadUpFiles;
+    global $xoopsDB, $xoopsTpl;
     if (empty($WebID)) {
         return;
     }
@@ -41,11 +41,11 @@ function action_slide($WebID, $config = [])
         $order = "ORDER BY RAND()";
     }
 
-    $sql    = 'SELECT `ActionName`, `ActionID`, `gphoto_link` FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `WebID`= ? ' . $order;
+    $sql    = 'SELECT `ActionName`, `ActionID`, `gphoto_link`, `CateID` FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `WebID`= ? ' . $order;
     $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
-    while (list($ActionName, $ActionID, $gphoto_link) = $xoopsDB->fetchRow($result)) {
-        //檢查權限
-        $the_power = $power->check_power('read', 'ActionID', $ActionID);
+    while (list($ActionName, $ActionID, $gphoto_link, $CateID) = $xoopsDB->fetchRow($result)) {
+        //檢查相簿與所屬分類的權限
+        $the_power = $power->check_power('read', 'ActionID', $ActionID) && $power->check_power('read', 'CateID', $CateID, 'action');
         if (!$the_power) {
             continue;
         }
@@ -74,16 +74,10 @@ function action_slide($WebID, $config = [])
             $i++;
         }
     } else {
-        $tad_web_action_image = new TadUpFiles('tad_web');
-        $tad_web_action_image->set_dir('subdir', "/{$WebID}");
-        $tad_web_action_image->set_col('ActionID', $ActionID);
-        $photos = $tad_web_action_image->get_file();
-        foreach ($photos as $pic) {
-            if ($pic['description'] == $pic['original_filename']) {
-                $pic['description'] = '';
-            }
+        foreach (TadWebTools::images($WebID, 'ActionID', $ActionID) as $pic) {
+            $description = $pic->description === $pic->originalName ? '' : $pic->description;
             // ResponsiveSlides 不跳脫輸出，說明與網址先跳脫
-            $ResponsiveSlides->add_content($i, htmlspecialchars((string) $pic['description'], ENT_QUOTES, 'UTF-8'), '', htmlspecialchars((string) $pic['path'], ENT_QUOTES, 'UTF-8'), '', XOOPS_URL . "/modules/tad_web/action.php?WebID={$WebID}&amp;ActionID={$ActionID}");
+            $ResponsiveSlides->add_content($i, htmlspecialchars($description, ENT_QUOTES, 'UTF-8'), '', htmlspecialchars($pic->url(), ENT_QUOTES, 'UTF-8'), '', XOOPS_URL . "/modules/tad_web/action.php?WebID={$WebID}&amp;ActionID={$ActionID}");
             $i++;
         }
 
@@ -115,12 +109,12 @@ function action_photos($WebID, $config = [])
         $order = "ORDER BY RAND()";
     }
 
-    $sql    = 'SELECT `ActionName`, `ActionID`, `gphoto_link` FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `WebID` =? ' . $order;
+    $sql    = 'SELECT `ActionName`, `ActionID`, `gphoto_link`, `CateID` FROM `' . $xoopsDB->prefix('tad_web_action') . '` WHERE `WebID` =? ' . $order;
     $result = Utility::query($sql, 'i', [$WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    while (list($ActionName, $ActionID, $gphoto_link) = $xoopsDB->fetchRow($result)) {
-        //檢查權限
-        $the_power = $power->check_power('read', 'ActionID', $ActionID);
+    while (list($ActionName, $ActionID, $gphoto_link, $CateID) = $xoopsDB->fetchRow($result)) {
+        //檢查相簿與所屬分類的權限
+        $the_power = $power->check_power('read', 'ActionID', $ActionID) && $power->check_power('read', 'CateID', $CateID, 'action');
         if (!$the_power) {
             continue;
         }
@@ -140,10 +134,7 @@ function action_photos($WebID, $config = [])
         list($url, $key) = explode('?key=', $gphoto_link);
         $photos          = $tad_web_action->tad_gphotos_list($ActionID, $url, $key);
     } else {
-        $tad_web_action_image = new TadUpFiles('tad_web');
-        $tad_web_action_image->set_dir('subdir', "/{$WebID}");
-        $tad_web_action_image->set_col('ActionID', $ActionID);
-        $photos = $tad_web_action_image->get_file();
+        $photos = TadWebTools::images($WebID, 'ActionID', $ActionID);
     }
 
     $fancybox = new FancyBox('.fancybox_ActionID', 640, 480);
@@ -161,7 +152,7 @@ function action_photos($WebID, $config = [])
             }
             $image_link = '<a href="' . htmlspecialchars((string) $pic['image_link'], ENT_QUOTES, 'UTF-8') . '" target="_blank">' . _MD_TCW_ACTION_VIEW_ORIGINAL_IMAGE . '</a>';
         } else {
-            $image_url  = $pic['path'];
+            $image_url  = $pic->url();
             $image_link = '';
         }
         $image_url = htmlspecialchars((string) $image_url, ENT_QUOTES, 'UTF-8');

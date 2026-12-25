@@ -155,6 +155,9 @@ class Power
                 $powers[$col_name][$col_sn] = $power_val;
             }
 
+            // 其他模組頁面上的區塊也會檢查權限，此時網站的快取目錄可能還沒建立
+            Utility::mk_dir(XOOPS_VAR_PATH . '/tad_web');
+            Utility::mk_dir(XOOPS_VAR_PATH . "/tad_web/{$this->WebID}");
             \file_put_contents($power_cache_file, \json_encode($powers, 256));
         }
 

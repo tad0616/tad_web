@@ -22,15 +22,13 @@ switch ($op) {
     case 'insert':
         $DiscussID = $tad_web_discuss->insert();
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID=$WebID&DiscussID=$DiscussID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID=$WebID&DiscussID=$DiscussID");
 
     //更新資料
     case 'update':
         $DiscussID = $tad_web_discuss->update($DiscussID);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&DiscussID=$DiscussID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&DiscussID=$DiscussID");
 
     //輸入表格
     case 'edit_form':
@@ -46,10 +44,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
-        $files_sn = isset($_GET['files_sn']) ? (int) $_GET['files_sn'] : '';
-        chk_file_download($WebID, $files_sn, 'tad_web_discuss', 'DiscussID');
-        $TadUpFiles->add_file_counter($files_sn);
-        exit;
+        tad_web_download($WebID, Request::getInt('files_sn'), 'tad_web_discuss', 'DiscussID');
 
     //預設動作
     default:

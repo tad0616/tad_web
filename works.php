@@ -25,22 +25,19 @@ switch ($op) {
     case 'insert':
         $WorksID = $tad_web_works->insert();
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&WorksID=$WorksID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&WorksID=$WorksID");
 
     //更新資料
     case 'update':
         $WorksID = $tad_web_works->update($WorksID);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&WorksID=$WorksID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&WorksID=$WorksID");
 
     //交作業
     case 'mem_upload':
         $WorksID = $tad_web_works->mem_upload($WorksID);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&WorksID=$WorksID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&WorksID=$WorksID");
 
     //輸入表格
     case 'edit_form':
@@ -67,10 +64,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
-        $files_sn = isset($_GET['files_sn']) ? (int) $_GET['files_sn'] : '';
-        chk_file_download($WebID, $files_sn, 'tad_web_works', 'WorksID');
-        $TadUpFiles->add_file_counter($files_sn);
-        exit;
+        tad_web_download($WebID, Request::getInt('files_sn'), 'tad_web_works', 'WorksID');
 
     //預設動作
     default:

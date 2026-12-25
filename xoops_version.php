@@ -24,6 +24,7 @@ $modversion['author_website_url']  = 'https://tad0616.net/';
 $modversion['author_website_name'] = _MI_TAD_WEB;
 $modversion['min_php']             = '8.3';
 $modversion['min_xoops']           = '2.5.11';
+$modversion['min_tadtools']        = '4.1.4';
 
 //---paypal資訊---//
 $modversion['paypal'] = [

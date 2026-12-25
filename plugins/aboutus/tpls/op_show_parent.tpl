@@ -18,7 +18,7 @@
         <div class="col-md-3">
             <img src="<{$pic|default:''}>" alt="<{$mem.MemName|escape:'html'}><{$smarty.const._MD_TCW_ABOUTUS_S}><{$parent.Reationship|escape:'html'}>" class="img-fluid img-rounded">
             <br>
-            <input type="file" name="upfile[]"  maxlength="1" accept="gif|jpg|png|GIF|JPG|PNG">
+            <input type="file" name="upfile[]"  maxlength="1" accept="image/*">
         </div>
         <div class="col-md-6">
             <div class="form-group row mb-3">
@@ -26,7 +26,7 @@
                     <{$smarty.const._MD_TCW_ABOUTUS_PARENT_EMAIL}>
                 </label>
                 <div class="col-md-8">
-                    <input type="text" name="ParentEmail"  class="form-control" value="<{$parent.ParentEmail}>">
+                    <input type="text" name="ParentEmail"  class="form-control" value="<{$parent.ParentEmail|escape:'html'}>">
                 </div>
             </div>
 

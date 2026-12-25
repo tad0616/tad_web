@@ -1,13 +1,14 @@
 <?php
 use Xmf\Request;
-use XoopsModules\Tadtools\AccessibilityFixer;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\JqueryPrintPreview;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_web\ContentFilter;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tags;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_news
@@ -193,7 +194,7 @@ class tad_web_news
     //以流水號秀出某筆tad_web_news資料內容
     public function show_one($NewsID = '', $mode = 'assign')
     {
-        global $xoopsDB, $WebID, $xoopsTpl, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $WebID, $xoopsTpl, $isMyWeb;
 
         if (empty($NewsID)) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
@@ -248,10 +249,7 @@ class tad_web_news
         $safeNewsUrl = htmlspecialchars($NewsUrl, ENT_QUOTES, 'UTF-8');
         $NewsUrlTxt = empty($NewsUrl) ? '' : '<div>' . _MD_TCW_NEWSURL . _TAD_FOR . "<a href='{$safeNewsUrl}' target='_blank' rel='noopener noreferrer'>{$safeNewsUrl}</a></div>";
 
-        $TadUpFiles->set_col('NewsID', $NewsID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
-        $NewsFiles = $TadUpFiles->show_files('upfile', true, '', true, false, null, null, false, '');
+        $NewsFiles = TadWebTools::files($this->WebID, 'news')->item('NewsID', $NewsID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;');
 
         //取消換頁符號
         $pattern     = "/<div style=\"page-break-after: always;?\">\s*<span style=\"display: none;?\">&nbsp;<\/span>\s*<\/div>/";
@@ -311,7 +309,7 @@ class tad_web_news
     //tad_web_news編輯表單
     public function edit_form($NewsID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
+        global $xoTheme, $xoopsUser, $xoopsTpl, $plugin_menu_var;
 
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['news'])) {
@@ -324,6 +322,8 @@ class tad_web_news
 
         //抓取預設值
         if (!empty($NewsID)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_news', 'NewsID', $NewsID, $this->WebID, 'news');
             $DBV = $this->get_one_data($NewsID);
         } else {
             $DBV = [];
@@ -397,9 +397,7 @@ class tad_web_news
 
         $xoopsTpl->assign('next_op', $op);
 
-        $TadUpFiles->set_col('NewsID', $NewsID);
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($this->WebID)->item('NewsID', $NewsID)->form());
 
         //權限設定
         $power_form = $this->Power->power_menu('read', 'NewsID', $NewsID);
@@ -412,7 +410,7 @@ class tad_web_news
     //新增資料到tad_web_news中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['news'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['news']);
         } else {
@@ -427,8 +425,7 @@ class tad_web_news
 
         $NewsTitle   = (string) ($_POST['NewsTitle'] ?? '');
         $NewsUrl     = tad_web_normalize_url($_POST['NewsUrl'] ?? '');
-        $NewsContent = (string) ($_POST['NewsContent'] ?? '');
-        $NewsContent = AccessibilityFixer::of($NewsContent);
+        $NewsContent = ContentFilter::fix($_POST['NewsContent'] ?? '');
         // 未填發布日期時以目前時間為準；未設定「加到行事曆」時存 NULL
         $NewsDate    = tad_web_date_or_null($_POST['NewsDate'] ?? '', true) ?? date('Y-m-d H:i:s');
         $toCal       = tad_web_date_or_null($_POST['toCal'] ?? '', true);
@@ -449,8 +446,7 @@ class tad_web_news
         $NewsID = $xoopsDB->getInsertId();
         save_assistant_post($WebID, 'news', $CateID, 'NewsID', $NewsID);
 
-        $TadUpFiles->set_col('NewsID', $NewsID);
-        $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('NewsID', $NewsID), maxWidth: 640);
         check_quota($this->WebID);
 
         //儲存權限
@@ -464,7 +460,7 @@ class tad_web_news
     //更新tad_web_news某一筆資料
     public function update($NewsID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['news'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['news']);
         } else {
@@ -474,8 +470,7 @@ class tad_web_news
 
         $NewsTitle   = (string) ($_POST['NewsTitle'] ?? '');
         $NewsUrl     = tad_web_normalize_url($_POST['NewsUrl'] ?? '');
-        $NewsContent = (string) ($_POST['NewsContent'] ?? '');
-        $NewsContent = AccessibilityFixer::of($NewsContent);
+        $NewsContent = ContentFilter::fix($_POST['NewsContent'] ?? '');
         // 未填發布日期時以目前時間為準；未設定「加到行事曆」時存 NULL
         $NewsDate    = tad_web_date_or_null($_POST['NewsDate'] ?? '', true) ?? date('Y-m-d H:i:s');
         $toCal       = tad_web_date_or_null($_POST['toCal'] ?? '', true);
@@ -499,8 +494,7 @@ class tad_web_news
         WHERE `NewsID` = ? AND `WebID` = ?';
         Utility::query($sql, 'issssssii', [$CateID, $NewsTitle, $NewsContent, $NewsDate, $toCal, $NewsUrl, $NewsEnable, $NewsID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('NewsID', $NewsID);
-        $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('NewsID', $NewsID), maxWidth: 640);
         check_quota($this->WebID);
 
         //儲存權限
@@ -513,7 +507,7 @@ class tad_web_news
     //刪除tad_web_news某筆資料資料
     public function delete($NewsID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['news'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['news']);
         } else {
@@ -523,8 +517,7 @@ class tad_web_news
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_news') . '` WHERE `NewsID`=? AND `WebID`=?';
         Utility::query($sql, 'ii', [$NewsID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('NewsID', $NewsID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('NewsID', $NewsID)->deleteAll(true);
         check_quota($this->WebID);
         //刪除權限
         $this->Power->delete_power('NewsID', $NewsID, 'read');

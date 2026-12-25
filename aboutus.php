@@ -34,15 +34,13 @@ switch ($op) {
     case 'insert':
         $MemID = $tad_web_aboutus->insert();
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}&MemID={$MemID}&op=show_stu");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}&MemID={$MemID}&op=show_stu");
 
     //更新學生資料
     case 'update':
         $tad_web_aboutus->update($MemID);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}&MemID={$MemID}&op=show_stu");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}&MemID={$MemID}&op=show_stu");
 
     //刪除學生資料
     case 'delete':
@@ -54,14 +52,12 @@ switch ($op) {
     case 'insert_class':
         $CateID = $tad_web_aboutus->insert_class($year, $newCateName);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}");
 
     case 'update_class':
         $tad_web_aboutus->update_class($CateID, $year, $newCateName, $hide_class);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID={$CateID}");
 
     case 'class_enable':
         $tad_web_aboutus->change_class($CateID, 1);
@@ -151,12 +147,9 @@ switch ($op) {
     //更新照片
     case 'update_photo':
         chk_self_web($WebID);
-        $TadUpFiles->set_col('WebOwner', $WebID, 1);
-        $TadUpFiles->del_files();
-        $TadUpFiles->upload_file('upfile', 480, 120, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($WebID)->item('WebOwner', $WebID, 1), 'upfile', maxWidth: 480, thumbWidth: 120, allow: TadWebTools::IMAGE_EXTS);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}");
 
     case 'new_class':
         $tad_web_aboutus->edit_form();
@@ -216,8 +209,7 @@ switch ($op) {
     //儲存註冊家長帳號
     case 'save_parent':
         $tad_web_aboutus->save_parent($ParentID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID=" . (int) ($_SESSION['LoginCateID'] ?? 0) . '&ParentID=' . (int) ($_SESSION['LoginParentID'] ?? 0) . "&op=show_parent");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&CateID=" . (int) ($_SESSION['LoginCateID'] ?? 0) . '&ParentID=' . (int) ($_SESSION['LoginParentID'] ?? 0) . "&op=show_parent");
 
     //登出
     case 'parent_logout':

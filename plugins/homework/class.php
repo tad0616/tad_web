@@ -1,12 +1,13 @@
 <?php
 use Xmf\Request;
-use XoopsModules\Tadtools\AccessibilityFixer;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\FullCalendar6;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_web\ContentFilter;
 use XoopsModules\Tad_web\Power;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_homework
@@ -219,7 +220,7 @@ class tad_web_homework
     //以流水號秀出某筆tad_web_homework資料內容
     public function show_one($HomeworkID = '')
     {
-        global $xoopsDB, $WebID, $xoopsTpl, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $WebID, $xoopsTpl, $isMyWeb;
 
         if (empty($HomeworkID)) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
@@ -277,10 +278,7 @@ class tad_web_homework
             $uid_name = \XoopsUser::getUnameFromId($uid, 0);
         }
 
-        $TadUpFiles->set_col('HomeworkID', $HomeworkID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
-        $HomeworkFiles = $TadUpFiles->show_files('upfile', true, null, true);
+        $HomeworkFiles = TadWebTools::files($this->WebID, 'homework')->item('HomeworkID', $HomeworkID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;');
         $xoopsTpl->assign('HomeworkFiles', $HomeworkFiles);
 
         $xoopsTpl->assign('HomeworkTitle', $HomeworkTitle);
@@ -317,7 +315,7 @@ class tad_web_homework
     //tad_web_homework編輯表單
     public function edit_form($HomeworkID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles, $plugin_menu_var, $WebOwnerUid;
+        global $xoTheme, $xoopsUser, $xoopsTpl, $plugin_menu_var, $WebOwnerUid;
 
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['homework'])) {
@@ -332,6 +330,8 @@ class tad_web_homework
 
         //抓取預設值
         if (!empty($HomeworkID)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_homework', 'HomeworkID', $HomeworkID, $this->WebID, 'homework');
             $DBV = $this->get_one_data($HomeworkID);
         } else {
             $DBV = [];
@@ -451,10 +451,7 @@ class tad_web_homework
 
         $xoopsTpl->assign('next_op', $op);
 
-        $TadUpFiles->set_col('HomeworkID', $HomeworkID);
-        $TadUpFiles->set_var("show_tip", false); //不顯示提示
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($this->WebID)->item('HomeworkID', $HomeworkID)->form(hint: false));
 
         if (isset($_SESSION['isAssistant']['homework'])) {
             $uid = $WebOwnerUid;
@@ -467,7 +464,7 @@ class tad_web_homework
     //新增資料到tad_web_homework中
     public function insert()
     {
-        global $xoopsDB, $TadUpFiles, $xoopsUser, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['homework'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
         } else {
@@ -475,7 +472,7 @@ class tad_web_homework
         }
 
         $HomeworkTitle    = (string) ($_POST['HomeworkTitle'] ?? '');
-        $HomeworkContent  = AccessibilityFixer::of($_POST['HomeworkContent'] ?? null);
+        $HomeworkContent  = ContentFilter::fix($_POST['HomeworkContent'] ?? '');
         $toCal            = (string) ($_POST['toCal'] ?? '');
         $HomeworkPostDate = (string) ($_POST['HomeworkPostDate'] ?? '');
         $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'homework');
@@ -484,17 +481,13 @@ class tad_web_homework
         $uid              = isset($_SESSION['isAssistant']['homework']) ? (int) $WebOwnerUid : ($xoopsUser ? (int) $xoopsUser->uid() : 0);
         $HomeworkDate     = date('Y-m-d H:i:s');
 
-        $today_homework             = (string) ($_POST['today_homework'] ?? '');
-        $today_homework             = AccessibilityFixer::of($today_homework);
+        $today_homework             = ContentFilter::fix($_POST['today_homework'] ?? '');
         $today_homework_remove_html = $this->remove_html($today_homework);
-        $bring                      = (string) ($_POST['bring'] ?? '');
-        $bring                      = AccessibilityFixer::of($bring);
+        $bring                      = ContentFilter::fix($_POST['bring'] ?? '');
         $bring_remove_html          = $this->remove_html($bring);
-        $teacher_say                = (string) ($_POST['teacher_say'] ?? '');
-        $teacher_say                = AccessibilityFixer::of($teacher_say);
+        $teacher_say                = ContentFilter::fix($_POST['teacher_say'] ?? '');
         $teacher_say_remove_html    = $this->remove_html($teacher_say);
-        $other                      = (string) ($_POST['other'] ?? '');
-        $other                      = AccessibilityFixer::of($other);
+        $other                      = ContentFilter::fix($_POST['other'] ?? '');
         $other_remove_html          = $this->remove_html($other);
         $newCateName                = (string) ($_POST['newCateName'] ?? '');
 
@@ -547,8 +540,7 @@ class tad_web_homework
             Utility::query($sql, 'issi', [$HomeworkID, 'other', $other, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
 
-        $TadUpFiles->set_col('HomeworkID', $HomeworkID);
-        $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('HomeworkID', $HomeworkID), maxWidth: 640);
 
         check_quota($this->WebID);
 
@@ -558,7 +550,7 @@ class tad_web_homework
     //更新tad_web_homework某一筆資料
     public function update($HomeworkID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['homework'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
         } else {
@@ -567,25 +559,20 @@ class tad_web_homework
         chk_edit_data('tad_web_homework', 'HomeworkID', $HomeworkID, $this->WebID, 'homework');
 
         $HomeworkTitle    = (string) ($_POST['HomeworkTitle'] ?? '');
-        $HomeworkContent  = (string) ($_POST['HomeworkContent'] ?? '');
-        $HomeworkContent  = AccessibilityFixer::of($HomeworkContent);
+        $HomeworkContent  = ContentFilter::fix($_POST['HomeworkContent'] ?? '');
         $toCal            = (string) ($_POST['toCal'] ?? '');
         $HomeworkPostDate = (string) ($_POST['HomeworkPostDate'] ?? '');
         $CateID           = $this->WebCate->valid_cate_id((int) ($_POST['CateID'] ?? 0), 'homework');
         $WebID            = (int) $this->WebID;
         $HomeworkDate     = date('Y-m-d H:i:s');
 
-        $today_homework             = (string) ($_POST['today_homework'] ?? '');
-        $today_homework             = AccessibilityFixer::of($today_homework);
+        $today_homework             = ContentFilter::fix($_POST['today_homework'] ?? '');
         $today_homework_remove_html = $this->remove_html($today_homework);
-        $bring                      = (string) ($_POST['bring'] ?? '');
-        $bring                      = AccessibilityFixer::of($bring);
+        $bring                      = ContentFilter::fix($_POST['bring'] ?? '');
         $bring_remove_html          = $this->remove_html($bring);
-        $teacher_say                = (string) ($_POST['teacher_say'] ?? '');
-        $teacher_say                = AccessibilityFixer::of($teacher_say);
+        $teacher_say                = ContentFilter::fix($_POST['teacher_say'] ?? '');
         $teacher_say_remove_html    = $this->remove_html($teacher_say);
-        $other                      = (string) ($_POST['other'] ?? '');
-        $other                      = AccessibilityFixer::of($other);
+        $other                      = ContentFilter::fix($_POST['other'] ?? '');
         $other_remove_html          = $this->remove_html($other);
         $newCateName                = (string) ($_POST['newCateName'] ?? '');
         // die($bring);
@@ -646,8 +633,7 @@ class tad_web_homework
             Utility::query($sql, 'isi', [$HomeworkID, 'other', $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
         }
 
-        $TadUpFiles->set_col('HomeworkID', $HomeworkID);
-        $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('HomeworkID', $HomeworkID), maxWidth: 640);
 
         check_quota($this->WebID);
 
@@ -657,7 +643,7 @@ class tad_web_homework
     //刪除tad_web_homework某筆資料資料
     public function delete($HomeworkID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['homework'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['homework']);
         } else {
@@ -671,8 +657,7 @@ class tad_web_homework
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_homework') . '` WHERE `HomeworkID` = ? AND `WebID` = ?';
         Utility::query($sql, 'ii', [$HomeworkID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('HomeworkID', $HomeworkID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('HomeworkID', $HomeworkID)->deleteAll(true);
         check_quota($this->WebID);
     }
 

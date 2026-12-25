@@ -1,8 +1,8 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\FancyBox;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
@@ -71,7 +71,6 @@ function plugin_setup($WebID, $plugin)
     }
     $setup_db_values = get_plugin_setup_values($WebID, $plugin);
 
-    $TadUpFiles_plugin_setup = TadUpFiles_plugin_setup($WebID, $plugin);
     foreach ($plugin_setup as $k => $setup) {
         $value = $setup_db_values[$setup['name']];
 
@@ -85,9 +84,9 @@ function plugin_setup($WebID, $plugin)
 
         if ('file' === $setup['type']) {
             import_img($setup['default'], "{$plugin}_{$setup['name']}", $WebID, '');
-            $TadUpFiles_plugin_setup->set_col("{$plugin}_{$setup['name']}", $WebID);
-            $pluginSetup[$k]['form'] = $TadUpFiles_plugin_setup->upform(false, "{$plugin}_{$setup['name']}", null, false);
-            $pluginSetup[$k]['list'] = $TadUpFiles_plugin_setup->get_file_for_smarty(null, null, null, true);
+            $setup_files             = TadWebTools::img_files($WebID, $plugin)->item("{$plugin}_{$setup['name']}", $WebID);
+            $pluginSetup[$k]['form'] = $setup_files->form("{$plugin}_{$setup['name']}", edit: 'none');
+            $pluginSetup[$k]['list'] = $setup_files->legacyForSmarty();
         } elseif ('checkbox' === $setup['type']) {
             if (is_array($pluginSetup[$k]['value'])) {
                 $pluginSetup[$k]['value'] = $value;
@@ -127,16 +126,6 @@ function save_plugin_setup($WebID = '', $plugin = '')
         }
         clear_plugin_setup($WebID, $plugin);
     }
-}
-
-function TadUpFiles_plugin_setup($WebID, $plugin)
-{
-
-    $TadUpFiles_plugin_setup = new TadUpFiles('tad_web', "/{$WebID}/{$plugin}", null, '', '/thumbs');
-
-    $TadUpFiles_plugin_setup->set_thumb('100px', '60px', '#000', 'center center', 'no-repeat', 'contain');
-
-    return $TadUpFiles_plugin_setup;
 }
 
 //該外掛區塊設定

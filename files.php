@@ -21,15 +21,13 @@ switch ($op) {
     case 'insert':
         $fsn = $tad_web_files->insert();
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}");
 
     //更新資料
     case 'update':
         $fsn = $tad_web_files->update($fsn);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}");
 
     //輸入表格
     case 'edit_form':
@@ -45,9 +43,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
-        chk_file_download($WebID, $files_sn, 'tad_web_files', 'fsn');
-        $TadUpFiles->add_file_counter($files_sn);
-        exit;
+        tad_web_download($WebID, $files_sn, 'tad_web_files', 'fsn');
 
     //預設動作
     default:

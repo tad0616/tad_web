@@ -2,10 +2,93 @@
 
 namespace XoopsModules\Tad_web;
 
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
+use XoopsModules\Tadtools\TadFiles\UploadException;
 use XoopsModules\Tadtools\Utility;
 
 class Tools
 {
+    // 照片與背景圖可用的格式
+    const IMAGE_EXTS = 'jpg;jpeg;png;gif;webp';
+
+    // 上次儲存附件時，不符規定的檔案說明（已跳脫），由各頁在儲存完成後顯示
+    public static $file_error = '';
+
+    // 子網站的附件工具。$plugin 為處理下載的外掛，未指定時由目前頁面處理
+    public static function files($WebID, $plugin = '')
+    {
+        self::chk_tadtools();
+        $WebID = (int) $WebID;
+
+        return TadFiles::module(
+            'tad_web',
+            "/{$WebID}",
+            guests: self::is_web_member($WebID),
+            downloadPage: '' === $plugin ? '' : XOOPS_URL . "/modules/tad_web/{$plugin}.php?WebID={$WebID}"
+        );
+    }
+
+    // 子網站的背景（bg）、標題圖（head）、logo 等圖片，各有自己的目錄
+    public static function img_files($WebID, $kind)
+    {
+        self::chk_tadtools();
+
+        return TadFiles::module('tad_web', '/' . (int) $WebID . "/{$kind}", '', '', '/thumbs');
+    }
+
+    // TadTools 版本不足時提示升級
+    private static function chk_tadtools()
+    {
+        if (!class_exists(TadFiles::class)) {
+            xoops_loadLanguage('main', 'tad_web');
+            redirect_header(XOOPS_URL . '/', 5, _MD_TCW_NEED_TADTOOLS);
+        }
+    }
+
+    // 目前是否以此網站的學生或家長身分登入（不是 XOOPS 會員，儲存與刪除自己的附件時要放行）
+    public static function is_web_member($WebID)
+    {
+        return !empty($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === (int) $WebID
+            && (!empty($_SESSION['LoginMemID']) || !empty($_SESSION['LoginParentID']));
+    }
+
+    // 儲存表單的附件；有檔案不符規定時，其他檔案仍會存入。$options 為 saveForm() 的其他參數，例如 maxWidth: 800
+    public static function save_files($item, $field = 'upfile', ...$options)
+    {
+        try {
+            return $item->saveForm($field, ...$options);
+        } catch (UploadException $e) {
+            self::$file_error = TadFiles::escape($e->getMessage());
+            return $e->result;
+        } catch (TadFilesException $e) {
+            self::$file_error = TadFiles::escape($e->getMessage());
+            return null;
+        }
+    }
+
+    // 區塊用：取得某筆資料的圖片，TadTools 版本不足時不顯示
+    public static function images($WebID, $col_name, $col_sn)
+    {
+        return class_exists(TadFiles::class) ? self::files($WebID)->item($col_name, $col_sn)->files(kind: 'img') : [];
+    }
+
+    // 列表用：一次取得各筆資料第一張圖的縮圖網址。$webs 為「資料編號 => 所屬網站」，沒有圖片的資料不會列出
+    public static function thumbs($col_name, array $webs)
+    {
+        $thumbs = [];
+        // 區塊也會用到，TadTools 版本不足時不顯示圖片即可
+        if (!class_exists(TadFiles::class)) {
+            return $thumbs;
+        }
+        foreach (array_unique($webs) as $WebID) {
+            foreach (self::files($WebID)->items($col_name, array_keys($webs, $WebID))->first() as $col_sn => $file) {
+                $thumbs[$col_sn] = $file->thumbUrl();
+            }
+        }
+
+        return $thumbs;
+    }
 
     public static function get_web_config($ConfigName = null, $defWebID = null, $from = 'file')
     {

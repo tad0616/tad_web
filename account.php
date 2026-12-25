@@ -24,15 +24,13 @@ switch ($op) {
     case 'insert':
         $AccountID = $tad_web_account->insert();
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&AccountID=$AccountID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&AccountID=$AccountID");
 
     //更新資料
     case 'update':
         $AccountID = $tad_web_account->update($AccountID);
         clear_block_cache($WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}&AccountID=$AccountID");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}&AccountID=$AccountID");
 
     //輸入表格
     case 'edit_form':
@@ -44,6 +42,10 @@ switch ($op) {
         clear_block_cache($WebID);
         header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
         exit;
+
+    //下載檔案
+    case 'tufdl':
+        tad_web_download($WebID, Request::getInt('files_sn'), 'tad_web_account', 'AccountID');
 
     //預設動作
     default:

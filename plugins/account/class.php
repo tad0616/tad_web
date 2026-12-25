@@ -4,6 +4,7 @@ use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Power;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 // use XoopsModules\Tad_web\Power;
@@ -28,7 +29,7 @@ class tad_web_account
     //列出帳目
     public function list_all($CateID = '', $limit = null, $mode = 'assign', $tag = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $MyWebs, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $MyWebs, $isMyWeb;
 
         if (empty($this->WebID)) {
             return;
@@ -104,7 +105,7 @@ class tad_web_account
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $bar    = '';
 
-        $main_data = [];
+        $main_data = $webs = [];
 
         $i = 0;
         $AccountID = '';
@@ -142,11 +143,7 @@ class tad_web_account
             $main_data[$i]['isMyWeb'] = $isMyWeb;
             $main_data[$i]['Money'] = !empty($AccountOutgoings) ? "<span class='text-danger'>-{$AccountOutgoings}</span>" : "<span class='text-primary'>$AccountIncome</span>";
 
-            $subdir = isset($WebID) ? "/{$WebID}" : '';
-            $TadUpFiles->set_dir('subdir', $subdir);
-            $TadUpFiles->set_col('AccountID', $AccountID);
-            $AccountPic = $TadUpFiles->get_pic_file('thumb');
-            $main_data[$i]['AccountPic'] = $AccountPic;
+            $webs[$AccountID] = $WebID;
             if (!empty($AccountIncome)) {
                 $AccountTotal += $AccountIncome;
             } else {
@@ -155,6 +152,11 @@ class tad_web_account
             $i++;
         }
         $total = $i;
+
+        $thumbs = TadWebTools::thumbs('AccountID', $webs);
+        foreach ($main_data as $i => $row) {
+            $main_data[$i]['AccountPic'] = $thumbs[$row['AccountID']] ?? '';
+        }
 
         if ($AccountTotal > 0) {
             $AccountTotal = "<span class='text-primary' style='font-size:2em;'>{$AccountTotal}</span>";
@@ -184,7 +186,7 @@ class tad_web_account
     //以流水號秀出某筆tad_web_account資料內容
     public function show_one($AccountID = '')
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $isMyWeb, $xoopsUser, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $isMyWeb, $xoopsUser, $isMyWeb;
 
         if (empty($AccountID)) {
             redirect_header("{$_SERVER['PHP_SELF']}?WebID={$this->WebID}", 3, _MD_TCW_DATA_NOT_EXIST);
@@ -212,10 +214,7 @@ class tad_web_account
             $this->add_counter($AccountID);
         }
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('AccountID', $AccountID);
-        $pics = $TadUpFiles->show_files('upfile'); //是否縮圖,顯示模式 filename、small,顯示描述,顯示下載次數
+        $pics = TadWebTools::files($this->WebID, 'account')->item('AccountID', $AccountID)->render();
 
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
         if (empty($uid_name)) {
@@ -258,7 +257,7 @@ class tad_web_account
     //tad_web_account編輯表單
     public function edit_form($AccountID = '')
     {
-        global $xoTheme, $xoopsUser, $xoopsTpl, $TadUpFiles;
+        global $xoTheme, $xoopsUser, $xoopsTpl;
 
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         if (isset($_SESSION['isAssistant']['account'])) {
@@ -271,6 +270,8 @@ class tad_web_account
 
         //抓取預設值
         if (!empty($AccountID)) {
+            //表單列出的附件可以直接刪除，要先確認有編輯這筆資料的權限
+            chk_edit_data('tad_web_account', 'AccountID', $AccountID, $this->WebID, 'account');
             $DBV = $this->get_one_data($AccountID);
         } else {
             $DBV = [];
@@ -340,11 +341,7 @@ class tad_web_account
 
         $xoopsTpl->assign('next_op', $op);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('AccountID', $AccountID); //若 $show_list_del_file ==true 時一定要有
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($this->WebID)->item('AccountID', $AccountID)->form());
 
         // $tags_form = $this->tags->tags_menu("AccountID", $AccountID);
         $xoopsTpl->assign('tags_form', '');
@@ -353,7 +350,7 @@ class tad_web_account
     //新增資料到tad_web_account中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $WebOwnerUid;
+        global $xoopsDB, $xoopsUser, $WebOwnerUid;
         if (isset($_SESSION['isAssistant']['account'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['account']);
         } else {
@@ -397,10 +394,7 @@ class tad_web_account
         $AccountID = $xoopsDB->getInsertId();
         save_assistant_post($WebID, 'account', $CateID, 'AccountID', $AccountID);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('AccountID', $AccountID);
-        $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('AccountID', $AccountID), maxWidth: 800);
         check_quota($this->WebID);
         //儲存標籤
         // $this->tags->save_tags("AccountID", $AccountID, $_POST['tag_name'], $_POST['tags']);
@@ -410,7 +404,7 @@ class tad_web_account
     //更新tad_web_account某一筆資料
     public function update($AccountID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['account'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['account']);
         } else {
@@ -441,10 +435,7 @@ class tad_web_account
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_account') . '` SET `CateID` = ?, `AccountTitle` = ?, `AccountDesc` = ?, `AccountDate` = ?, `AccountIncome` = ?, `AccountOutgoings` = ? WHERE `AccountID`=? AND `WebID`=?';
         Utility::query($sql, 'isssiiii', [$CateID, $AccountTitle, $AccountDesc, $AccountDate, $AccountIncome, $AccountOutgoings, $AccountID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('AccountID', $AccountID);
-        $TadUpFiles->upload_file('upfile', 800, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('AccountID', $AccountID), maxWidth: 800);
         check_quota($this->WebID);
         //儲存標籤
         //$this->tags->save_tags("AccountID", $AccountID, $_POST['tag_name'], $_POST['tags']);
@@ -454,7 +445,7 @@ class tad_web_account
     //刪除tad_web_account某筆資料資料
     public function delete($AccountID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
         if (isset($_SESSION['isAssistant']['account'])) {
             chk_self_web($this->WebID, $_SESSION['isAssistant']['account']);
         } else {
@@ -464,10 +455,7 @@ class tad_web_account
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_account') . '` WHERE `AccountID` = ? AND `WebID` = ?';
         Utility::query($sql, 'ii', [$AccountID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('AccountID', $AccountID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('AccountID', $AccountID)->deleteAll(true);
         check_quota($this->WebID);
 
         // $this->Power->delete_power("AccountID", $AccountID, 'read');

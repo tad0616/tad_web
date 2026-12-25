@@ -35,7 +35,7 @@ class tad_web_aboutus
     //所有網站列表
     public function list_all()
     {
-        global $xoopsDB, $xoopsTpl, $TadUpFiles, $MyWebs, $xoopsModuleConfig;
+        global $xoopsDB, $xoopsTpl, $MyWebs, $xoopsModuleConfig;
         $list_web_order = $xoopsModuleConfig['list_web_order'];
         if (empty($list_web_order)) {
             $list_web_order = 'WebSort';
@@ -165,18 +165,14 @@ class tad_web_aboutus
     //以流水號秀出某班級成員
     public function show_one($DefCateID = '')
     {
-        global $xoopsDB, $xoopsTpl, $MyWebs, $op, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $MyWebs, $op, $isMyWeb;
         $Web = get_tad_web($this->WebID, true);
         $xoopsTpl->assign('CateID', $DefCateID);
 
         $mode = ($isMyWeb and $MyWebs) ? 'mem_adm' : '';
 
         //班級圖片
-        $TadUpFiles->set_col('ClassPic', $DefCateID, 1);
-        $class_pic_thumb = $TadUpFiles->get_pic_file('thumb');
-        $xoopsTpl->assign('class_pic_thumb', $class_pic_thumb);
-        $upform = $TadUpFiles->upform(true, 'upfile', '1', false);
-        $xoopsTpl->assign('upform_class', $upform);
+        $xoopsTpl->assign('class_pic_thumb', TadWebTools::files($this->WebID)->item('ClassPic', $DefCateID, 1)->first()?->thumbUrl() ?? '');
 
         $ys = get_seme();
         $xoopsTpl->assign('ys', $ys);
@@ -200,17 +196,15 @@ class tad_web_aboutus
         $class_total = $class_boy = $class_girl = 0;
         $all_main    = [];
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        list($rows, $pics) = $this->get_mems_pics($result);
+        foreach ($rows as $all) {
             //以下會產生這些變數： `MemID`, `MemName`, `MemNickName`, `MemSex`, `MemUnicode`, `MemBirthday`, `MemUrl`, `MemClassOrgan`, `MemExpertises`, `uid`, `MemUname`, `MemPasswd`,`WebID`, `MemNum`, `MemSort`, `MemEnable`, `top`, `left`
             foreach ($all as $k => $v) {
                 $$k               = $v;
                 $all_main[$i][$k] = $v;
             }
 
-            $TadUpFiles->set_col('MemID', $MemID, 1);
-            $pic_url = $TadUpFiles->get_pic_file('thumb');
+            $pic_url = $pics[$MemID] ?? '';
 
             if ($pic_url and ($isMyWeb or $WebID == ($_SESSION['LoginWebID'] ?? null) or '1' == $this->setup['mem_fullname'])) {
                 $pic   = $pic_url;
@@ -306,18 +300,16 @@ class tad_web_aboutus
     //班級管理
     public function edit_form($DefCateID = '')
     {
-        global $xoTheme, $xoopsTpl, $TadUpFiles;
+        global $xoTheme, $xoopsTpl;
         $xoTheme->addScript('modules/tadtools/My97DatePicker/WdatePicker.js');
         chk_self_web($this->WebID);
 
         $xoopsTpl->assign('class_pic', sprintf(_MD_TCW_CLASS_PIC, $this->setup['class_title']));
 
         //班級圖片
-        $TadUpFiles->set_col('ClassPic', $DefCateID, 1);
-        $upform = $TadUpFiles->upform(true, 'upfile', '1', false);
-        $xoopsTpl->assign('upform_class', $upform);
-        $class_pic_thumb = $TadUpFiles->get_pic_file('thumb');
-        $xoopsTpl->assign('class_pic_thumb', $class_pic_thumb);
+        $class_pic = TadWebTools::files($this->WebID)->item('ClassPic', $DefCateID, 1);
+        $xoopsTpl->assign('upform_class', $class_pic->form(edit: 'none', maxFiles: 1, accept: 'image/*'));
+        $xoopsTpl->assign('class_pic_thumb', $class_pic->first()?->thumbUrl() ?? '');
 
         $ys        = get_seme();
         $last_year = $ys[0] - 1;
@@ -369,14 +361,13 @@ class tad_web_aboutus
     //新增班級
     public function insert_class($year = '', $newCateName = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
 
         chk_self_web($this->WebID);
         $and_year   = empty($year) ? '' : "{$year} ";
         $newCateName = $and_year . $newCateName;
         $CateID      = $this->WebCate->save_tad_web_cate('', $newCateName);
-        $TadUpFiles->set_col('ClassPic', $CateID, 1);
-        $TadUpFiles->upload_file('upfile', 1280, 300, null, null, true);
+        $this->save_pic('ClassPic', $CateID, 1280, 300);
 
         if ('1' == ($_POST['default_class'] ?? null)) {
             save_web_config('default_class', $CateID, $this->WebID);
@@ -399,13 +390,10 @@ class tad_web_aboutus
     //更新班級
     public function update_class($CateID = '', $year = '', $newCateName = '', $hide_class = 0)
     {
-        global $TadUpFiles;
-
         $this->chk_my_cate($CateID);
         $and_year    = empty($year) ? '' : "{$year} ";
         $newCateName = $and_year . $newCateName;
-        $TadUpFiles->set_col('ClassPic', $CateID, 1);
-        $TadUpFiles->upload_file('upfile', 1280, 300, null, null, true);
+        $this->save_pic('ClassPic', $CateID, 1280, 300);
         $CateEnable = $hide_class == 1 ? 0 : 1;
         $this->WebCate->update_tad_web_cate($CateID, $newCateName, $CateEnable);
 
@@ -425,15 +413,12 @@ class tad_web_aboutus
     //刪除班級
     public function del_class($CateID = '')
     {
-        global $TadUpFiles;
-
         $this->chk_my_cate($CateID);
         //刪除學生連結
         $this->delete('', $CateID);
 
         //刪除照片
-        $TadUpFiles->set_col('ClassPic', $CateID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->item('ClassPic', $CateID)->deleteAll(true);
 
         //刪除班級
         $this->WebCate->delete_tad_web_cate($CateID);
@@ -442,7 +427,7 @@ class tad_web_aboutus
     //排座位
     public function edit_position($DefCateID = '')
     {
-        global $xoopsDB, $xoopsUser, $MyWebs, $isMyWeb, $xoopsTpl, $TadUpFiles;
+        global $xoopsDB, $xoopsUser, $MyWebs, $isMyWeb, $xoopsTpl;
         if (!$isMyWeb and $MyWebs) {
             redirect_header($_SERVER['PHP_SELF'] . "?op=WebID={$MyWebs[0]}&op=edit_form", 3, _MD_TCW_AUTO_TO_HOME);
         } elseif (!$xoopsUser or empty($this->WebID) or empty($MyWebs) or empty($DefCateID)) {
@@ -461,15 +446,15 @@ class tad_web_aboutus
         $class_total = $class_boy = $class_girl = 0;
         $all_main    = [];
 
-        while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        list($rows, $pics) = $this->get_mems_pics($result);
+        foreach ($rows as $all) {
             //以下會產生這些變數： `MemID`, `MemName`, `MemNickName`, `MemSex`, `MemUnicode`, `MemBirthday`, `MemUrl`, `MemClassOrgan`, `MemExpertises`, `uid`, `MemUname`, `MemPasswd`,`WebID`, `MemNum`, `MemSort`, `MemEnable`, `top`, `left`
             foreach ($all as $k => $v) {
                 $$k               = $v;
                 $all_main[$i][$k] = $v;
             }
 
-            $TadUpFiles->set_col('MemID', $MemID, 1);
-            $pic_url = $TadUpFiles->get_pic_file('thumb');
+            $pic_url = $pics[$MemID] ?? '';
 
             if ('1' == $this->setup['mem_fullname']) {
                 $pic   = $pic_url;
@@ -529,7 +514,7 @@ class tad_web_aboutus
     //編輯班級學生
     public function edit_class_stu($DefCateID = '')
     {
-        global $xoopsDB, $xoopsUser, $MyWebs, $isMyWeb, $xoopsTpl, $TadUpFiles;
+        global $xoopsDB, $xoopsUser, $MyWebs, $isMyWeb, $xoopsTpl;
         chk_self_web($this->WebID);
         get_quota($this->WebID);
         // $Web = get_tad_web($this->WebID);
@@ -542,15 +527,15 @@ class tad_web_aboutus
 
         $students = [];
 
-        while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        list($rows, $pics) = $this->get_mems_pics($result);
+        foreach ($rows as $all) {
             //以下會產生這些變數： `MemID`, `MemName`, `MemNickName`, `MemSex`, `MemUnicode`, `MemBirthday`, `MemUrl`, `MemClassOrgan`, `MemExpertises`, `uid`, `MemUname`, `MemPasswd`,`WebID`, `MemNum`, `MemSort`, `MemEnable`, `top`, `left`
             foreach ($all as $k => $v) {
                 $$k               = $v;
                 $students[$i][$k] = $v;
             }
 
-            $TadUpFiles->set_col('MemID', $MemID, 1);
-            $pic_url = $TadUpFiles->get_pic_file('thumb');
+            $pic_url = $pics[$MemID] ?? '';
 
             if (empty($pic_url) or !$isMyWeb) {
                 $students[$i]['pic'] = ('1' == $MemSex) ? 'images/boy.gif' : 'images/girl.gif';
@@ -575,7 +560,7 @@ class tad_web_aboutus
     //顯示某個學生
     public function show_stu($MemID = '0', $DefCateID = '')
     {
-        global $xoopsDB, $TadUpFiles, $xoopsTpl, $isMyWeb, $web_all_config;
+        global $xoopsDB, $xoopsTpl, $isMyWeb, $web_all_config;
         // 未指定學生時回到學生列表，避免顯示空白的學生資料頁
         if (empty($MemID)) {
             header("location: aboutus.php?WebID={$this->WebID}");
@@ -598,8 +583,7 @@ class tad_web_aboutus
         $class_mem['AboutMem'] = nl2br(htmlspecialchars((string) ($class_mem['AboutMem'] ?? ''), ENT_QUOTES, 'UTF-8'));
 
         // die(var_export($class_mem));
-        $TadUpFiles->set_col('MemID', $MemID, 1);
-        $pic_url = $TadUpFiles->get_pic_file();
+        $pic_url = TadWebTools::files($this->WebID)->item('MemID', $MemID, 1)->first()?->url();
 
         if (empty($pic_url)) {
             $pic = ('1' == $mem['MemSex']) ? XOOPS_URL . '/modules/tad_web/images/boy.gif' : XOOPS_URL . '/modules/tad_web/images/girl.gif';
@@ -682,7 +666,7 @@ class tad_web_aboutus
     //tad_students編輯表單 $mode='return', 'assign'
     public function edit_stu($MemID = '0', $DefCateID = '')
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $xoopsTpl, $isMyWeb, $MyWebs;
+        global $xoopsDB, $xoopsUser, $xoopsTpl, $isMyWeb, $MyWebs;
         if (!empty($MemID)) {
             $this->chk_self_mem($MemID);
         } else {
@@ -760,15 +744,7 @@ class tad_web_aboutus
 
         $op = (empty($MemID)) ? 'insert' : 'update';
 
-        $TadUpFiles->set_col('MemID', $MemID, 1);
-
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        // $pic_url = $TadUpFiles->get_pic_file();
-        $TadUpFiles->set_thumb('100%', '150px', 'transparent', 'center center', 'no-repeat', 'cover');
-        $show_files = $TadUpFiles->list_del_file(false, true, '', false, false);
-
-        $xoopsTpl->assign('show_files', $show_files);
+        $xoopsTpl->assign('show_files', TadWebTools::files($this->WebID)->item('MemID', $MemID, 1)->editList(edit: 'thumb', names: false, hint: false));
 
         if (empty($pic_url)) {
             $pic   = ('1' == $MemSex) ? XOOPS_URL . '/modules/tad_web/images/boy.gif' : XOOPS_URL . '/modules/tad_web/images/girl.gif';
@@ -842,7 +818,7 @@ class tad_web_aboutus
     //新增資料到tad_web_mems中
     public function insert()
     {
-        global $xoopsDB, $MyWebs, $TadUpFiles, $MyWebs;
+        global $xoopsDB, $MyWebs;
 
         chk_self_web($this->WebID);
 
@@ -869,10 +845,7 @@ class tad_web_aboutus
         //取得最後新增資料的流水編號
         $MemID = $xoopsDB->getInsertId();
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('MemID', $MemID, 1);
-        $TadUpFiles->upload_file('upfile', 180, null, null, null, true);
+        $this->save_pic('MemID', $MemID, 180);
 
         $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_web_link_mems') . '` (`MemID`, `WebID`, `CateID`, `MemNum`, `MemSort`, `MemEnable`, `MemClassOrgan`, `AboutMem`) VALUES (?, ?, ?, ?, ?, 1, ?, ?)';
         Utility::query($sql, 'iiiiiss', [$MemID, $this->WebID, $CateID, $MemNum, $MemSort, $MemClassOrgan, $AboutMem]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -884,7 +857,7 @@ class tad_web_aboutus
     //更新tad_web_mems某一筆資料
     public function update($MemID = '')
     {
-        global $xoopsDB, $TadUpFiles, $isMyWeb, $MyWebs;
+        global $xoopsDB, $isMyWeb, $MyWebs;
 
         $this->chk_self_mem($MemID);
 
@@ -921,13 +894,30 @@ class tad_web_aboutus
         WHERE `MemID` = ? AND `WebID` = ?';
         Utility::query($sql, 'iissii', [$MemNum, $MemSort, $MemClassOrgan, $AboutMem, $MemID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('MemID', $MemID, 1);
-        $TadUpFiles->upload_file('upfile', 180, null, null, null, true);
+        $this->save_pic('MemID', $MemID, 180);
         check_quota($this->WebID);
 
         return $MemID;
+    }
+
+    //儲存班級、學生或家長的照片（只留一張，限定圖片格式）
+    private function save_pic($col_name, $col_sn, $maxWidth, $thumbWidth = 240)
+    {
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item($col_name, $col_sn, 1), 'upfile', maxWidth: $maxWidth, thumbWidth: $thumbWidth, allow: TadWebTools::IMAGE_EXTS);
+    }
+
+    //取出查詢到的所有學生，以及他們的照片縮圖（學生編號 => 網址），避免逐筆查詢照片
+    private function get_mems_pics($result)
+    {
+        global $xoopsDB;
+
+        $rows = $webs = [];
+        while (false !== ($all = $xoopsDB->fetchArray($result))) {
+            $rows[]              = $all;
+            $webs[$all['MemID']] = $this->WebID;
+        }
+
+        return [$rows, TadWebTools::thumbs('MemID', $webs)];
     }
 
     //檢查分類是否屬於此網站，且目前使用者為網站管理者
@@ -964,7 +954,7 @@ class tad_web_aboutus
     //刪除tad_web_mems某筆資料資料
     public function delete($MemID = '', $CateID = '')
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $isMyWeb, $MyWebs;
+        global $xoopsDB, $xoopsUser, $isMyWeb, $MyWebs;
 
         chk_self_web($this->WebID);
 
@@ -982,17 +972,15 @@ class tad_web_aboutus
             return;
         }
 
-        // $subdir = isset($this->WebID) ? "/{$this->WebID}" : "";
-        // $TadUpFiles->set_dir('subdir', $subdir);
-        $TadUpFiles->set_col('MemID', $MemID);
-        $TadUpFiles->del_files();
+        //刪除整個班級時沒有學生編號，會保留學生的照片
+        TadWebTools::files($this->WebID)->item('MemID', $MemID)->deleteAll(true);
         check_quota($this->WebID);
     }
 
     //刪除所有資料
     public function delete_all()
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
 
         $sql    = 'SELECT `MemID` FROM `' . $xoopsDB->prefix('tad_web_link_mems') . '` WHERE `WebID`=? ORDER BY `MemNum`';
         $result = Utility::query($sql, 'i', [$this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -1248,11 +1236,7 @@ class tad_web_aboutus
         unset($_SESSION['tad_web'][$this->WebID]);
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web') . '` SET `WebTitle`=? WHERE `WebID`=?';
         Utility::query($sql, 'si', [$WebTitle, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
-        mklogoPic($this->WebID);
-        $TadUpFilesLogo = TadUpFilesLogo($this->WebID);
-        $TadUpFilesLogo->import_one_file(XOOPS_ROOT_PATH . "/uploads/tad_web/{$this->WebID}/auto_logo/auto_logo.png", null, 1280, 150, null, 'auto_logo.png', false);
-        output_head_file($this->WebID);
-        output_head_file_480($this->WebID);
+        update_auto_logo($this->WebID);
     }
 
     //匯出設定
@@ -1527,7 +1511,7 @@ class tad_web_aboutus
     //顯示某個學生家長
     public function show_parent($ParentID = '0', $DefCateID = '')
     {
-        global $xoopsDB, $xoopsUser, $TadUpFiles, $xoopsTpl, $isMyWeb, $MyWebs, $web_all_config;
+        global $xoopsDB, $xoopsUser, $xoopsTpl, $isMyWeb, $MyWebs, $web_all_config;
         // 未指定家長時回到學生列表，避免顯示空白的家長資料頁
         if (empty($ParentID)) {
             header("location: aboutus.php?WebID={$this->WebID}");
@@ -1552,8 +1536,7 @@ class tad_web_aboutus
         $class_mem['AboutMem'] = nl2br(htmlspecialchars((string) ($class_mem['AboutMem'] ?? ''), ENT_QUOTES, 'UTF-8'));
 
         // die(var_export($class_mem));
-        $TadUpFiles->set_col('ParentID', $ParentID, 1);
-        $pic_url = $TadUpFiles->get_pic_file();
+        $pic_url = TadWebTools::files($this->WebID)->item('ParentID', $ParentID, 1)->first()?->url();
 
         if (empty($pic_url)) {
             $pic = XOOPS_URL . '/modules/tad_web/images/nobody.png';
@@ -1597,7 +1580,7 @@ class tad_web_aboutus
     //家長註冊存到資料庫
     public function save_parent($ParentID = '')
     {
-        global $xoopsDB, $TadUpFiles;
+        global $xoopsDB;
 
         if ('1' != $this->setup['mem_parents']) {
             redirect_header("aboutus.php?WebID={$this->WebID}", 3, _MD_TCW_ABOUTUS_STOP_PARENT_REGISTERED);
@@ -1625,13 +1608,8 @@ class tad_web_aboutus
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_mem_parents') . '` SET `Reationship` =?, `ParentEmail` =? ' . $and_passwd . ' WHERE `ParentID`=?';
         Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        // 家長不是 XOOPS 使用者，TadUpFiles 預設會直接結束程式（空白頁）；
-        // 只在有選擇照片時上傳，並僅於此次上傳允許已登入的家長、限定圖片格式
         if (!empty($_FILES['upfile']['name'][0])) {
-            $TadUpFiles->set_col('ParentID', $ParentID, 1);
-            $TadUpFiles->allow_guest = true;
-            $TadUpFiles->upload_file('upfile', 180, null, null, null, true, false, 'file_name', 'jpg;jpeg;png;gif;webp');
-            $TadUpFiles->allow_guest = false;
+            $this->save_pic('ParentID', $ParentID, 180);
             check_quota($this->WebID);
         }
 
@@ -1768,7 +1746,7 @@ class tad_web_aboutus
     //小瑪莉
     public function mem_slot($DefCateID = '')
     {
-        global $xoopsDB, $TadUpFiles, $xoopsTpl, $isMyWeb;
+        global $xoopsDB, $xoopsTpl, $isMyWeb;
         // $Web = get_tad_web($this->WebID, true);
         $xoopsTpl->assign('CateID', $DefCateID);
         $xoopsTpl->assign('cate', $this->WebCate->get_tad_web_cate($DefCateID));
@@ -1786,16 +1764,14 @@ class tad_web_aboutus
         $more_num  = $real_num - $mem_total;
         $all_mems  = [];
 
+        list($rows, $pics) = $this->get_mems_pics($result);
         if ($more_num) {
-            $sql2    = $sql . " LIMIT 0, ?";
-            $result2 = Utility::query($sql2, 'isii', [$this->WebID, '1', $DefCateID, $more_num]) or Utility::web_error($sql2, __FILE__, __LINE__);
-            while (false !== ($all = $xoopsDB->fetchArray($result2))) {
+            foreach (array_slice($rows, 0, (int) $more_num) as $all) {
                 foreach ($all as $k => $v) {
                     $$k               = $v;
                     $all_main[$i][$k] = $v;
                 }
-                $TadUpFiles->set_col('MemID', $MemID, 1);
-                $pic_url = $TadUpFiles->get_pic_file('thumb');
+                $pic_url = $pics[$MemID] ?? '';
 
                 if ($pic_url and ($isMyWeb or $WebID == ($_SESSION['LoginWebID'] ?? null) or '1' == $this->setup['mem_fullname'])) {
                     $pic   = $pic_url;
@@ -1820,15 +1796,14 @@ class tad_web_aboutus
                 $slot_sort++;
             }
         }
-        while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        foreach ($rows as $all) {
             //以下會產生這些變數： `MemID`, `MemName`, `MemNickName`, `MemSex`, `MemUnicode`, `MemBirthday`, `MemUrl`, `MemClassOrgan`, `MemExpertises`, `uid`, `MemUname`, `MemPasswd`,`WebID`, `MemNum`, `MemSort`, `MemEnable`, `top`, `left`
             foreach ($all as $k => $v) {
                 $$k               = $v;
                 $all_main[$i][$k] = $v;
             }
 
-            $TadUpFiles->set_col('MemID', $MemID, 1);
-            $pic_url = $TadUpFiles->get_pic_file('thumb');
+            $pic_url = $pics[$MemID] ?? '';
 
             if ($pic_url and ($isMyWeb or $WebID == ($_SESSION['LoginWebID'] ?? null) or '1' == $this->setup['mem_fullname'])) {
                 $pic   = $pic_url;

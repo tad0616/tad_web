@@ -5,6 +5,7 @@ use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Power;
 use XoopsModules\Tad_web\Tags;
+use XoopsModules\Tad_web\Tools as TadWebTools;
 use XoopsModules\Tad_web\WebCate;
 
 class tad_web_discuss
@@ -196,7 +197,7 @@ class tad_web_discuss
     //以流水號秀出某筆tad_web_discuss資料內容
     public function show_one($DiscussID = '')
     {
-        global $xoopsDB, $xoopsUser, $xoopsTpl, $TadUpFiles, $isMyWeb;
+        global $xoopsDB, $xoopsUser, $xoopsTpl, $isMyWeb;
         if (empty($DiscussID)) {
             return;
         }
@@ -224,45 +225,16 @@ class tad_web_discuss
         }
 
         if (!empty($uid)) {
-            $TadUpFiles->set_col('WebOwner', $WebID, '1');
-            $pic = $TadUpFiles->get_pic_file('thumb');
-            if (empty($pic)) {
-                $pic = 'images/nobody.png';
-            }
-
             $isMineDiscuss = $isMyWeb ? true : false;
         } elseif ($MemID) {
-            $TadUpFiles->set_col('MemID', $MemID, '1');
-            $pic = $TadUpFiles->get_pic_file('thumb');
-            $M   = get_tad_web_mems($MemID);
-            if (empty($pic)) {
-                $pic = ('1' == $M['MemSex']) ? XOOPS_URL . '/modules/tad_web/images/boy.gif' : XOOPS_URL . '/modules/tad_web/images/girl.gif';
-            }
             $isMineDiscuss = $this->isMineDiscuss('LoginMemID', $MemID, $WebID);
         } elseif ($ParentID) {
-            $TadUpFiles->set_col('ParentID', $ParentID, '1');
-            $pic = $TadUpFiles->get_pic_file('thumb');
-            if (empty($pic)) {
-                $pic = XOOPS_URL . '/modules/tad_web/images/nobody.png';
-            }
             $isMineDiscuss = $this->isMineDiscuss('LoginParentID', $ParentID, $WebID);
         }
-        $xoopsTpl->assign('pic', $pic);
+        $xoopsTpl->assign('pic', $this->get_pics([$all])[$DiscussID]);
 
-        $TadUpFiles->set_col('DiscussID', $DiscussID);
-        $TadUpFiles->set_var('other_css', 'margin:6px;');
-        $TadUpFiles->set_var('background_size', 'cover');
-        $DiscussFiles = $TadUpFiles->show_files('upfile', true, null, true);
-        //$xoopsTpl->assign('DiscussFiles', $DiscussFiles);
-        $DiscussContent = $this->addLink(nl2br($DiscussContent));
-        preg_match_all('/\[([a-zA-Z_0-9.]+)\]/', $DiscussContent, $smile_pic);
-        foreach ($smile_pic[1] as $pic_name) {
-            $new_pic_name   = strtolower($pic_name);
-            $DiscussContent = str_replace("[$pic_name]", '<img src="' . XOOPS_URL . "/modules/tad_web/plugins/discuss/smiles/$new_pic_name\" alt=\"{$pic_name}\" hspace=2 align='absmiddle'>", $DiscussContent);
-        }
-
-        // $DiscussContent = str_replace("[e_", "<img src='" . XOOPS_URL . "/modules/tad_web/plugins/discuss/smiles/e_", $DiscussContent);
-        // $DiscussContent = str_replace(".png]", ".png' hspace=2 align='absmiddle'>", $DiscussContent);
+        $DiscussFiles   = TadWebTools::files($WebID, 'discuss')->item('DiscussID', $DiscussID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;');
+        $DiscussContent = $this->show_content($DiscussContent);
 
         $xoopsTpl->assign('isMineDiscuss', $isMineDiscuss);
         $xoopsTpl->assign('DiscussTitle', $DiscussTitle);
@@ -284,7 +256,7 @@ class tad_web_discuss
         $xoopsTpl->assign('WebID', $WebID);
         $xoopsTpl->assign('DiscussCounter', $DiscussCounter);
         $xoopsTpl->assign('DiscussID', $DiscussID);
-        $xoopsTpl->assign('DiscussInfo', sprintf(_MD_TCW_INFO, $MemName, $DiscussDate, $DiscussCounter));
+        $xoopsTpl->assign('DiscussInfo', sprintf(_MD_TCW_INFO, htmlspecialchars((string) $MemName, ENT_QUOTES, 'UTF-8', false), $DiscussDate, $DiscussCounter));
         $xoopsTpl->assign('re', $this->get_re($DiscussID));
         $xoopsTpl->assign('LoginMemID', isset($_SESSION['LoginMemID']) ? $_SESSION['LoginMemID'] : '');
         $xoopsTpl->assign('LoginParentID', isset($_SESSION['LoginParentID']) ? $_SESSION['LoginParentID'] : '');
@@ -299,8 +271,7 @@ class tad_web_discuss
         }
         $xoopsTpl->assign('cate', $cate);
 
-        $upform = $TadUpFiles->upform(false, 'upfile', null, false);
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($WebID)->item('DiscussID', '')->form(edit: 'none'));
 
         $SweetAlert = tad_web_sweet_alert();
         $SweetAlert->render('delete_discuss_func', "discuss.php?op=delete&WebID={$this->WebID}&DefDiscussID={$DiscussID}&" . tad_web_token_query() . "&DiscussID=", 'DiscussID');
@@ -330,7 +301,7 @@ class tad_web_discuss
     //tad_web_discuss編輯表單
     public function edit_form($DiscussID = '')
     {
-        global $xoTheme, $xoopsUser, $isMyWeb, $xoopsTpl, $TadUpFiles, $plugin_menu_var;
+        global $xoTheme, $xoopsUser, $isMyWeb, $xoopsTpl, $plugin_menu_var;
 
         if (empty($_SESSION['tad_web_adm']) and !$isMyWeb and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
             redirect_header('index.php', 3, _MD_TCW_LOGIN_TO_POST);
@@ -340,6 +311,9 @@ class tad_web_discuss
 
         //抓取預設值
         if (!empty($DiscussID)) {
+            //表單列出的附件可以直接刪除，只有本人和網站管理者可以編輯
+            $this->chk_can_post();
+            $this->chk_discuss_owner($DiscussID);
             $DBV = $this->get_one_data($DiscussID);
         } else {
             $DBV = [];
@@ -440,9 +414,7 @@ class tad_web_discuss
 
         $xoopsTpl->assign('next_op', $op);
 
-        $TadUpFiles->set_col('DiscussID', $DiscussID);
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign('upform', $upform);
+        $xoopsTpl->assign('upform', TadWebTools::files($WebID)->item('DiscussID', $DiscussID)->form());
 
         //找出表情圖
         $dir = XOOPS_ROOT_PATH . '/modules/tad_web/plugins/discuss/smiles/';
@@ -470,7 +442,7 @@ class tad_web_discuss
     //新增資料到tad_web_discuss中
     public function insert()
     {
-        global $xoopsDB, $xoopsUser, $WebID, $isMyWeb, $TadUpFiles;
+        global $xoopsDB, $xoopsUser, $WebID, $isMyWeb;
 
         $this->chk_can_post();
 
@@ -512,8 +484,7 @@ class tad_web_discuss
         //取得最後新增資料的流水編號
         $DiscussID = $xoopsDB->getInsertId();
 
-        $TadUpFiles->set_col('DiscussID', $DiscussID);
-        $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('DiscussID', $DiscussID), maxWidth: 640);
 
         if (!empty($ReDiscussID)) {
             $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_discuss') . '` SET `LastTime` = NOW() WHERE `DiscussID` = ? OR `ReDiscussID` = ?';
@@ -533,7 +504,7 @@ class tad_web_discuss
     //更新tad_web_discuss某一筆資料
     public function update($DiscussID = '')
     {
-        global $xoopsDB, $xoopsUser, $isMyWeb, $TadUpFiles;
+        global $xoopsDB, $xoopsUser, $isMyWeb;
 
         $this->chk_can_post();
         $this->chk_discuss_owner($DiscussID);
@@ -552,8 +523,7 @@ class tad_web_discuss
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_web_discuss') . '` SET `CateID` = ?, `ReDiscussID` = ?, `DiscussTitle` = ?, `DiscussContent` = ?, `LastTime` = NOW() WHERE `DiscussID` = ? AND `WebID` = ?';
         Utility::query($sql, 'iissii', [$CateID, $ReDiscussID, $DiscussTitle, $DiscussContent, $DiscussID, $this->WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $TadUpFiles->set_col('DiscussID', $DiscussID);
-        $TadUpFiles->upload_file('upfile', 640, null, null, null, true);
+        TadWebTools::save_files(TadWebTools::files($this->WebID)->item('DiscussID', $DiscussID), maxWidth: 640);
 
         check_quota($this->WebID);
         //儲存標籤
@@ -564,15 +534,15 @@ class tad_web_discuss
     //刪除tad_web_discuss某筆資料資料
     public function delete($DiscussID = '')
     {
-        global $xoopsDB, $isMyWeb, $TadUpFiles;
+        global $xoopsDB, $isMyWeb;
 
         $this->chk_can_post();
         $this->chk_discuss_owner($DiscussID);
 
         // 網站管理者可刪除整串回覆；學生／家長只刪除自己發表的回覆
         $and_uid = '';
-        $params  = [$DiscussID, $this->WebID];
-        $types   = 'ii';
+        $params  = [$DiscussID, $DiscussID, $this->WebID];
+        $types   = 'iii';
         if (!$isMyWeb && empty($_SESSION['tad_web_adm'])) {
             if (!empty($_SESSION['LoginMemID'])) {
                 $and_uid  = 'AND `MemID`=?';
@@ -584,14 +554,19 @@ class tad_web_discuss
             $types .= 'i';
         }
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `DiscussID`=? AND `WebID`=? ' . $and_uid;
+        //主題與回覆的附件要一起刪除，所以先記下會刪除哪幾筆
+        $where  = ' FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE (`DiscussID`=? OR `ReDiscussID`=?) AND `WebID`=? ' . $and_uid;
+        $sql    = 'SELECT `DiscussID`' . $where;
+        $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
+        $del_ids = [];
+        while (list($del_id) = $xoopsDB->fetchRow($result)) {
+            $del_ids[] = $del_id;
+        }
+
+        $sql = 'DELETE' . $where;
         Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_web_discuss') . '` WHERE `ReDiscussID`=? AND `WebID`=? ' . $and_uid;
-        Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
-
-        $TadUpFiles->set_col('DiscussID', $DiscussID);
-        $TadUpFiles->del_files();
+        TadWebTools::files($this->WebID)->items('DiscussID', $del_ids)->deleteAll(true);
         check_quota($this->WebID);
         //刪除標籤
         $this->tags->delete_tags('DiscussID', $DiscussID);
@@ -735,7 +710,7 @@ class tad_web_discuss
     //回覆的留言
     public function get_re($DiscussID = '')
     {
-        global $xoopsDB, $isMyWeb, $TadUpFiles, $xoopsUser;
+        global $xoopsDB, $isMyWeb, $xoopsUser;
         if (empty($DiscussID)) {
             return;
         }
@@ -747,58 +722,41 @@ class tad_web_discuss
 
         $re_data = '';
 
+        $rows = $ids = [];
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
+            $rows[]              = $all;
+            $ids[$all['WebID']][] = $all['DiscussID'];
+        }
+        // 先一次取得所有人的照片與有附件的回覆，避免逐筆查詢
+        $pics   = $this->get_pics($rows);
+        $counts = [];
+        foreach ($ids as $WebID => $DiscussIDs) {
+            $counts += TadWebTools::files($WebID)->items('DiscussID', $DiscussIDs)->counts();
+        }
+
+        foreach ($rows as $all) {
             //以下會產生這些變數： $DiscussID , $ReDiscussID , $MemID , $DiscussTitle , $DiscussContent , $DiscussDate , $WebID , $LastTime , $DiscussCounter
             foreach ($all as $k => $v) {
                 $$k = $v;
             }
 
+            $pic = $pics[$DiscussID];
             if (!empty($uid)) {
-                $TadUpFiles->set_col('WebOwner', $WebID, '1');
-                $pic = $TadUpFiles->get_pic_file('thumb');
-                if (empty($pic)) {
-                    $pic = 'images/nobody.png';
-                }
                 $isMineDiscuss = $isMyWeb ? true : false;
             } elseif ($MemID) {
-                $TadUpFiles->set_col('MemID', $MemID, '1');
-                $pic = $TadUpFiles->get_pic_file('thumb');
-                $M   = get_tad_web_mems($MemID);
-                if (empty($pic)) {
-                    $pic = ('1' == $M['MemSex']) ? XOOPS_URL . '/modules/tad_web/images/boy.gif' : XOOPS_URL . '/modules/tad_web/images/girl.gif';
-                }
-
                 $isMineDiscuss = $this->isMineDiscuss('LoginMemID', $MemID, $WebID);
             } elseif ($ParentID) {
-                $TadUpFiles->set_col('ParentID', $ParentID, '1');
-                $pic = $TadUpFiles->get_pic_file('thumb');
-                if (empty($pic)) {
-                    $pic = XOOPS_URL . '/modules/tad_web/images/nobody.png';
-                }
                 $isMineDiscuss = $this->isMineDiscuss('LoginParentID', $ParentID, $WebID);
             }
 
             $fun = $isMineDiscuss ? "<div style='float:right;'>
             <a href=\"javascript:delete_discuss_func($DiscussID);\" class='btn btn-sm btn-xs btn-danger'>" . _TAD_DEL . "</a>
-            <a href='{$_SERVER['PHP_SELF']}?WebID=$WebID&op=edit_form&DiscussID=$DiscussID' class='btn btn-sm btn-warning'>" . _TAD_EDIT . '</a>
+            <a href='discuss.php?WebID=$WebID&op=edit_form&DiscussID=$DiscussID' class='btn btn-sm btn-warning'>" . _TAD_EDIT . '</a>
             </div>' : '';
 
-            $TadUpFiles->set_col('DiscussID', $DiscussID);
-            $TadUpFiles->set_var('other_css', 'margin:6px;');
-            $TadUpFiles->set_var('background_size', 'cover');
-            $DiscussFiles = $TadUpFiles->show_files('upfile', true, null, true);
+            $DiscussFiles = empty($counts[$DiscussID]) ? '' : TadWebTools::files($WebID, 'discuss')->item('DiscussID', $DiscussID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;');
 
-            $DiscussContent = $this->addLink(nl2br($DiscussContent));
-            preg_match_all('/\[([a-zA-Z_0-9.]+)\]/', $DiscussContent, $smile_pic);
-            foreach ($smile_pic[1] as $pic_name) {
-                $new_pic_name   = strtolower($pic_name);
-                $DiscussContent = str_replace("[$pic_name]", '<img src="' . XOOPS_URL . "/modules/tad_web/plugins/discuss/smiles/$new_pic_name\" alt=\"{$pic_name}\" hspace=2 align='absmiddle'>", $DiscussContent);
-            }
-
-            // $DiscussContent = str_replace("[e_", "<img src='" . XOOPS_URL . "/modules/tad_web/plugins/discuss/smiles/e_", $DiscussContent);
-            // $DiscussContent = str_replace(".png]", ".png' hspace=2 align='absmiddle'>", $DiscussContent);
-
-            $DiscussContent = $this->bubble($DiscussContent . $DiscussFiles);
+            $DiscussContent = $this->bubble($this->show_content($DiscussContent) . $DiscussFiles);
             if (!$xoopsUser and empty($_SESSION['LoginMemID']) and empty($_SESSION['LoginParentID'])) {
                 if ($MemID) {
                     $MemName = ('1' != $this->aboutus_setup['mem_fullname']) ? mb_substr($MemName, 0, 1, _CHARSET) . _MD_TCW_SOMEBODY : $MemName;
@@ -878,11 +836,56 @@ class tad_web_discuss
         return $main_data;
     }
 
-    //網址轉連結
-    public function addLink($str)
+    //留言內容一律當成文字顯示，只把網址轉為連結、[檔名.png] 轉為表情圖
+    private function show_content($content)
     {
-        $str = preg_replace('#(http|https|ftp|telnet)://([0-9a-z\.\-]+)(:?[0-9]*)([0-9a-z\_\/\?\&\=\%\.\;\#\-\~\+]*)#i', '<a
-href="\1://\2\3\4" rel="nofollow" target="_blank">\1://\2\3\4</a>', $str);
-        return $str;
+        $html = '';
+        foreach (preg_split('#((?:https?|ftp|telnet)://[0-9a-z.\-]+:?[0-9]*[0-9a-z_/?&=%.;\#\-~+]*)#i', (string) $content, -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $text) {
+            $text = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+            if ($i % 2) {
+                $html .= "<a href=\"{$text}\" rel=\"nofollow\" target=\"_blank\">{$text}</a>";
+                continue;
+            }
+            $html .= preg_replace_callback('/\[([a-zA-Z_0-9.]+)\]/', function ($smile) {
+                $file = 'modules/tad_web/plugins/discuss/smiles/' . strtolower($smile[1]);
+
+                return is_file(XOOPS_ROOT_PATH . "/{$file}") ? '<img src="' . XOOPS_URL . "/{$file}\" alt=\"{$smile[1]}\" style=\"margin: 0 2px; vertical-align: middle;\">" : $smile[0];
+            }, nl2br($text));
+        }
+
+        return $html;
+    }
+
+    //取得發表者的照片（留言編號 => 網址），沒有照片時用預設圖
+    private function get_pics(array $rows)
+    {
+        $webs = $who = $pics = [];
+        foreach ($rows as $row) {
+            if (!empty($row['uid'])) {
+                $who[$row['DiscussID']] = ['WebOwner', $row['WebID']];
+            } elseif (!empty($row['MemID'])) {
+                $who[$row['DiscussID']] = ['MemID', $row['MemID']];
+            } else {
+                $who[$row['DiscussID']] = ['ParentID', $row['ParentID']];
+            }
+            list($col_name, $col_sn)  = $who[$row['DiscussID']];
+            $webs[$col_name][$col_sn] = $row['WebID'];
+        }
+        foreach ($webs as $col_name => $col_webs) {
+            $webs[$col_name] = TadWebTools::thumbs($col_name, $col_webs);
+        }
+
+        foreach ($who as $DiscussID => list($col_name, $col_sn)) {
+            if (empty($webs[$col_name][$col_sn])) {
+                $img = 'nobody.png';
+                if ('MemID' === $col_name) {
+                    $img = '1' == (get_tad_web_mems($col_sn)['MemSex'] ?? '') ? 'boy.gif' : 'girl.gif';
+                }
+                $webs[$col_name][$col_sn] = XOOPS_URL . "/modules/tad_web/images/{$img}";
+            }
+            $pics[$DiscussID] = $webs[$col_name][$col_sn];
+        }
+
+        return $pics;
     }
 }

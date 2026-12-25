@@ -61,10 +61,8 @@ switch ($op) {
     case 'save_config':
         //更新班級資料
         update_tad_web();
-        //更新照片
-        $TadUpFiles->set_col('WebOwner', $WebID, 1);
-        $TadUpFiles->del_files();
-        $TadUpFiles->upload_file('upfile', 480, 120, null, null, true);
+        //更新照片（有選擇新照片時才取代原本的照片）
+        TadWebTools::save_files(TadWebTools::files($WebID)->item('WebOwner', $WebID, 1), 'upfile', maxWidth: 480, thumbWidth: 120, allow: TadWebTools::IMAGE_EXTS);
         //儲存布景
         $safeOtherWebUrl = ($other_web_url !== '' && preg_match('/^https?:\/\//i', $other_web_url)) ? $other_web_url : '';
         save_web_config('other_web_url', $safeOtherWebUrl, $WebID);
@@ -75,8 +73,7 @@ switch ($op) {
         //儲存OpenID
         save_web_config('login_config', implode(';', $login_method), $WebID);
         clear_block_cache($WebID);
-        header("location: config.php?WebID={$WebID}");
-        exit;
+        tad_web_go("config.php?WebID={$WebID}");
 
     //儲存設定值
     case 'save_all_color':
@@ -97,33 +94,25 @@ switch ($op) {
         exit;
 
     case 'upload_head':
-        $TadUpFilesHead = TadUpFilesHead($WebID);
-        $TadUpFilesHead->set_col('head', $WebID);
-        $file_name = $TadUpFilesHead->upload_file('head', null, null, null, '', true);
+        $file_name = save_web_img($WebID, 'head');
         if ($file_name) {
             save_web_config('web_head', $file_name, $WebID);
             output_head_file($WebID);
             output_head_file_480($WebID);
         }
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}");
 
     case 'upload_logo':
-        $TadUpFilesLogo = TadUpFilesLogo($WebID);
-        $TadUpFilesLogo->set_col('logo', $WebID);
-        $file_name = $TadUpFilesLogo->upload_file('logo', null, null, null, '', true);
+        $file_name = save_web_img($WebID, 'logo');
         if ($file_name) {
             save_web_config('web_logo', $file_name, $WebID);
             output_head_file($WebID);
             output_head_file_480($WebID);
         }
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}");
 
     case 'upload_bg':
-        $TadUpFilesBg = TadUpFilesBg($WebID);
-        $TadUpFilesBg->set_col('bg', $WebID);
-        $file_name = $TadUpFilesBg->upload_file('bg', null, null, null, '', true);
+        $file_name = save_web_img($WebID, 'bg');
         if ($file_name) {
             save_web_config('web_bg', $file_name, $WebID);
         }
@@ -131,8 +120,7 @@ switch ($op) {
         save_web_config('bg_attachment', $bg_attachment, $WebID);
         save_web_config('bg_postiton', $bg_postiton, $WebID);
         save_web_config('bg_size', $bg_size, $WebID);
-        header("location: {$_SERVER['PHP_SELF']}?WebID={$WebID}");
-        exit;
+        tad_web_go("{$_SERVER['PHP_SELF']}?WebID={$WebID}");
 
     case 'save_adm':
         save_adm($web_admins, $WebID);
@@ -247,12 +235,9 @@ function tad_web_config($WebID, $configs)
     $xoopsTpl->assign('WebName', $Web['WebName']);
     $xoopsTpl->assign('WebOwner', $Web['WebOwner']);
 
-    $TadUpFiles->set_col('WebOwner', $WebID, 1);
-    $teacher_pic = $TadUpFiles->get_pic_file();
-    $xoopsTpl->assign('teacher_thumb_pic', $teacher_pic);
-
-    $upform = $TadUpFiles->upform(true, 'upfile', '1', false);
-    $xoopsTpl->assign('upform_teacher', $upform);
+    $teacher_photo = TadWebTools::files($WebID)->item('WebOwner', $WebID, 1);
+    $xoopsTpl->assign('teacher_thumb_pic', $teacher_photo->first()?->url() ?? '');
+    $xoopsTpl->assign('upform_teacher', $teacher_photo->form('upfile', edit: 'none', maxFiles: 1, accept: 'image/*'));
 
     $SweetAlert = tad_web_sweet_alert();
     $SweetAlert->render('delete_my_web', "config.php?WebID=$WebID&op=delete_tad_web_chk&" . tad_web_token_query() . "&delWebID=", 'WebID');
@@ -301,11 +286,9 @@ function tad_web_config($WebID, $configs)
     Utility::mk_dir($bg_user_path);
     Utility::mk_dir("{$bg_user_path}/thumbs");
     // import_img($bg_path, 'bg', $WebID);
-    $TadUpFilesBg = TadUpFilesBg($WebID);
-    fixed_img($TadUpFilesBg, $bg_user_path, 'bg', $WebID);
-    $xoopsTpl->assign('upform_bg', $TadUpFilesBg->upform(false, 'bg', null, false));
-    $TadUpFilesBg->set_col('bg', $WebID);
-    $xoopsTpl->assign('all_bg', $TadUpFilesBg->get_file_for_smarty(null, null, null, true));
+    fixed_img($bg_user_path, 'bg', $WebID);
+    $xoopsTpl->assign('upform_bg', TadWebTools::img_files($WebID, 'bg')->item('bg', $WebID)->form('bg', edit: 'none', accept: 'image/*'));
+    $xoopsTpl->assign('all_bg', get_web_imgs($WebID, 'bg'));
     $xoopsTpl->assign('all_default_bg', get_default_img($bg_path));
 
     //標題設定
@@ -314,21 +297,17 @@ function tad_web_config($WebID, $configs)
     Utility::mk_dir($head_user_path);
     Utility::mk_dir("{$head_user_path}/thumbs");
     // import_img($head_path, 'head', $WebID);
-    $TadUpFilesHead = TadUpFilesHead($WebID);
-    fixed_img($TadUpFilesHead, $head_user_path, 'head', $WebID);
-    $xoopsTpl->assign('upform_head', $TadUpFilesHead->upform(false, 'head', null, false));
-    $TadUpFilesHead->set_col('head', $WebID);
-    $xoopsTpl->assign('all_head', $TadUpFilesHead->get_file_for_smarty(null, null, null, true));
+    fixed_img($head_user_path, 'head', $WebID);
+    $xoopsTpl->assign('upform_head', TadWebTools::img_files($WebID, 'head')->item('head', $WebID)->form('head', edit: 'none', accept: '.jpg,.jpeg,.png,.gif'));
+    $xoopsTpl->assign('all_head', get_web_imgs($WebID, 'head'));
     $xoopsTpl->assign('all_default_head', get_default_img($head_path));
 
     //logo設定
     $logo_user_path = XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/logo";
     Utility::mk_dir($logo_user_path);
     Utility::mk_dir("{$logo_user_path}/thumbs");
-    $TadUpFilesLogo = TadUpFilesLogo($WebID);
-    $xoopsTpl->assign('upform_logo', $TadUpFilesLogo->upform(false, 'logo', null, false));
-    $TadUpFilesLogo->set_col('logo', $WebID);
-    $xoopsTpl->assign('all_logo', $TadUpFilesLogo->get_file_for_smarty(null, null, null, true));
+    $xoopsTpl->assign('upform_logo', TadWebTools::img_files($WebID, 'logo')->item('logo', $WebID)->form('logo', edit: 'none', accept: '.jpg,.jpeg,.png,.gif'));
+    $xoopsTpl->assign('all_logo', get_web_imgs($WebID, 'logo'));
 
     $MColorPicker = new MColorPicker('.color-picker');
     $MColorPicker->render('bootstrap');
@@ -385,15 +364,19 @@ function update_tad_web()
 
     unset($_SESSION['tad_web'][$WebID]);
 
-    $TadUpFilesLogo = TadUpFilesLogo($WebID);
-    $TadUpFilesLogo->set_col('logo', $WebID, 1);
-    $TadUpFilesLogo->del_files();
+    update_auto_logo($WebID);
+}
 
-    mklogoPic($WebID);
-    $TadUpFilesLogo->import_one_file(XOOPS_ROOT_PATH . "/uploads/tad_web/{$WebID}/auto_logo/auto_logo.png", null, 1280, 150, null, 'auto_logo.png', false);
+//儲存背景、標題圖或 logo：刪除勾選的圖片並存入新圖，傳回最後一張新圖的檔名
+function save_web_img($WebID, $kind)
+{
+    $item = TadWebTools::img_files($WebID, $kind)->item($kind, $WebID);
+    // 能進入設定頁的都是網站管理者，其他管理者上傳的圖片也可以刪除
+    $item->delete(array_map('intval', Request::getArray('del_file')), true);
+    // 標題圖與 logo 要合成一張圖，合成程式不支援 webp
+    $result = TadWebTools::save_files($item, $kind, allow: 'bg' === $kind ? TadWebTools::IMAGE_EXTS : 'jpg;jpeg;png;gif');
 
-    output_head_file($WebID);
-    output_head_file_480($WebID);
+    return $result ? $result->lastFileName() : '';
 }
 
 //儲存外掛
