@@ -13,15 +13,8 @@ function search($WebID, $config = [])
 
 function qrcode($WebID, $config = [])
 {
-    $http = 'http://';
-    if (!empty($_SERVER['HTTPS'])) {
-        $http = ($_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
-    }
-
-    if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
-        $http = $_SERVER['HTTP_X_FORWARDED_PROTO'] . '://';
-    }
-    $block['main_data'] = urlencode($http . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+    // 只提供網站的網址，目前的頁面由樣板在顯示時加上。區塊內容由所有訪客共用，不可放入個別訪客的網址或標頭
+    $block['main_data'] = rawurlencode(preg_replace('~^(https?://[^/]+).*$~i', '$1', XOOPS_URL));
 
     return $block;
 }
@@ -49,7 +42,6 @@ function web_list($WebID, $config = [])
         $block['webs'][$i]['WebID'] = $WebID;
         $block['webs'][$i]['title'] = $WebTitle;
         $block['webs'][$i]['name']  = $WebName;
-        $block['webs'][$i]['url']   = preg_match('/modules\/tad_web/', $_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] . "?WebID={$WebID}" : XOOPS_URL . "/modules/tad_web/index.php?WebID={$WebID}";
 
         $i++;
     }

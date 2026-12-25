@@ -435,13 +435,15 @@ function get_tad_web_blocks($WebID = null)
     if ('no' === _DISPLAY_MODE) {
         // 網站已關閉，只顯示關閉畫面，不產生區塊
     } elseif (tad_web_is_guest()) {
-        // 每位訪客看到的內容都相同，共用暫存檔。最多保留 10 分鐘，截止後才公開的作品才會自動出現
+        // 每位訪客看到的內容都相同，共用暫存檔。最多保留 10 分鐘，截止後才公開的作品才會自動出現。
+        // 區塊函式不可把目前的網址或標頭放進內容（需要時寫在樣板），否則會顯示給其他訪客
         $web_blocks_file = XOOPS_VAR_PATH . "/tad_web/{$WebID}/web_blocks_guest.json";
         if (is_file($web_blocks_file) && filemtime($web_blocks_file) > time() - 600) {
             $block = json_decode((string) file_get_contents($web_blocks_file), true);
         }
-        if (empty($block)) {
-            $block = mk_tad_web_blocks($WebID);
+        // 內容含有完整網址，網站有兩個以上的網域時不可混用
+        if (XOOPS_URL !== ($block['url'] ?? '')) {
+            $block = ['url' => XOOPS_URL] + mk_tad_web_blocks($WebID);
             file_put_contents($web_blocks_file, json_encode($block, 256), LOCK_EX);
         }
     } else {
@@ -478,10 +480,10 @@ function mk_tad_web_blocks($WebID, $only_side = false)
     $block_tpl = get_all_blocks('tpl');
     $dir       = XOOPS_ROOT_PATH . '/modules/tad_web/plugins/';
 
-    // 區塊會用到各外掛的列表函式：不套用目前頁面的頁碼，產生後也還原它們改過的樣板變數，避免影響頁面本身的內容
-    $page     = $_GET['g2p'] ?? null;
+    // 區塊會用到各外掛的列表函式：不套用目前網址的頁碼與縣市條件，產生後也還原它們改過的樣板變數，避免影響頁面本身的內容
+    $url_vars = array_intersect_key($_GET, ['g2p' => '', 'county' => '']);
+    $_GET     = array_diff_key($_GET, $url_vars);
     $tpl_vars = $xoopsTpl->getTemplateVars();
-    unset($_GET['g2p']);
 
     // 只列出有啟用的區塊
     $web_plugin_enable_arr = $web_all_config['web_plugin_enable_arr'] ?? '';
@@ -533,9 +535,7 @@ function mk_tad_web_blocks($WebID, $only_side = false)
         $block[$BlockPosition][$BlockSort] = $blocks_arr;
     }
 
-    if (null !== $page) {
-        $_GET['g2p'] = $page;
-    }
+    $_GET += $url_vars;
     foreach ($xoopsTpl->getTemplateVars() as $name => $value) {
         if (!array_key_exists($name, $tpl_vars)) {
             $xoopsTpl->clearAssign($name);

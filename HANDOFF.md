@@ -25,7 +25,7 @@
 
 ## 試過但行不通的方法
 - Git Bash `sed -i` 會改壞 CRLF → 用 PHP 腳本或 Edit；改前先 `file` 看換行（`class/Update.php`、`xoops_version.php` 本來就是 LF）。
-- 頁面顯示舊區塊 → 只有訪客的區塊有暫存（最多 10 分鐘），刪 `C:/Users/tad/tn/UniServerZ/xoops_data/tad_web/<WebID>/web_blocks_guest.json`；RSS 區塊另存 `web_blocks_rss.json`；已登入者的區塊每次即時產生；外掛設定快取在 `.../<WebID>/<plugin>/setup_values.json`。
+- 頁面顯示舊區塊 → 只有訪客的區塊有暫存（最多 10 分鐘），刪 `C:/Users/tad/tn/UniServerZ/xoops_data/tad_web/<WebID>/web_blocks_guest.json`；RSS 區塊另存 `web_blocks_rss.json`；已登入者的區塊每次即時產生；區塊函式不可把目前的網址或標頭放進內容（訪客共用同一份），需要時寫在樣板；外掛設定快取在 `.../<WebID>/<plugin>/setup_values.json`。
 - `git stash` 比對前後 → PHP opcache 約 4 秒才生效（`ping -n 5`）。
 - PHP CLI 載入 XOOPS：需設 `$_SERVER['SCRIPT_FILENAME']` 為模組內路徑再 `require mainfile.php`，必要時補 `include/common.php`。
 - 語系字串給 `sprintf()` 用時 `%` 要寫 `%%`（原忘記密碼信因 `150%;` 在 PHP 8 直接出錯）。

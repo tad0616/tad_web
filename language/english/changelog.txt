@@ -1,4 +1,4 @@
-Tad Web 2.5 (Unreleased)
+Tad Web 2.5 (Released 2026-12-25)
 ====================================
 1. The countdown block now uses the shared TadTools component; fixed the 8-hour time difference and the unescaped title
 2. Fixed feature buttons such as "Rows of seats" and "Slot" and student data fields not following the display settings
@@ -32,6 +32,7 @@ Tad Web 2.5 (Unreleased)
 30. Fixed the page source still containing article titles and part of the content after a class website was closed
 31. Fixed posting records of student assistants staying in the database after their content was deleted
 32. The "News RSS widget" block now updates every hour and waits at most 5 seconds when the source site does not respond
+33. Fixed the "QR Code" and "Web List" blocks possibly taking visitors to another page or another website
 
 Tad Web 2.4 (Released 2026-12-09)
 ====================================
