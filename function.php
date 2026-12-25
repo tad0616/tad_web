@@ -5,6 +5,18 @@ use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_web\Tools as TadWebTools;
 
+// 清除快取或更新模組後的第一個請求，核心還沒載入各模組的 preloads，類別要自行載入
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
+    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (!class_exists('XoopsModules\Tad_web\Tools')) {
+    require XOOPS_ROOT_PATH . '/modules/tad_web/preloads/autoloader.php';
+}
+// 網站設定頁與頁尾的快速登入會用到，沒有安裝 tad_login 時略過
+if (!class_exists('XoopsModules\Tad_login\Tools') && is_file(XOOPS_ROOT_PATH . '/modules/tad_login/preloads/autoloader.php')) {
+    require XOOPS_ROOT_PATH . '/modules/tad_login/preloads/autoloader.php';
+}
+
 require_once __DIR__ . '/include/token.php';
 
 // 交給佈景的選單（佈景直接輸出 title，依 XOOPS 慣例須先跳脫），遞迴處理子選單
@@ -2244,11 +2256,55 @@ function tad_web_chk_owner($data, $ColName, $ColSN, $WebID)
     }
 }
 
-// 「由學生上傳，並於截止日後公開」的作品，截止前只有網站管理者和登入此網站的學生、家長可以看
+// 「由學生上傳，並於截止日後公開」的作品，截止前只有網站管理者和登入此網站的學生、家長可以開啟，
+// 看得到哪些檔案由 tad_web_works_files() 決定
 function tad_web_works_is_open($WebID, $WorksKind, $WorksDate)
 {
     return 'mem_after_end' !== $WorksKind || strtotime((string) $WorksDate) < time() || is_my_web_id($WebID)
         || (!empty($_SESSION['LoginWebID']) && (int) $_SESSION['LoginWebID'] === (int) $WebID);
+}
+
+// 目前使用者看得到某件作品的哪些檔案，作品頁、編輯表單與下載共用。$work 為作品的資料，傳回檔案編號，沒有限制時傳回 null。
+// 「由學生上傳，並於截止日後公開」的作品，截止前學生（包括小幫手）只看得到自己交的檔案，家長只看得到自己孩子交的，
+// 發布作品時附上的檔案則都看得到
+function tad_web_works_files($work)
+{
+    global $xoopsDB;
+
+    if (empty($work['WorksID']) || 'mem_after_end' !== $work['WorksKind'] || strtotime((string) $work['WorksDate']) < time() || is_my_web_id($work['WebID'])) {
+        return null;
+    }
+    $WebID   = (int) $work['WebID'];
+    $WorksID = (int) $work['WorksID'];
+
+    // 登入此網站的學生，或家長的孩子
+    $mems = [];
+    if ((int) ($_SESSION['LoginWebID'] ?? 0) === $WebID) {
+        $mems = array_filter([(int) ($_SESSION['LoginMemID'] ?? 0), (int) ($_SESSION['LoginParentMemID'] ?? 0)]);
+    }
+
+    // 每個檔案是哪位學生交的
+    $owner  = [];
+    $sql    = 'SELECT `MemID`, `all_files_sn` FROM `' . $xoopsDB->prefix('tad_web_works_content') . '` WHERE `WorksID`=? AND `WebID`=?';
+    $result = Utility::query($sql, 'ii', [$WorksID, $WebID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    while (list($MemID, $all_files_sn) = $xoopsDB->fetchRow($result)) {
+        $owner += array_fill_keys(explode(',', (string) $all_files_sn), (int) $MemID);
+    }
+
+    // 不在學生紀錄中的檔案，可能是發布時附上的，也可能是 2.4 以前再次上傳時從紀錄遺漏的學生作品。
+    // 老師附上的檔案有會員編號；沒有會員編號的，只有小幫手發布的作品才視為附上的檔案
+    $sql                = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_web_assistant_post') . '` WHERE `plugin`=? AND `ColName`=? AND `ColSN`=?';
+    $result             = Utility::query($sql, 'ssi', ['works', 'WorksID', $WorksID]) or Utility::web_error($sql, __FILE__, __LINE__);
+    list($by_assistant) = $xoopsDB->fetchRow($result);
+
+    $only = [];
+    foreach (TadWebTools::files($WebID)->item('WorksID', $WorksID)->files() as $file) {
+        if (isset($owner[$file->id]) ? in_array($owner[$file->id], $mems, true) : ($file->uid > 0 || $by_assistant)) {
+            $only[] = $file->id;
+        }
+    }
+
+    return $only;
 }
 
 // 留言簿的回覆沒有自己的分類，觀看權限依所屬主題的分類
@@ -2351,7 +2407,13 @@ function chk_file_download($WebID, $files_sn, $table, $ColName)
             $WebID = (int) $row['WebID'];
         }
         if (!empty($row) && (int) $row['WebID'] === $WebID) {
-            $ok = tad_web_can_view($WebID, substr($table, strlen('tad_web_')), $ColName, (int) $file->itemSn, $row);
+            $plugin = substr($table, strlen('tad_web_'));
+            $ok     = tad_web_can_view($WebID, $plugin, $ColName, (int) $file->itemSn, $row);
+            // 作品截止前不能下載其他學生交的檔案，發布作品的小幫手也一樣
+            if ($ok && 'works' === $plugin) {
+                $only = tad_web_works_files($row);
+                $ok   = null === $only || in_array($file->id, $only, true);
+            }
         }
     }
 

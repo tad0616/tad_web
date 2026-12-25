@@ -238,7 +238,7 @@ class tad_web_works
             redirect_header("{$_SERVER['PHP_SELF']}?WebID=$WebID", 3, sprintf(_MD_TCW_WORKS_DISPLAY_DATE, $WorksDate));
         }
 
-        $xoopsTpl->assign('pics', TadWebTools::files($this->WebID, 'works')->item('WorksID', $WorksID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;'));
+        $xoopsTpl->assign('pics', TadWebTools::files($this->WebID, 'works')->item('WorksID', $WorksID)->render(description: true, fit: 'cover', itemStyle: 'margin:6px;', only: tad_web_works_files($all)));
 
         $uid_name = \XoopsUser::getUnameFromId($uid, 1);
         if (empty($uid_name)) {
@@ -369,7 +369,9 @@ class tad_web_works
         // 作品與相關附檔放在一起，既有檔案只列在一定會顯示的「相關附檔」
         $item = TadWebTools::files($this->WebID)->item('WorksID', $WorksID);
         $xoopsTpl->assign('upform', $item->form(edit: 'none'));
-        $xoopsTpl->assign('attachments', $item->form('attachments'));
+        // 截止前，發布作品的小幫手看不到其他學生交的檔案
+        $only = tad_web_works_files($DBV);
+        $xoopsTpl->assign('attachments', null === $only ? $item->form('attachments') : $item->form('attachments', edit: 'none') . $item->editList(field: 'attachments', only: $only));
 
         $tags_form = $this->tags->tags_menu('WorksID', $WorksID);
         $xoopsTpl->assign('tags_form', $tags_form);

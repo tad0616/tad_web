@@ -2,6 +2,14 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
 require_once dirname(dirname(__DIR__)) . '/mainfile.php';
+
+// 清除快取或更新模組後的第一個請求，核心沒有載入各模組的 preloads，無法套用班級佈景。
+// 這時快取已經產生，重新連一次同樣的網址就正常；清單裡沒有本模組時不轉址，避免一直重複
+if (!class_exists('Tad_WebCorePreload', false) && 'GET' === $_SERVER['REQUEST_METHOD'] && in_array('tad_web', (array) XoopsCache::read('system_modules_active'), true)) {
+    header('Location: ' . basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']));
+    exit;
+}
+
 include_once 'preloads/autoloader.php';
 //務必要在function.php之前，因為function.php會用到$WebID。
 
