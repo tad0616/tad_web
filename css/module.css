@@ -529,6 +529,15 @@ table.common_table > tbody > tr:hover > td {
   height: auto;
 }
 
+/* TadTools 附件元件的縮圖有固定尺寸，不套用上面的等比高度 */
+.mod-tad-web .tad-files__thumb img {
+  height: 100%;
+}
+
+.mod-tad-web .tad-files__media img {
+  height: 5rem;
+}
+
 /* 外掛文章標題行內編輯圖示 */
 .mod-tad-web .tw-inline-tools {
   display: inline-flex;

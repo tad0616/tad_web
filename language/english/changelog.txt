@@ -1,3 +1,22 @@
+Tad Web 2.5 (Unreleased)
+====================================
+1. The countdown block now uses the shared TadTools component; fixed the 8-hour time difference and the unescaped title
+2. Fixed feature buttons such as "Rows of seats" and "Slot" and student data fields not following the display settings
+3. Fixed a security issue where student data fields and parent titles were not escaped when displayed
+4. Attachments now use the new TadTools attachment tool; update TadTools to 4.1.4 or later first; existing attachments are not affected
+5. Fixed a security issue where students could delete attachments of other students
+6. Fixed a security issue where script code could be added to the ChatBox and to content posted by student assistants
+7. Fixed the "Events" block showing photos from Gallery albums with restricted access
+8. Fixed visitors being unable to open the class website after a file type that is not allowed was uploaded
+9. Fixed an error when a student submitted work with text only, and earlier files disappearing from the grading page after another upload
+10. Fixed the existing teacher photo being deleted when saving the website settings
+11. Fixed a blank page after a parent posted in the ChatBox, and the attached photos not being saved
+12. Fixed files uploaded by students staying on the server after a work item or a ChatBox message was deleted
+13. Fixed extra attachment records being created when the class name was changed
+14. Fixed non-image attachments in the Account Book and the Gallery that could not be downloaded
+15. Teacher, student, parent and class photos now only accept jpg, png, gif and webp images
+16. Improved the speed of loading attachments on list pages
+
 Tad Web 2.4 (Released 2026-12-09)
 ====================================
 1. Fixed several security issues including SQL injection, server-side request forgery and cross-site scripting
