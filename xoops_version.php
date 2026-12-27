@@ -5,7 +5,7 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TCW_NAME;
-$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.5.0-Stable' : '2.5';
+$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.5.1-Stable' : '2.51';
 $modversion['description'] = _MI_TCW_DESC;
 $modversion['author']      = _MI_TCW_AUTHOR;
 $modversion['credits']     = _MI_TCW_CREDITS;
@@ -16,7 +16,7 @@ $modversion['image']       = "images/logo_{$xoopsConfig['language']}.png";
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026/12/25'; // 核心 ModuleAdmin::renderAbout() 只拆 '/'（2.5 版釋出）
+$modversion['release_date']        = '2026/12/27'; // release: 2026-12-27 v2.5.1
 $modversion['module_website_url']  = 'https://tad0616.net/';
 $modversion['module_website_name'] = _MI_TAD_WEB;
 $modversion['module_status']       = 'release';

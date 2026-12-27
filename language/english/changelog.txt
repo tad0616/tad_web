@@ -1,3 +1,7 @@
+Tad Web 2.5.1 (Released 2026-12-27)
+====================================
+1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
+
 Tad Web 2.5 (Released 2026-12-25)
 ====================================
 1. The countdown block now uses the shared TadTools component; fixed the 8-hour time difference and the unescaped title

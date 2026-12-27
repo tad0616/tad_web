@@ -37,10 +37,23 @@ class Tools
         return TadFiles::module('tad_web', '/' . (int) $WebID . "/{$kind}", '', '', '/thumbs');
     }
 
+    // 確認 TadFiles 是否可用（未透過 preload 載入時補載入 tadtools autoloader）
+    private static function has_tadfiles(): bool
+    {
+        if (!class_exists(TadFiles::class)) {
+            $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+            if (is_file($autoloader)) {
+                require $autoloader;
+            }
+        }
+
+        return class_exists(TadFiles::class);
+    }
+
     // TadTools 版本不足時提示升級
     private static function chk_tadtools()
     {
-        if (!class_exists(TadFiles::class)) {
+        if (!self::has_tadfiles()) {
             xoops_loadLanguage('main', 'tad_web');
             redirect_header(XOOPS_URL . '/', 5, _MD_TCW_NEED_TADTOOLS);
         }
@@ -70,7 +83,7 @@ class Tools
     // 區塊用：取得某筆資料的圖片，TadTools 版本不足時不顯示
     public static function images($WebID, $col_name, $col_sn)
     {
-        return class_exists(TadFiles::class) ? self::files($WebID)->item($col_name, $col_sn)->files(kind: 'img') : [];
+        return self::has_tadfiles() ? self::files($WebID)->item($col_name, $col_sn)->files(kind: 'img') : [];
     }
 
     // 列表用：一次取得各筆資料第一張圖的縮圖網址。$webs 為「資料編號 => 所屬網站」，沒有圖片的資料不會列出
@@ -78,7 +91,7 @@ class Tools
     {
         $thumbs = [];
         // 區塊也會用到，TadTools 版本不足時不顯示圖片即可
-        if (!class_exists(TadFiles::class)) {
+        if (!self::has_tadfiles()) {
             return $thumbs;
         }
         foreach (array_unique($webs) as $WebID) {
