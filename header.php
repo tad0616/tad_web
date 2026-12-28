@@ -5,11 +5,17 @@ require_once dirname(dirname(__DIR__)) . '/mainfile.php';
 if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
     require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
-// 清除快取或更新模組後的第一個請求，核心沒有載入各模組的 preloads，無法套用班級佈景。
-// 這時快取已經產生，重新連一次同樣的網址就正常；清單裡沒有本模組時不轉址，避免一直重複
-if (!class_exists('Tad_WebCorePreload', false) && 'GET' === $_SERVER['REQUEST_METHOD'] && in_array('tad_web', (array) XoopsCache::read('system_modules_active'), true)) {
-    header('Location: ' . basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']));
-    exit;
+// 清除快取或更新模組後的第一個請求，核心還沒載入各模組的 preloads，
+// 班級佈景不會套用；自行補載 preload 並執行套用佈景的事件。
+// 核心的事件清單是在載入 preloads 之前建立的，之後觸發 core.header.start
+// 不會重複執行。不要改用轉址重連：preload 若持續載入不了，
+// 轉址會變成迴圈，整個模組無法使用。
+if (!class_exists('Tad_WebCorePreload', false) && is_file(__DIR__ . '/preloads/core.php')) {
+    include_once __DIR__ . '/preloads/autoloader.php';
+    require_once __DIR__ . '/preloads/core.php';
+    if (class_exists('Tad_WebCorePreload', false)) {
+        Tad_WebCorePreload::eventCoreHeaderStart([]);
+    }
 }
 
 include_once 'preloads/autoloader.php';
