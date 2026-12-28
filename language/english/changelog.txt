@@ -1,6 +1,8 @@
 Tad Web 2.5.1 (Released 2026-12-27)
 ====================================
 1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
+2. Fixed class autoloading of the module and TadTools under XOOPS 2.7.7
+3. Fixed class websites possibly redirecting endlessly after the cache was cleared; the module now loads its own preload to apply the class theme instead of redirecting
 
 Tad Web 2.5 (Released 2026-12-25)
 ====================================
