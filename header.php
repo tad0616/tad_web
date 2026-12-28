@@ -5,14 +5,16 @@ require_once dirname(dirname(__DIR__)) . '/mainfile.php';
 if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
     require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
-// 清除快取或更新模組後的第一個請求，核心沒有載入各模組的 preloads，無法套用班級佈景。
-// 這時快取已經產生，重新連一次同樣的網址就正常；清單裡沒有本模組時不轉址，避免一直重複
-if (!class_exists('Tad_WebCorePreload', false) && 'GET' === $_SERVER['REQUEST_METHOD'] && in_array('tad_web', (array) XoopsCache::read('system_modules_active'), true)) {
-    header('Location: ' . basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']));
-    exit;
-}
-
 include_once 'preloads/autoloader.php';
+// 若核心未載入本模組 preloads（例如 XOOPS 2.7.7 PathGuard 阻擋 symlink 模組目錄，
+// 或剛清除快取／更新模組後的第一個請求），直接載入 core.php 並執行佈景切換，
+// 避免自我轉址造成無限重導迴圈。
+if (!class_exists('Tad_WebCorePreload', false) && is_file(__DIR__ . '/preloads/core.php')) {
+    require_once __DIR__ . '/preloads/core.php';
+    if (class_exists('Tad_WebCorePreload', false) && method_exists('Tad_WebCorePreload', 'eventCoreHeaderStart')) {
+        Tad_WebCorePreload::eventCoreHeaderStart([]);
+    }
+}
 //務必要在function.php之前，因為function.php會用到$WebID。
 
 $WebID = Request::getInt('WebID');
