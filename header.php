@@ -6,12 +6,14 @@ if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH')
     require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
 include_once 'preloads/autoloader.php';
-// 若核心未載入本模組 preloads（例如 XOOPS 2.7.7 PathGuard 阻擋 symlink 模組目錄，
-// 或剛清除快取／更新模組後的第一個請求），直接載入 core.php 並執行佈景切換，
-// 避免自我轉址造成無限重導迴圈。
+// 核心沒有載入本模組的 preloads 時（例如剛清除快取或更新模組後的第一個請求，
+// 或 XOOPS 2.7.7 的 PathGuard 擋下以 symlink 連結的模組目錄），班級佈景不會套用，
+// 所以自行補載並執行套用佈景的事件。核心的事件清單在載入 preloads 時就已建立，
+// 之後觸發 core.header.start 不會重複執行。
+// 不要改用轉址重連：preload 若持續載入不了，轉址會變成迴圈，整個模組無法使用。
 if (!class_exists('Tad_WebCorePreload', false) && is_file(__DIR__ . '/preloads/core.php')) {
     require_once __DIR__ . '/preloads/core.php';
-    if (class_exists('Tad_WebCorePreload', false) && method_exists('Tad_WebCorePreload', 'eventCoreHeaderStart')) {
+    if (class_exists('Tad_WebCorePreload', false)) {
         Tad_WebCorePreload::eventCoreHeaderStart([]);
     }
 }
