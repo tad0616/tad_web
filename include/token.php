@@ -8,7 +8,12 @@
  * - 使用專屬名稱 TAD_WEB_TOKEN，與 XOOPS 其他表單的 XOOPS_TOKEN 分開，避免本模組長效 token 被其他表單接受
  */
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
-
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 if (!function_exists('tad_web_token')) {
     define('TAD_WEB_TOKEN_NAME', 'TAD_WEB_TOKEN');
 
